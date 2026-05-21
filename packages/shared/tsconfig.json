@@ -1,0 +1,11 @@
+{
+  "extends": "@roamer/typescript-config/base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "rootDir": "./src",
+    "noEmit": true,
+    "lib": ["es2022"]
+  },
+  "include": ["src/**/*.ts"]
+}

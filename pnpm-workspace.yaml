@@ -1,0 +1,9 @@
+packages:
+  - "apps/*"
+  - "services/*"
+  - "packages/*"
+  - "tools/*"
+
+# pnpm + Metro: hoisted layout sidesteps Metro's symlink resolution edge cases.
+# Pattern matches Tenda's working monorepo setup.
+nodeLinker: hoisted
