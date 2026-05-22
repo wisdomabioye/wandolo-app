@@ -1,4 +1,5 @@
-import { buildServer } from './server';
+import { buildServer } from './server.js';
+import { closeConnections } from './db/client.js';
 
 const PORT = Number(process.env.PORT ?? 4000);
 const HOST = process.env.HOST ?? '0.0.0.0';
@@ -10,9 +11,17 @@ server.listen({ port: PORT, host: HOST }).catch((err) => {
   process.exit(1);
 });
 
+let shuttingDown = false;
 const shutdown = async (signal: string) => {
+  if (shuttingDown) return;
+  shuttingDown = true;
   server.log.info({ signal }, 'shutting down');
-  await server.close();
+  try {
+    await server.close();
+    await closeConnections();
+  } catch (err) {
+    server.log.error({ err }, 'error during shutdown');
+  }
   process.exit(0);
 };
 

@@ -6,14 +6,18 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./css": "./src/tokens.css"
+    ".": "./src/index.ts"
   },
   "scripts": {
-    "check-types": "tsc --noEmit"
+    "check-types": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
     "@roamer/typescript-config": "workspace:*",
-    "typescript": "5.9.2"
+    "@vitest/coverage-v8": "^4.1.7",
+    "typescript": "5.9.2",
+    "vitest": "^4.1.7"
   }
 }

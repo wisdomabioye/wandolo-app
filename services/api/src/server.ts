@@ -6,6 +6,7 @@ import {
   type ErrorCode,
   HTTP_STATUS_FOR_ERROR,
 } from '@roamer/shared';
+import { pingDb, pingRedis } from './db/client.js';
 
 const isDev = process.env.NODE_ENV !== 'production';
 
@@ -81,14 +82,22 @@ export function buildServer(): FastifyInstance {
       .send(toEnvelope('NOT_FOUND', `Route ${req.method} ${req.url} not found.`));
   });
 
-  server.get('/health', async () => ({
-    success: true,
-    data: {
-      ok: true,
-      version: process.env.npm_package_version ?? '0.0.0',
-      uptimeSec: Math.round(process.uptime()),
-    },
-  }));
+  server.get('/health', async (req) => {
+    const onErr = (component: 'db' | 'redis') => (err: unknown) =>
+      req.log.warn({ component, err }, 'health ping failed');
+    const [db, redis] = await Promise.all([pingDb(onErr('db')), pingRedis(onErr('redis'))]);
+    const ok = db !== 'fail' && redis !== 'fail';
+    return {
+      success: true,
+      data: {
+        ok,
+        version: process.env.npm_package_version ?? '0.0.0',
+        uptimeSec: Math.round(process.uptime()),
+        db,
+        redis,
+      },
+    };
+  });
 
   return server;
 }

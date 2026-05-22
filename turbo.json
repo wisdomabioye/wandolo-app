@@ -3,8 +3,12 @@
   "ui": "tui",
   "globalEnv": [
     "NODE_ENV",
+    "PORT",
+    "HOST",
+    "npm_package_version",
     "DATABASE_URL",
     "DATABASE_URL_STAGING",
+    "DATABASE_URL_TEST",
     "REDIS_URL",
     "SENTRY_DSN",
     "POSTHOG_KEY",

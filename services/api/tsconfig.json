@@ -3,12 +3,15 @@
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "rootDir": "./src",
     "outDir": "./dist",
-    "noEmit": false,
+    "noEmit": true,
     "declaration": false,
     "declarationMap": false,
     "lib": ["es2022"]
   },
-  "include": ["src/**/*.ts"]
+  "include": [
+    "src/**/*.ts",
+    "drizzle.config.ts",
+    "vitest.config.ts"
+  ]
 }

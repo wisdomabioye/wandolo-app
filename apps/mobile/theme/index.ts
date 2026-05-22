@@ -32,6 +32,10 @@ StyleSheet.configure({
   },
 });
 
-export { lightTheme, darkTheme };
+// Re-export the mobile-composed themes (`lightTheme | darkTheme | AppTheme`).
+// Raw token sub-objects (`colors`, `spacing`, `radius`, `typography`,
+// `shadows`, `motion`, `layers`, `breakpoints`) stay importable from
+// `@roamer/tokens` directly — we don't want to re-export them here and
+// shadow the local `breakpoints` import + duplicate the `lightTheme`
+// identity (`./themes` already re-exports from `@roamer/tokens`).
 export * from './themes';
-export * from '@roamer/tokens';
