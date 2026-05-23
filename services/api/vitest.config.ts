@@ -1,4 +1,13 @@
 import { defineConfig } from 'vitest/config';
+import { loadEnv } from 'vite';
+
+// Surface `.env` to tests (DATABASE_URL_TEST is the key one — integration
+// tests for db/schema/* self-skip when absent, so CI environments without a
+// Postgres can still run unit tests).
+const env = loadEnv('', process.cwd(), '');
+for (const [k, v] of Object.entries(env)) {
+  if (process.env[k] === undefined) process.env[k] = v;
+}
 
 export default defineConfig({
   test: {
