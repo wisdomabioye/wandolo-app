@@ -15,6 +15,34 @@
       "when": 1779526595185,
       "tag": "0001_wealthy_krista_starr",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1779554436594,
+      "tag": "0002_tranquil_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1779571097563,
+      "tag": "0003_watery_machine_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1779572468317,
+      "tag": "0004_sudden_zombie",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1779573199595,
+      "tag": "0005_many_angel",
+      "breakpoints": true
     }
   ]
 }

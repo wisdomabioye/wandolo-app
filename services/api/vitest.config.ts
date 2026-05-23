@@ -18,6 +18,12 @@ export default defineConfig({
     // DATABASE_URL at module load.
     isolate: true,
     pool: 'forks',
+    // Integration tests (src/db/schema/*.test.ts) share a single
+    // roamer_test database. Running test files in parallel would race on
+    // truncations and FK targets. Serializing files keeps isolation honest;
+    // total wall time is dominated by the few-second client.test.ts probes,
+    // not by file count.
+    fileParallelism: false,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'text-summary', 'html'],

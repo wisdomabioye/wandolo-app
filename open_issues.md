@@ -188,6 +188,82 @@ CREATE TRIGGER users_updated_at BEFORE UPDATE ON users
 
 ---
 
+### OI-18 — `challenge_results.questionIdsSeen` stores question UUIDs in jsonb without FK
+**[~]** Question UUIDs live inside a `jsonb` array on `challenge_results`. Postgres can't enforce referential integrity into jsonb, so if a question is ever purged from `challenge_questions` (today blocked by RESTRICT, but via a future "deactivate then purge" admin cycle), historical result rows hold orphan IDs.
+
+**Why accepted as design tradeoff:** the alternative — a junction table `user_questions_seen (result_id, question_id)` — adds a write per question per attempt (5× row count on the hottest write path) for a referential guarantee that V1 doesn't strictly need. Historical attempt data with stale IDs is still meaningful ("you saw a question that no longer exists in the active catalog").
+
+**Revisit when:** product asks for strict per-question audit (e.g., "show me Alice's exact answers on attempt #5 with the original question text"), OR if H-01 no-repeat memory needs richer per-question state (already-flagged in OI-19).
+
+**Future fix:** introduce `user_questions_seen` junction with FK to `challenge_questions`; backfill from existing `questionIdsSeen` jsonb arrays; deprecate the jsonb column.
+
+**Stages:** B-06 (current shape), revisit during H-01 / H-02 if no-repeat memory needs richer state.
+
+---
+
+### OI-21 — Zod schemas are stricter than DB CHECKs in five places
+**[~]** B-08 deliberately makes Zod stricter than the DB on five fields where the DB CHECK was either tunable (journalNote cap, difficultyLevel range) or didn't justify a full regex (slug, code alpha-only, per-option non-empty). The asymmetry means: any path that bypasses Zod and writes a DB-valid-but-Zod-invalid value will cause subsequent reads through Zod to fail with `.parse()` throwing.
+
+**Affected fields:**
+- `countries.code` / `code3` — Zod requires `^[A-Z]{2,3}$`; DB allows digits
+- `*.slug` (achievements, challenge_questions, learning_paths) — Zod requires `^[a-z0-9_-]+$`; DB has no format CHECK
+- `user_progress.journalNote` — Zod `.max(100)`; DB has no length CHECK
+- `countries.difficultyLevel` — Zod `.min(1).max(3)`; DB has no range CHECK
+- `challenge_questions.options[i]` — Zod requires non-empty string per element; DB only checks array length
+
+**Why deferred:** V1 row counts are zero; seeds go through B-09 harness which uses Zod. The asymmetry only bites if raw-SQL admin scripts or third-party imports write data without re-validating.
+
+**Revisit when:** any raw-SQL admin tool or external data import path lands (likely O-07 or first ETL stage), OR if production traces show `.parse()` throwing on read paths.
+
+**Related symmetric gap (inconsistency, not asymmetry):** `users` table counter columns (`xpTotal`, `level`, `streakDays`, `countriesExploredCount`, `challengesCompletedCount`, `perfectScoresCount`) have NO non-negative invariant at either layer — neither DB CHECK nor Zod `.min(0)`. Sibling tables (`user_progress`, `challenge_results`, `achievements`) all have the equivalent CHECKs. The bundled fix should align both layers symmetrically: add DB CHECK `>= 0` AND Zod `.min(0)` together (adding only Zod first would make corrupted historical data throw on read).
+
+**Future fix:** tighten the DB CHECKs to match Zod regex/min/max in a follow-up migration. ALTER TABLE adds are cheap; new constraints don't affect existing rows unless they're violated. Bundle the user-counter symmetric gap into the same migration.
+
+**Stages:** B-08 (current asymmetry), revisit during the first stage that introduces a non-Zod write path.
+
+---
+
+### OI-20 — `learning_paths.country_ids` stores UUIDs in jsonb without FK
+**[~]** Country UUIDs live inside a `jsonb` array on `learning_paths`. Same shape as OI-18 (`challenge_results.question_ids_seen`) — Postgres can't enforce referential integrity into jsonb, so if a country is ever deleted (today blocked by RESTRICT from `user_progress`, but a brand-new country with no progress yet could be deleted), historical path rows hold orphan IDs.
+
+**Why accepted as design tradeoff:** ordered sequences are the natural shape of a learning path. The alternative — a junction table `learning_path_countries (path_id, country_id, position)` — adds a query join for the only V1 read pattern ("render this path's countries in order") with no offsetting benefit until product asks "which paths include Japan?" (no V1 feature does). Risk surface is small (~10-20 paths total, countries are RESTRICTed when in user_progress).
+
+**Revisit when:** product asks "which learning paths include this country?" (reverse-lookup feature), OR catalog QA surfaces orphan IDs in production.
+
+**Future fix:** introduce `learning_path_countries (path_id FK, country_id FK, position int)` junction with composite PK (path_id, position) and FK to countries; backfill from existing `country_ids` jsonb arrays; deprecate the jsonb column.
+
+**Stages:** B-07 (current shape), revisit during whichever stage adds the reverse-lookup feature.
+
+---
+
+### OI-19 — H-01 no-repeat aggregation cost ceiling
+**[~]** H-01 "don't repeat questions the user has already seen" reads via `jsonb_array_elements_text(question_ids_seen)` aggregated across all of a user's `challenge_results` rows for a country. Linear in the user's attempt count for that country. Fine at V1 attempt counts (<10 per country); slows down once a power user crosses ~50 attempts on one country.
+
+**Why deferred:** no V1 user will hit the threshold; H-01 selection happens once per challenge start (~seconds of leeway).
+
+**Revisit when:** p99 H-01 selection latency > 100ms in production traces, OR a "best of N attempts" leaderboard surfaces aggressive replayers.
+
+**Future fix (two options):**
+- Cheaper: add a GIN index on `(user_id, country_id, question_ids_seen)` — speeds up the aggregation without schema change.
+- Cleaner: graduate to the `user_questions_seen` junction table (also closes OI-18); a single `SELECT question_id FROM user_questions_seen WHERE user_id=? AND country_id=?` replaces the aggregation.
+
+**Stages:** B-06 (current shape), revisit during H-01 if latency budget is hit.
+
+---
+
+### OI-17 — `user_progress.completed` is snapshot-at-write
+**[ ]** The `completed` boolean means "viewed all country-detail tabs at the time the row was written". The set of tabs is defined by F-10. If V2 adds a new tab (e.g., a "Music" tab), every existing `completed=true` row is silently lying — the user never saw the new tab but the flag still reads true.
+
+**Why deferred:** YAGNI for V1 — the tab set is fixed. Switching to a `tabsViewed jsonb<string[]>` representation now would add write-side complexity for a speculative future change.
+
+**Revisit when:** any V2 stage adds a new tab to the country-detail screen, OR product asks "show me users who completed the NEW definition".
+
+**Future fix:** swap `completed` for `tabsViewed jsonb<string[]>`, derive `completed` at read time from the current required-tab list. Backfill existing `completed=true` rows by assuming they saw the V1 tab set.
+
+**Stages:** B-04 (current shape), revisit during whichever V2 stage edits the country-detail tab list.
+
+---
+
 ### OI-16 — Doc drift: how many "touchable" continents for achievement A10?
 **[ ]** Two source docs disagree:
 - `07-GAMIFICATION.md §4 A10` says **6** touchable continents, listing them as `Africa, Asia, Europe, North America, South America, Oceania`.

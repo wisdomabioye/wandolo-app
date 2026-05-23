@@ -1,65 +1,25 @@
-// Integration tests for the `countries` schema.
-//
-// Hits a real Postgres (DATABASE_URL_TEST → roamer_test). Migrations are
-// applied via drizzle's migrator in beforeAll, so the test is self-bootstrapping
-// against an empty database.
-//
-// We don't reuse src/db/client.ts here because it captures DATABASE_URL
-// (not DATABASE_URL_TEST) at module load; a dedicated test-scoped client
-// keeps the test isolated from app-runtime config.
+// Integration tests for the `countries` schema. Hits real Postgres via the
+// shared test bootstrap in src/__tests__/db.ts.
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { sql as drizzleSql } from 'drizzle-orm';
-import { drizzle } from 'drizzle-orm/postgres-js';
-import { migrate } from 'drizzle-orm/postgres-js/migrator';
-import postgres from 'postgres';
-import * as schema from './index.js';
 import { countries, type NewCountry } from './countries.js';
+import {
+  closeTestDb,
+  db,
+  expectConstraintViolation,
+  initTestDb,
+  integrationTestsEnabled,
+  truncateAll,
+} from '../../__tests__/db.js';
 
-const TEST_DB_URL = process.env.DATABASE_URL_TEST;
-const skip = !TEST_DB_URL;
+beforeAll(initTestDb);
+afterAll(closeTestDb);
+beforeEach(truncateAll);
 
-// Drizzle wraps PG errors so `.message` reads "Failed query: ..." and the
-// real PG details (constraint_name, code) live on `.cause`. Helper drills
-// in and lets us assert against the actual violation.
-async function expectConstraintViolation(
-  promise: Promise<unknown>,
-  constraint: string,
-): Promise<void> {
-  let caught: unknown;
-  try {
-    await promise;
-  } catch (e) {
-    caught = e;
-  }
-  expect(caught, `expected violation of ${constraint}, but query succeeded`).toBeDefined();
-  const cause = (caught as { cause?: { constraint_name?: string; code?: string } }).cause;
-  expect(cause?.constraint_name).toBe(constraint);
-}
-
-let client: ReturnType<typeof postgres>;
-let db: ReturnType<typeof drizzle<typeof schema>>;
-
-beforeAll(async () => {
-  if (skip) return;
-  client = postgres(TEST_DB_URL!, { max: 4, onnotice: () => {} });
-  db = drizzle(client, { schema });
-  await migrate(db, { migrationsFolder: './src/db/migrations' });
-});
-
-afterAll(async () => {
-  if (skip) return;
-  await client.end({ timeout: 5 });
-});
-
-beforeEach(async () => {
-  if (skip) return;
-  await db.execute(drizzleSql`TRUNCATE TABLE countries`);
-});
-
-describe.skipIf(skip)('countries schema', () => {
+describe.skipIf(!integrationTestsEnabled)('countries schema', () => {
   it('inserts a minimal row and applies defaults', async () => {
-    const [row] = await db
+    const [row] = await db()
       .insert(countries)
       .values({ code: 'NG', code3: 'NGA', name: 'Nigeria', continent: 'Africa' })
       .returning();
@@ -70,7 +30,6 @@ describe.skipIf(skip)('countries schema', () => {
     expect(row!.difficultyLevel).toBe(1);
     expect(row!.createdAt).toBeInstanceOf(Date);
     expect(row!.updatedAt).toBeInstanceOf(Date);
-    // Nullable fields default to null, not undefined.
     expect(row!.officialName).toBeNull();
     expect(row!.facts).toBeNull();
     expect(row!.whyVisit).toBeNull();
@@ -109,8 +68,8 @@ describe.skipIf(skip)('countries schema', () => {
       difficultyLevel: 2,
     };
 
-    const [inserted] = await db.insert(countries).values(payload).returning();
-    const fetched = await db.select().from(countries).where(drizzleSql`${countries.code} = 'JP'`);
+    const [inserted] = await db().insert(countries).values(payload).returning();
+    const fetched = await db().select().from(countries).where(drizzleSql`${countries.code} = 'JP'`);
 
     expect(fetched).toHaveLength(1);
     const row = fetched[0]!;
@@ -125,45 +84,45 @@ describe.skipIf(skip)('countries schema', () => {
   });
 
   it('rejects duplicate `code` (unique violation)', async () => {
-    await db.insert(countries).values({ code: 'FR', code3: 'FRA', name: 'France', continent: 'Europe' });
+    await db().insert(countries).values({ code: 'FR', code3: 'FRA', name: 'France', continent: 'Europe' });
     await expectConstraintViolation(
-      db.insert(countries).values({ code: 'FR', code3: 'FR2', name: 'Other', continent: 'Europe' }),
+      db().insert(countries).values({ code: 'FR', code3: 'FR2', name: 'Other', continent: 'Europe' }),
       'countries_code_unique',
     );
   });
 
   it('rejects duplicate `code3` (unique violation)', async () => {
-    await db.insert(countries).values({ code: 'DE', code3: 'DEU', name: 'Germany', continent: 'Europe' });
+    await db().insert(countries).values({ code: 'DE', code3: 'DEU', name: 'Germany', continent: 'Europe' });
     await expectConstraintViolation(
-      db.insert(countries).values({ code: 'D2', code3: 'DEU', name: 'Dup', continent: 'Europe' }),
+      db().insert(countries).values({ code: 'D2', code3: 'DEU', name: 'Dup', continent: 'Europe' }),
       'countries_code3_unique',
     );
   });
 
   it('rejects lowercase `code` (CHECK violation)', async () => {
     await expectConstraintViolation(
-      db.insert(countries).values({ code: 'us', code3: 'USA', name: 'United States', continent: 'Americas' }),
+      db().insert(countries).values({ code: 'us', code3: 'USA', name: 'United States', continent: 'Americas' }),
       'countries_code_format_chk',
     );
   });
 
   it('rejects wrong-length `code` (CHECK violation)', async () => {
     await expectConstraintViolation(
-      db.insert(countries).values({ code: 'USA', code3: 'USA', name: 'X', continent: 'Americas' }),
+      db().insert(countries).values({ code: 'USA', code3: 'USA', name: 'X', continent: 'Americas' }),
       'countries_code_format_chk',
     );
   });
 
   it('rejects lowercase `code3` (CHECK violation)', async () => {
     await expectConstraintViolation(
-      db.insert(countries).values({ code: 'BR', code3: 'bra', name: 'Brazil', continent: 'Americas' }),
+      db().insert(countries).values({ code: 'BR', code3: 'bra', name: 'Brazil', continent: 'Americas' }),
       'countries_code3_format_chk',
     );
   });
 
   it('rejects wrong-length `code3` (CHECK violation)', async () => {
     await expectConstraintViolation(
-      db.insert(countries).values({ code: 'BR', code3: 'BR', name: 'Brazil', continent: 'Americas' }),
+      db().insert(countries).values({ code: 'BR', code3: 'BR', name: 'Brazil', continent: 'Americas' }),
       'countries_code3_format_chk',
     );
   });
@@ -173,7 +132,7 @@ describe.skipIf(skip)('countries schema', () => {
     // the literal at compile time; this test exists to prove the DB CHECK
     // still catches an unknown value if the type system is bypassed.
     await expectConstraintViolation(
-      db
+      db()
         .insert(countries)
         .values({ code: 'XX', code3: 'XXX', name: 'X', continent: 'Atlantis' as never }),
       'countries_continent_chk',
@@ -189,13 +148,13 @@ describe.skipIf(skip)('countries schema', () => {
       { code: 'AU', code3: 'AUS', name: 'Australia', continent: 'Oceania' },
       { code: 'AQ', code3: 'ATA', name: 'Antarctica', continent: 'Antarctica' },
     ];
-    await db.insert(countries).values(rows);
-    const all = await db.select().from(countries);
+    await db().insert(countries).values(rows);
+    const all = await db().select().from(countries);
     expect(all).toHaveLength(6);
   });
 
   it('updates `updatedAt` on row update via $onUpdate', async () => {
-    const [inserted] = await db
+    const [inserted] = await db()
       .insert(countries)
       .values({ code: 'IT', code3: 'ITA', name: 'Italy', continent: 'Europe' })
       .returning();
@@ -204,7 +163,7 @@ describe.skipIf(skip)('countries schema', () => {
     // time, so sequential statements within the same ms would otherwise tie.
     await new Promise((r) => setTimeout(r, 10));
 
-    const [updated] = await db
+    const [updated] = await db()
       .update(countries)
       .set({ capital: 'Rome' })
       .where(drizzleSql`${countries.id} = ${inserted!.id}`)

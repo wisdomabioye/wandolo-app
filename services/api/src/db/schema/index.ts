@@ -11,3 +11,11 @@
 
 export * from './users.js';
 export * from './countries.js';
+export * from './userProgress.js';
+export * from './userProgressVisits.js';
+export * from './achievements.js';
+export * from './userAchievements.js';
+export * from './challengeQuestions.js';
+export * from './challengeResults.js';
+export * from './learningPaths.js';
+export * from './dailyDiscoveries.js';
