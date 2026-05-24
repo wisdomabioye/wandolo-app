@@ -37,6 +37,13 @@ export default defineConfig({
         // Drizzle schema files are pure pgTable declarations; no logic to test.
         // They're exercised by integration tests (R-02+) once a DB lands.
         'src/db/schema/**',
+        // Seed CLI entry shim — same reasoning as src/index.ts. Testable
+        // logic lives in src/db/seed/runner.ts.
+        'src/db/seed/index.ts',
+        // Test infrastructure (helpers, the compile-time zod-drift assertion).
+        // db.ts helpers are exercised transitively by integration tests;
+        // zod-drift.ts has no runtime — it exists only for tsc.
+        'src/__tests__/**',
       ],
       thresholds: {
         lines: 90,

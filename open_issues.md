@@ -201,6 +201,19 @@ CREATE TRIGGER users_updated_at BEFORE UPDATE ON users
 
 ---
 
+### OI-22 — Seed upserts not wrapped in per-row transactions
+**[~]** `services/api/src/db/seed/utils.ts` upsert primitives do SELECT-then-INSERT/UPDATE as two separate statements without a transaction wrapper. Concurrent seed runs against the same env (e.g. two CI jobs racing) could observe the row mid-write and either insert a duplicate (caught by UNIQUE → error reported) or update a row another seed just changed (last-write-wins).
+
+**Why deferred:** V1 seed scripts run sequentially per env (one CI job, one operator running `pnpm seed:all`). The race window is narrow and the failure mode is "the second seed reports the row as 'updated' instead of 'unchanged'" — wrong report, not data corruption.
+
+**Revisit when:** Z-* multi-env pipelines run seeds concurrently, OR a CI flake surfaces a duplicate-key error from racing seed jobs.
+
+**Future fix:** wrap each upsert body in `db.transaction(async (tx) => ...)`. The SELECT and the INSERT/UPDATE share the tx → row-level lock prevents the race.
+
+**Stages:** B-09 (current behavior), revisit when concurrent seeding becomes a real workflow.
+
+---
+
 ### OI-21 — Zod schemas are stricter than DB CHECKs in five places
 **[~]** B-08 deliberately makes Zod stricter than the DB on five fields where the DB CHECK was either tunable (journalNote cap, difficultyLevel range) or didn't justify a full regex (slug, code alpha-only, per-option non-empty). The asymmetry means: any path that bypasses Zod and writes a DB-valid-but-Zod-invalid value will cause subsequent reads through Zod to fail with `.parse()` throwing.
 
