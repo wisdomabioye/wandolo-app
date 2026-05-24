@@ -1,16 +1,70 @@
+import { Stack } from 'expo-router';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import React from 'react';
-import { useColorScheme } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { useColorScheme, View } from 'react-native';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
+import type { QueryClient } from '@tanstack/react-query';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { AuthGate } from '@/components/auth-gate';
+import { OnboardingGate } from '@/components/onboarding-gate';
+import { useAppFonts } from '@/fonts';
+import { useAppForegroundRefresh } from '@/hooks/useAppForegroundRefresh';
+import { initMmkv } from '@/storage/mmkv';
+import { useRecentsStore } from '@/stores/recents';
+import { useUiStore } from '@/stores/ui';
+import { createMmkvPersister, createQueryClient } from '@/query/client';
 
-export default function TabLayout() {
+export default function RootLayout() {
   const colorScheme = useColorScheme();
+  // MMKV must initialize (and ui store must hydrate from it) before any
+  // QueryClient persistence can read from storage. Hold a render guard.
+  const [client, setClient] = useState<QueryClient | null>(null);
+  const [fontsLoaded] = useAppFonts();
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      await initMmkv();
+      if (cancelled) return;
+      useUiStore.getState().hydrate();
+      useRecentsStore.getState().hydrate();
+      setClient(createQueryClient());
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!client || !fontsLoaded) {
+    // Splash overlay handles the visual; render nothing until storage +
+    // fonts are ready.
+    return <View />;
+  }
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <PersistQueryClientProvider
+      client={client}
+      persistOptions={{ persister: createMmkvPersister() }}
+    >
+      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <AnimatedSplashOverlay />
+        <AuthGate>
+          <ForegroundRefresh />
+          <OnboardingGate>
+            {/* Root Stack — headerless by default; F-09/F-07 sub-routes opt in
+                via per-screen `Stack.Screen` options. Tabs + onboarding stay
+                chrome-free; modals push on top. */}
+            <Stack screenOptions={{ headerShown: false }} />
+          </OnboardingGate>
+        </AuthGate>
+      </ThemeProvider>
+    </PersistQueryClientProvider>
   );
+}
+
+/** Sub-component so it sits under the QueryClientProvider context. */
+function ForegroundRefresh() {
+  useAppForegroundRefresh();
+  return null;
 }

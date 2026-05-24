@@ -1,0 +1,139 @@
+// Country Gallery tab — 3-col grid of thumbnails → tap opens full-screen
+// viewer with caption + credit. Swipe support uses native ScrollView paging
+// to avoid a new gesture dep.
+
+import { Image } from 'expo-image';
+import { useState } from 'react';
+import {
+  Dimensions,
+  Modal,
+  Pressable,
+  ScrollView,
+  View,
+} from 'react-native';
+import { useUnistyles } from 'react-native-unistyles';
+import { X } from 'lucide-react-native';
+import type { Country, GalleryImage } from '@roamer/shared';
+import { IconButton } from '../icon-button';
+import { Body, Caption } from '../typography';
+
+export interface CountryGalleryProps {
+  country: Country;
+}
+
+const COLS = 3;
+
+export function CountryGallery({ country }: CountryGalleryProps) {
+  const { theme } = useUnistyles();
+  const gallery: GalleryImage[] = country.gallery ?? [];
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  if (gallery.length === 0) {
+    return (
+      <Body color={theme.colors.content.tertiary}>
+        Photos are being curated for this country.
+      </Body>
+    );
+  }
+
+  const screenW = Dimensions.get('window').width;
+  const gridGap = theme.spacing.xs;
+  const thumbSize = (screenW - theme.spacing.base * 2 - gridGap * (COLS - 1)) / COLS;
+
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: gridGap }}>
+      {gallery.map((img, idx) => (
+        <Pressable
+          key={img.url}
+          onPress={() => setOpenIndex(idx)}
+          accessibilityLabel={img.caption}
+        >
+          <Image
+            source={{ uri: img.url }}
+            style={{
+              width: thumbSize,
+              height: thumbSize,
+              borderRadius: theme.radius.sm,
+            }}
+            contentFit="cover"
+            accessibilityIgnoresInvertColors
+          />
+        </Pressable>
+      ))}
+      <FullscreenViewer
+        images={gallery}
+        startIndex={openIndex}
+        onClose={() => setOpenIndex(null)}
+      />
+    </View>
+  );
+}
+
+interface FullscreenViewerProps {
+  images: GalleryImage[];
+  startIndex: number | null;
+  onClose: () => void;
+}
+
+function FullscreenViewer({ images, startIndex, onClose }: FullscreenViewerProps) {
+  const { theme } = useUnistyles();
+  const visible = startIndex !== null;
+  const { width, height } = Dimensions.get('window');
+  // `contentOffset` is initial-mount only. By gating the ScrollView on
+  // `visible` AND keying it by startIndex, we force a fresh mount each time
+  // the modal opens so the jump-to-image lands on the right page.
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.95)' }}>
+        {visible ? (
+        <ScrollView
+          key={startIndex}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          contentOffset={{ x: startIndex * width, y: 0 }}
+        >
+          {images.map((img) => (
+            <View
+              key={img.url}
+              style={{ width, height, justifyContent: 'center', alignItems: 'center' }}
+            >
+              <Image
+                source={{ uri: img.url }}
+                style={{ width: '100%', height: '70%' }}
+                contentFit="contain"
+                accessibilityIgnoresInvertColors
+              />
+              <View
+                style={{
+                  position: 'absolute',
+                  bottom: theme.spacing.xl,
+                  left: theme.spacing.base,
+                  right: theme.spacing.base,
+                  gap: theme.spacing.xs,
+                }}
+              >
+                <Body color="#FFFFFF">{img.caption}</Body>
+                <Caption color="rgba(255,255,255,0.7)">© {img.credit}</Caption>
+              </View>
+            </View>
+          ))}
+        </ScrollView>
+        ) : null}
+        <View
+          style={{
+            position: 'absolute',
+            top: theme.spacing.xl,
+            right: theme.spacing.base,
+          }}
+        >
+          <IconButton
+            accessibilityLabel="Close"
+            icon={({ size }) => <X size={size} color="#FFFFFF" />}
+            onPress={onClose}
+          />
+        </View>
+      </View>
+    </Modal>
+  );
+}

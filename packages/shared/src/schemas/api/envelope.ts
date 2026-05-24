@@ -11,6 +11,10 @@ export const ERROR_CODES = [
   'PREMIUM_REQUIRED',
   'VALIDATION_ERROR',
   'INTERNAL_ERROR',
+  // Added in C-04 per ADR-0002: `/auth/upgrade` rejects when the OAuth sub
+  // already belongs to a different users row. Mobile surfaces "this account
+  // is already linked; sign in instead?" modal per `08-ONBOARDING §5`.
+  'ACCOUNT_ALREADY_LINKED',
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
@@ -26,6 +30,7 @@ export const HTTP_STATUS_FOR_ERROR: Record<ErrorCode, number> = {
   PREMIUM_REQUIRED: 403,
   VALIDATION_ERROR: 400,
   INTERNAL_ERROR: 500,
+  ACCOUNT_ALREADY_LINKED: 409,
 };
 
 export const ErrorBodySchema = z.object({

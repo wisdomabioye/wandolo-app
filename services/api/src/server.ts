@@ -1,32 +1,20 @@
-import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
 import sensible from '@fastify/sensible';
-import {
-  type ErrorBody,
-  type ErrorCode,
-  HTTP_STATUS_FOR_ERROR,
-} from '@roamer/shared';
+import { setCacheLogger } from './cache.js';
 import { pingDb, pingRedis } from './db/client.js';
+import errorHandler, { AppError } from './plugins/errorHandler.js';
+import authenticatePlugin from './plugins/authenticate.js';
+import authRoutes from './routes/auth/index.js';
+import countriesRoutes from './routes/countries/index.js';
+import progressRoutes from './routes/progress/index.js';
+import dailyRoutes from './routes/daily/index.js';
 
 const isDev = process.env.NODE_ENV !== 'production';
 
-// Fastify error → our envelope. Anything thrown from a handler is wrapped here.
-// Routes can also throw `new AppError(code, message, field?)` to short-circuit
-// with a known code.
-export class AppError extends Error {
-  readonly code: ErrorCode;
-  readonly field?: string;
-  constructor(code: ErrorCode, message: string, field?: string) {
-    super(message);
-    this.code = code;
-    this.field = field;
-  }
-}
-
-const toEnvelope = (code: ErrorCode, message: string, field?: string) => ({
-  success: false as const,
-  error: { code, message, ...(field ? { field } : {}) } satisfies ErrorBody,
-});
+// Re-export AppError for any module that wants to throw it without reaching
+// into plugins/. Kept here for backward compatibility with prior callers.
+export { AppError };
 
 export function buildServer(): FastifyInstance {
   const server = Fastify({
@@ -51,36 +39,16 @@ export function buildServer(): FastifyInstance {
     credentials: true,
   });
 
-  // Single error handler — every thrown error becomes the envelope from A-13.
-  server.setErrorHandler<FastifyError | AppError | Error>((err, req, reply) => {
-    if (err instanceof AppError) {
-      reply.status(HTTP_STATUS_FOR_ERROR[err.code]).send(toEnvelope(err.code, err.message, err.field));
-      return;
-    }
-    // Fastify validation errors carry .validation
-    const fastifyErr = err as FastifyError;
-    if (fastifyErr.validation && fastifyErr.validation.length > 0) {
-      const v = fastifyErr.validation[0]!;
-      reply
-        .status(HTTP_STATUS_FOR_ERROR.VALIDATION_ERROR)
-        .send(
-          toEnvelope('VALIDATION_ERROR', err.message, String(v.instancePath || v.schemaPath)),
-        );
-      return;
-    }
-    // Fall-through: log + envelope as INTERNAL_ERROR.
-    req.log.error({ err }, 'unhandled');
-    reply
-      .status(HTTP_STATUS_FOR_ERROR.INTERNAL_ERROR)
-      .send(toEnvelope('INTERNAL_ERROR', isDev ? err.message : 'Something went wrong.'));
+  setCacheLogger((op, key, err) => {
+    server.log.warn({ op, key, err }, 'cache operation failed');
   });
 
-  // 404 also wrapped in envelope.
-  server.setNotFoundHandler((req, reply) => {
-    reply
-      .status(HTTP_STATUS_FOR_ERROR.NOT_FOUND)
-      .send(toEnvelope('NOT_FOUND', `Route ${req.method} ${req.url} not found.`));
-  });
+  server.register(errorHandler);
+  server.register(authenticatePlugin);
+  server.register(authRoutes);
+  server.register(countriesRoutes);
+  server.register(progressRoutes);
+  server.register(dailyRoutes);
 
   server.get('/health', async (req) => {
     const onErr = (component: 'db' | 'redis') => (err: unknown) =>

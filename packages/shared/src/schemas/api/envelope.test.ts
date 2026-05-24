@@ -12,8 +12,9 @@ import {
 } from './envelope';
 
 describe('ERROR_CODES', () => {
-  it('lists exactly the 9 codes from 03-ARCH §10', () => {
-    expect(ERROR_CODES).toEqual([
+  it('includes the 9 base codes from 03-ARCH §10 plus stage-added codes', () => {
+    // Base set per 03-ARCH §10.
+    for (const c of [
       'AUTH_REQUIRED',
       'AUTH_EXPIRED',
       'FORBIDDEN',
@@ -23,7 +24,11 @@ describe('ERROR_CODES', () => {
       'PREMIUM_REQUIRED',
       'VALIDATION_ERROR',
       'INTERNAL_ERROR',
-    ]);
+    ]) {
+      expect(ERROR_CODES).toContain(c);
+    }
+    // Added in C-04 per ADR-0002.
+    expect(ERROR_CODES).toContain('ACCOUNT_ALREADY_LINKED');
   });
 
   it('has no duplicates', () => {
@@ -51,6 +56,7 @@ describe('HTTP_STATUS_FOR_ERROR', () => {
     expect(HTTP_STATUS_FOR_ERROR.PREMIUM_REQUIRED).toBe(403);
     expect(HTTP_STATUS_FOR_ERROR.VALIDATION_ERROR).toBe(400);
     expect(HTTP_STATUS_FOR_ERROR.INTERNAL_ERROR).toBe(500);
+    expect(HTTP_STATUS_FOR_ERROR.ACCOUNT_ALREADY_LINKED).toBe(409);
   });
 });
 
