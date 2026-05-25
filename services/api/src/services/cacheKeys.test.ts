@@ -5,6 +5,8 @@ import {
   countryDetailCacheAliases,
   countryDetailCacheKey,
   dailyCacheKey,
+  pathDetailCacheKey,
+  pathsListCacheKey,
 } from './cacheKeys.js';
 
 describe('cacheKeys', () => {
@@ -82,5 +84,19 @@ describe('cacheKeys', () => {
 
   it('dailyCacheKey embeds the date as-is', () => {
     expect(dailyCacheKey('2026-05-24')).toBe(`${CACHE_VERSION}:daily:2026-05-24`);
+  });
+
+  it('pathsListCacheKey scopes by userId', () => {
+    expect(pathsListCacheKey('user-1')).toBe(`${CACHE_VERSION}:paths:list:user-1`);
+    expect(pathsListCacheKey('user-2')).not.toBe(pathsListCacheKey('user-1'));
+  });
+
+  it('pathDetailCacheKey scopes by id and userId', () => {
+    expect(pathDetailCacheKey('explorer-101', 'user-1')).toBe(
+      `${CACHE_VERSION}:paths:detail:explorer-101:user-1`,
+    );
+    expect(pathDetailCacheKey('explorer-101', 'user-2')).not.toBe(
+      pathDetailCacheKey('explorer-101', 'user-1'),
+    );
   });
 });

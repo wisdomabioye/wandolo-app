@@ -112,14 +112,18 @@ describe('authenticate plugin (Fastify integration)', () => {
       headers: { authorization: `Bearer ${token}` },
     });
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({
-      ok: true,
-      user: {
-        id: '11111111-2222-3333-4444-555555555555',
-        email: 'alice@example.com',
-        authProvider: 'google',
-      },
-    });
+    const body = res.json() as {
+      ok: boolean;
+      user: { id: string; email: string | null; authProvider: string; iat: number };
+    };
+    expect(body.ok).toBe(true);
+    expect(body.user.id).toBe('11111111-2222-3333-4444-555555555555');
+    expect(body.user.email).toBe('alice@example.com');
+    expect(body.user.authProvider).toBe('google');
+    // `iat` is the JWT issued-at; assert it's a recent unix second.
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    expect(body.user.iat).toBeGreaterThan(nowSeconds - 60);
+    expect(body.user.iat).toBeLessThanOrEqual(nowSeconds);
     await app.close();
   });
 
@@ -181,9 +185,7 @@ describe('helpers (direct)', () => {
     expect((sent[0]?.payload as { error: { code: string } }).error.code).toBe('AUTH_REQUIRED');
   });
 
-  it('_optionalAuth: missing header → no-op, no exception', async () => {
-    const req: { headers: Record<string, string | undefined>; user?: unknown } = { headers: {} };
-    await _optionalAuth(req as never);
-    expect(req.user).toBeUndefined();
+  it('_optionalAuth: no-op (decoding now happens in the global onRequest hook)', async () => {
+    await expect(_optionalAuth()).resolves.toBeUndefined();
   });
 });

@@ -26,7 +26,15 @@ import {
   levelUpResult,
 } from '@roamer/shared';
 import { cacheDelete } from '../../cache.js';
-import { countryDetailCacheAliases } from '../../services/cacheKeys.js';
+import { trackEvent } from '../../services/analytics.js';
+import {
+  achievementsListCacheKey,
+  countryDetailCacheAliases,
+  progressStatsCacheKey,
+} from '../../services/cacheKeys.js';
+import { checkAndConsumeDailyExploration } from '../../services/dailyExploreLimit.js';
+import { recordXpForLeaderboard } from '../../services/leaderboard.js';
+import { awardPathCompletions } from '../../services/pathCompletion.js';
 import { db } from '../../db/client.js';
 import { achievements } from '../../db/schema/achievements.js';
 import { countries } from '../../db/schema/countries.js';
@@ -72,18 +80,43 @@ const exploreRoute: FastifyPluginAsync = async (fastify) => {
           throw new AppError('NOT_FOUND', `Country '${rawId}' not found.`);
         }
 
-        // 2. Load (or create) progress row.
-        const existingRows = await tx
-          .select()
-          .from(userProgress)
-          .where(
-            and(eq(userProgress.userId, userId), eq(userProgress.countryId, country.id)),
-          )
-          .limit(1);
+        // 2. Load existing progress row + user row. Both are needed BEFORE
+        // the F-15 cap check (the cap conditions on isNewExploration + premium).
+        const [existingRows, userRows] = await Promise.all([
+          tx
+            .select()
+            .from(userProgress)
+            .where(
+              and(eq(userProgress.userId, userId), eq(userProgress.countryId, country.id)),
+            )
+            .limit(1),
+          tx.select().from(users).where(eq(users.id, userId)).limit(1),
+        ]);
         const existing = existingRows[0];
         const isNewExploration = !existing;
+        const user = userRows[0];
+        if (!user) {
+          throw new AppError('AUTH_REQUIRED', 'User no longer exists.');
+        }
 
-        // 3. XP rules per `07-GAM §2`.
+        // 3. Daily-exploration cap (F-15). Runs BEFORE any DB writes so a
+        // capped request leaves no progress / visit / counter changes behind.
+        const cap = await checkAndConsumeDailyExploration({
+          userId,
+          countryId: country.id,
+          isNewExploration,
+          isPremium: user.isPremium,
+          now,
+        });
+        if (!cap.allowed) {
+          throw new AppError(
+            'DAILY_LIMIT_REACHED',
+            'Daily exploration limit reached. Try again tomorrow or upgrade for unlimited explores.',
+          );
+        }
+        const dailyExplorationsRemaining = cap.remaining;
+
+        // 4. XP rules per `07-GAM §2`.
         let xpEarned = 0;
         if (isNewExploration) xpEarned += XP_RULES.exploreNewCountry;
         const completedTransition = Boolean(
@@ -91,7 +124,7 @@ const exploreRoute: FastifyPluginAsync = async (fastify) => {
         );
         if (completedTransition) xpEarned += XP_RULES.completeCountryProfile;
 
-        // 4. Upsert progress + visit log.
+        // 5. Upsert progress + visit log.
         let progressRow: typeof userProgress.$inferSelect;
         if (isNewExploration) {
           const [inserted] = await tx
@@ -121,17 +154,8 @@ const exploreRoute: FastifyPluginAsync = async (fastify) => {
           visitedAt: now,
         });
 
-        // 5. Load + tick the user row (counters, streak, XP, level).
-        const userRows = await tx
-          .select()
-          .from(users)
-          .where(eq(users.id, userId))
-          .limit(1);
-        const user = userRows[0];
-        if (!user) {
-          throw new AppError('AUTH_REQUIRED', 'User no longer exists.');
-        }
-
+        // 6. Tick the user row (counters, streak, XP, level) — already loaded
+        // alongside `existing` above.
         const streak = tickStreak(user.streakLastDate, user.streakDays, now);
 
         const newContinents = isNewExploration
@@ -144,7 +168,7 @@ const exploreRoute: FastifyPluginAsync = async (fastify) => {
         const xpBefore = user.xpTotal;
         const xpAfter = xpBefore + xpEarned;
 
-        // 6. Achievement evaluation against the *post-update* snapshot.
+        // 7. Achievement evaluation against the *post-update* snapshot.
         const stats: UserStatsSnapshot = {
           countriesExplored: newCountriesExplored,
           challengesCompleted: user.challengesCompletedCount,
@@ -188,7 +212,7 @@ const exploreRoute: FastifyPluginAsync = async (fastify) => {
         const totalXpEarned = xpEarned + achievementXp;
         const { leveledUp, newLevel } = levelUpResult(xpBefore, finalXp);
 
-        // 7. Persist user-row deltas.
+        // 8. Persist user-row deltas.
         await tx
           .update(users)
           .set({
@@ -210,18 +234,62 @@ const exploreRoute: FastifyPluginAsync = async (fastify) => {
           currentStreak: streak.streakDays,
           unlockedAchievements: newlyUnlocked,
           progress: progressRow,
+          dailyExplorationsRemaining,
         };
-        return { response, country };
+        return { response, country, completedTransition };
       });
 
-      // 8. Invalidate every per-user country-detail cache alias — the overlay
+      // 9. Invalidate every per-user country-detail cache alias — the overlay
       // (`userProgress`) is now stale. `countryDetailCacheAliases` mirrors the
       // key shape used by `detail.ts` (single source of truth in cacheKeys.ts)
       // so a future format change can't leave invalidation behind.
       const { country } = txOutcome;
-      await Promise.all(
-        countryDetailCacheAliases(country, userId).map((k) => cacheDelete(k)),
-      );
+      await Promise.all([
+        ...countryDetailCacheAliases(country, userId).map((k) => cacheDelete(k)),
+        // Stats payload depends on every counter the explore tx updated.
+        cacheDelete(progressStatsCacheKey(userId)),
+        cacheDelete(achievementsListCacheKey(userId)),
+        // Leaderboards (J-01) — best-effort; failure doesn't fail the request.
+        recordXpForLeaderboard({
+          userId,
+          xpTotal: txOutcome.response.newXpTotal,
+          authProvider: req.user!.authProvider,
+        }),
+      ]);
+
+      // Analytics (O-05/O-06). Fire only when the explore actually moved the
+      // needle (new XP or new unlocks). All calls are sync no-ops in V1.
+      const r = txOutcome.response;
+      const wasNew = r.progress.firstExploredAt.getTime() === now.getTime();
+      trackEvent(req, 'country_explored', {
+        countryId: txOutcome.country.id,
+        isNewExploration: wasNew,
+        xpEarned: r.xpEarned,
+      });
+      if (r.xpEarned > 0) {
+        trackEvent(req, 'xp_earned', { amount: r.xpEarned, source: 'explore' });
+      }
+      if (r.leveledUp) {
+        trackEvent(req, 'level_up', { newLevel: r.newLevel });
+      }
+      // L-04 — Path completion XP awarding. Runs only on the flip-to-completed
+      // transition so re-visits to an already-completed country don't re-scan
+      // every active path. Best-effort; failures don't fail the request.
+      if (txOutcome.completedTransition) {
+        try {
+          const awards = await awardPathCompletions(userId, txOutcome.country.id);
+          for (const a of awards) {
+            trackEvent(req, 'path_completed', { slug: a.pathSlug });
+            trackEvent(req, 'xp_earned', { amount: a.xpAwarded, source: 'path_completion' });
+          }
+        } catch (err) {
+          req.log.warn({ err }, 'path completion awarding failed');
+        }
+      }
+
+      for (const a of r.unlockedAchievements) {
+        trackEvent(req, 'achievement_unlocked', { slug: a.slug });
+      }
 
       return reply.code(200).send({ success: true, data: txOutcome.response });
     },

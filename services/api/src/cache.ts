@@ -70,4 +70,8 @@ export const CACHE_TTL = {
   /** F-05 daily: 48h per spec — the cache key includes the date, so a UTC
    *  midnight rollover naturally redirects to a fresh `daily:<new-date>` key. */
   daily: 48 * 60 * 60, // 48h
+  /** I-05 progress stats per user. Invalidated by explore + challenge mutations. */
+  progressStats: 60, // 60s
+  /** I-07 achievements list per user. Invalidated on every unlock-affecting mutation. */
+  achievementsList: 5 * 60, // 5min
 } as const;

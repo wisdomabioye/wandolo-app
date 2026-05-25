@@ -8,6 +8,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { AuthGate } from '@/components/auth-gate';
 import { OnboardingGate } from '@/components/onboarding-gate';
+import { ToastHost } from '@/components/toast-host';
 import { useAppFonts } from '@/fonts';
 import { useAppForegroundRefresh } from '@/hooks/useAppForegroundRefresh';
 import { initMmkv } from '@/storage/mmkv';
@@ -57,6 +58,7 @@ export default function RootLayout() {
                 chrome-free; modals push on top. */}
             <Stack screenOptions={{ headerShown: false }} />
           </OnboardingGate>
+          <ToastHost />
         </AuthGate>
       </ThemeProvider>
     </PersistQueryClientProvider>

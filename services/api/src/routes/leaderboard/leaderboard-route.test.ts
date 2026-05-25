@@ -1,0 +1,151 @@
+// Integration tests for GET /leaderboard. Mocks the leaderboard service so
+// we don't need a live Redis instance.
+
+import type { FastifyInstance } from 'fastify';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  closeTestDb,
+  createUser,
+  initTestDb,
+  integrationTestsEnabled,
+  truncateAll,
+} from '../../__tests__/db.js';
+
+const TEST_JWT_SECRET = 'test-jwt-secret-must-be-at-least-32-chars';
+
+vi.mock('../../services/leaderboard.js', async () => {
+  const actual = await vi.importActual<typeof import('../../services/leaderboard.js')>(
+    '../../services/leaderboard.js',
+  );
+  return {
+    ...actual,
+    topN: vi.fn(actual.topN),
+    rankFor: vi.fn(actual.rankFor),
+  };
+});
+
+import { rankFor, topN } from '../../services/leaderboard.js';
+
+let app: FastifyInstance;
+let signRoamerToken!: (typeof import('../../auth/roamerJwt.js'))['signRoamerToken'];
+
+beforeAll(async () => {
+  if (!integrationTestsEnabled) return;
+  vi.stubEnv('DATABASE_URL', process.env.DATABASE_URL_TEST!);
+  vi.stubEnv('REDIS_URL', '');
+  vi.stubEnv('JWT_SECRET', TEST_JWT_SECRET);
+  vi.resetModules();
+
+  const Fastify = (await import('fastify')).default;
+  const { default: errorHandler } = await import('../../plugins/errorHandler.js');
+  const { default: authenticatePlugin } = await import('../../plugins/authenticate.js');
+  const { default: leaderboardRoutes } = await import('./index.js');
+  ({ signRoamerToken } = await import('../../auth/roamerJwt.js'));
+
+  app = Fastify();
+  await app.register(errorHandler);
+  await app.register(authenticatePlugin);
+  await app.register(leaderboardRoutes);
+  await app.ready();
+  await initTestDb();
+});
+
+afterAll(async () => {
+  if (!integrationTestsEnabled) return;
+  await app?.close();
+  await closeTestDb();
+  vi.unstubAllEnvs();
+});
+
+beforeEach(async () => {
+  if (!integrationTestsEnabled) return;
+  await truncateAll();
+});
+
+interface LeaderboardEnvelope {
+  success: boolean;
+  data: {
+    scope: string;
+    entries: Array<{
+      rank: number;
+      userId: string;
+      displayName: string;
+      xpTotal: number;
+    }>;
+    caller: { rank: number; xpTotal: number } | null;
+  };
+}
+
+function authedGet(userId: string, url: string) {
+  const token = signRoamerToken({ id: userId, email: null, authProvider: 'google' });
+  return app.inject({ method: 'GET', url, headers: { authorization: `Bearer ${token}` } });
+}
+
+describe.skipIf(!integrationTestsEnabled)('GET /leaderboard', () => {
+  it('requires auth', async () => {
+    const res = await app.inject({ method: 'GET', url: '/leaderboard' });
+    expect(res.statusCode).toBe(401);
+  });
+
+  it('returns top-N + caller rank, falling back to "Explorer #id8" when displayName missing', async () => {
+    const caller = await createUser({ displayName: null });
+    const u2 = await createUser({ displayName: 'Globe Trotter' });
+    const u3 = await createUser({ displayName: null });
+
+    vi.mocked(topN).mockResolvedValueOnce([
+      { userId: u2.id, xpTotal: 500 },
+      { userId: caller.id, xpTotal: 320 },
+      { userId: u3.id, xpTotal: 80 },
+    ]);
+    vi.mocked(rankFor).mockResolvedValueOnce({ rank: 2, xpTotal: 320 });
+
+    const res = await authedGet(caller.id, '/leaderboard?scope=global&limit=10');
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as LeaderboardEnvelope;
+    expect(body.data.scope).toBe('global');
+    expect(body.data.entries).toHaveLength(3);
+    expect(body.data.entries[0]!.rank).toBe(1);
+    expect(body.data.entries[0]!.displayName).toBe('Globe Trotter');
+    expect(body.data.entries[1]!.displayName).toMatch(/^Explorer #/);
+    expect(body.data.caller).toEqual({ rank: 2, xpTotal: 320 });
+  });
+
+  it('weekly scope is accepted', async () => {
+    const u = await createUser({ displayName: 'X' });
+    vi.mocked(topN).mockResolvedValueOnce([{ userId: u.id, xpTotal: 100 }]);
+    vi.mocked(rankFor).mockResolvedValueOnce({ rank: 1, xpTotal: 100 });
+    const res = await authedGet(u.id, '/leaderboard?scope=weekly');
+    expect(res.statusCode).toBe(200);
+    expect((res.json() as LeaderboardEnvelope).data.scope).toBe('weekly');
+  });
+
+  it('rejects unsupported scopes', async () => {
+    const u = await createUser();
+    const res = await authedGet(u.id, '/leaderboard?scope=alltime');
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('rejects oversized limit', async () => {
+    const u = await createUser();
+    const res = await authedGet(u.id, '/leaderboard?limit=999');
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('caller=null when user is not on the board', async () => {
+    const u = await createUser({ displayName: 'X' });
+    vi.mocked(topN).mockResolvedValueOnce([{ userId: u.id, xpTotal: 50 }]);
+    vi.mocked(rankFor).mockResolvedValueOnce(null);
+    const res = await authedGet(u.id, '/leaderboard');
+    const body = res.json() as LeaderboardEnvelope;
+    expect(body.data.caller).toBeNull();
+  });
+
+  it('returns empty entries when topN is empty (no DB hits attempted)', async () => {
+    const u = await createUser();
+    vi.mocked(topN).mockResolvedValueOnce([]);
+    vi.mocked(rankFor).mockResolvedValueOnce(null);
+    const res = await authedGet(u.id, '/leaderboard');
+    const body = res.json() as LeaderboardEnvelope;
+    expect(body.data.entries).toEqual([]);
+  });
+});

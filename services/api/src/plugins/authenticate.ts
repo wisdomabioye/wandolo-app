@@ -1,25 +1,38 @@
-// Fastify auth plugin. Per ADR-0002 + C-03 spec.
+// Fastify auth plugin. Per ADR-0002 + C-03 spec, refined in F-14.
 //
-// Provides two preHandlers:
-//   - `authenticate`         — REQUIRED token. 401 envelope on missing/invalid.
-//   - `authenticateOptional` — token consumed if present, no error if absent.
-//                              Used by routes that allow anonymous-bootstrap.
-//
-// Both decorate `request.user` with the verified Roamer JWT payload (NOT the
-// full DB user row — fetching that is the route handler's job when it
-// needs more than the token claims).
+// Provides:
+//   - A global `onRequest` hook that decodes the Roamer JWT (when present
+//     and valid) and decorates `req.user` BEFORE any per-route preHandlers
+//     fire. Cross-cutting concerns (rate-limit, audit logging) can then
+//     read `req.user` regardless of where they sit in the lifecycle.
+//   - `authenticate`         — REQUIRED token preHandler. 401 envelope on
+//     missing or invalid token; 401 AUTH_EXPIRED on expired token.
+//   - `authenticateOptional` — no-op preHandler retained for routes that
+//     opt in to the "auth allowed but not required" contract explicitly.
 
-import type { FastifyPluginAsync, FastifyReply, FastifyRequest, preHandlerHookHandler } from 'fastify';
+import type {
+  FastifyPluginAsync,
+  FastifyReply,
+  FastifyRequest,
+  preHandlerHookHandler,
+} from 'fastify';
 import fp from 'fastify-plugin';
 import { ERROR_CODES, HTTP_STATUS_FOR_ERROR } from '@roamer/shared';
 import { verifyRoamerToken, type RoamerJwtPayload } from '../auth/roamerJwt.js';
 
 const BEARER_PREFIX = 'Bearer ';
 
+/** Token payload as surfaced on `req.user` — JWT payload plus the issued-at
+ *  claim so freshness-gated routes (F-13 DELETE /users/me) can check it. */
+export type AuthedUser = RoamerJwtPayload & {
+  /** Seconds since epoch — `iat` from the JWT. */
+  iat: number;
+};
+
 declare module 'fastify' {
   interface FastifyRequest {
-    /** Populated by `authenticate` (required) or `authenticateOptional` (best-effort). */
-    user?: RoamerJwtPayload;
+    /** Populated by the global onRequest hook when a valid bearer token is present. */
+    user?: AuthedUser;
   }
   interface FastifyInstance {
     authenticate: preHandlerHookHandler;
@@ -27,14 +40,12 @@ declare module 'fastify' {
   }
 }
 
-/** Pull the bearer token from an Authorization header. Returns null if absent or malformed. */
 function extractBearer(authHeader: string | undefined): string | null {
   if (!authHeader || !authHeader.startsWith(BEARER_PREFIX)) return null;
   const token = authHeader.slice(BEARER_PREFIX.length).trim();
   return token === '' ? null : token;
 }
 
-/** Build a `{ success: false, error }` envelope reply matching @roamer/shared's shape. */
 function sendAuthError(
   reply: FastifyReply,
   code: typeof ERROR_CODES[number],
@@ -46,38 +57,10 @@ function sendAuthError(
   });
 }
 
-/**
- * Required-auth preHandler. Returns AUTH_REQUIRED on missing/invalid token,
- * AUTH_EXPIRED on expired token. Decorates `request.user` with the JWT payload.
- */
-async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<void> {
-  const token = extractBearer(req.headers.authorization);
-  if (!token) {
-    sendAuthError(reply, 'AUTH_REQUIRED', 'Authorization header missing or malformed');
-    return;
-  }
-  const result = verifyRoamerToken(token);
-  if (!result.ok) {
-    if (result.reason === 'expired') {
-      sendAuthError(reply, 'AUTH_EXPIRED', 'Token has expired; re-authenticate');
-    } else {
-      sendAuthError(reply, 'AUTH_REQUIRED', 'Invalid token');
-    }
-    return;
-  }
-  req.user = {
-    id: result.payload.id,
-    email: result.payload.email,
-    authProvider: result.payload.authProvider,
-  };
-}
-
-/**
- * Optional-auth preHandler. If a token is present and valid, populates
- * `request.user`. Missing / invalid tokens are silently ignored (no error).
- * Used by routes that bootstrap anonymous users.
- */
-async function optionalAuth(req: FastifyRequest): Promise<void> {
+/** Best-effort JWT decode for the global onRequest hook. Sets `req.user`
+ *  when valid; never throws / never replies. Lets downstream hooks +
+ *  per-route preHandlers see `req.user` without re-decoding. */
+async function decodeOnRequest(req: FastifyRequest): Promise<void> {
   const token = extractBearer(req.headers.authorization);
   if (!token) return;
   const result = verifyRoamerToken(token);
@@ -86,10 +69,49 @@ async function optionalAuth(req: FastifyRequest): Promise<void> {
     id: result.payload.id,
     email: result.payload.email,
     authProvider: result.payload.authProvider,
+    iat: result.payload.iat,
   };
 }
 
+/**
+ * Required-auth preHandler. If the global hook decoded a user, accept.
+ * Otherwise re-verify the bearer so we can distinguish expired vs missing
+ * for the envelope response.
+ */
+async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<void> {
+  if (req.user) return;
+  const token = extractBearer(req.headers.authorization);
+  if (!token) {
+    sendAuthError(reply, 'AUTH_REQUIRED', 'Authorization header missing or malformed');
+    return;
+  }
+  const result = verifyRoamerToken(token);
+  if (result.ok) {
+    // Shouldn't happen — the onRequest hook would have populated. Set
+    // defensively so the route handler sees a user either way.
+    req.user = {
+      id: result.payload.id,
+      email: result.payload.email,
+      authProvider: result.payload.authProvider,
+      iat: result.payload.iat,
+    };
+    return;
+  }
+  if (result.reason === 'expired') {
+    sendAuthError(reply, 'AUTH_EXPIRED', 'Token has expired; re-authenticate');
+  } else {
+    sendAuthError(reply, 'AUTH_REQUIRED', 'Invalid token');
+  }
+}
+
+/** Optional-auth preHandler. No-op — global hook already populated `req.user`
+ *  when possible. Kept so routes can express intent explicitly. */
+async function optionalAuth(): Promise<void> {
+  return;
+}
+
 const authenticatePlugin: FastifyPluginAsync = async (fastify) => {
+  fastify.addHook('onRequest', decodeOnRequest);
   fastify.decorate('authenticate', requireAuth);
   fastify.decorate('authenticateOptional', optionalAuth);
 };
@@ -100,4 +122,9 @@ export default fp(authenticatePlugin, {
 
 // Test-only exports — let unit tests probe the inner helpers without
 // spinning up a full Fastify app.
-export { extractBearer as _extractBearer, requireAuth as _requireAuth, optionalAuth as _optionalAuth };
+export {
+  extractBearer as _extractBearer,
+  requireAuth as _requireAuth,
+  optionalAuth as _optionalAuth,
+  decodeOnRequest as _decodeOnRequest,
+};

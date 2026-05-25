@@ -10,23 +10,30 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useUnistyles } from 'react-native-unistyles';
 import { formatNumber } from '@roamer/shared';
+import { Heart } from 'lucide-react-native';
+import { ApiError } from '@/auth/api';
+import { Button } from '@/components/button';
+import { ConfirmModal } from '@/components/confirm-modal';
 import { CountryCulture } from '@/components/country-tabs/culture';
 import { CountryGallery } from '@/components/country-tabs/gallery';
 import { CountryOverview } from '@/components/country-tabs/overview';
 import { ErrorState } from '@/components/error-state';
 import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
 import { ExploredBadge } from '@/components/explored-badge';
+import { IconButton } from '@/components/icon-button';
+import { JournalNoteModal } from '@/components/journal-note-modal';
 import { SegmentedControl } from '@/components/segmented-control';
 import { Skeleton } from '@/components/skeleton';
 import { StatRow } from '@/components/stat-row';
 import { Display2, SerifMd } from '@/components/typography';
 import { useCountryDetail } from '@/query/hooks/useCountryDetail';
 import { useExploreCountry } from '@/query/hooks/useExploreCountry';
+import { useToggleJournal } from '@/query/hooks/useJournal';
 import { useRecentsStore } from '@/stores/recents';
 
 const HERO_HEIGHT_RATIO = 0.4;
@@ -40,6 +47,7 @@ const ALL_TABS: ReadonlySet<TabValue> = new Set(TABS.map((t) => t.value));
 
 export default function CountryScreen() {
   const { theme } = useUnistyles();
+  const safeAreaInsets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ code: string }>();
   const code = decodeURIComponent(params.code ?? '');
   const { data, isLoading, isError, refetch } = useCountryDetail(code, code.length > 0);
@@ -61,6 +69,59 @@ export default function CountryScreen() {
   }, []);
 
   const addRecent = useRecentsStore((s) => s.add);
+  const toggleJournal = useToggleJournal();
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [removeOpen, setRemoveOpen] = useState(false);
+  const [journalError, setJournalError] = useState<string | null>(null);
+
+  const handleHeartPress = useCallback(() => {
+    setJournalError(null);
+    if (!data?.country) return;
+    if (data.userProgress?.savedToJournal) {
+      setRemoveOpen(true);
+    } else {
+      setNoteOpen(true);
+    }
+  }, [data?.country, data?.userProgress?.savedToJournal]);
+
+  const handleSaveJournal = useCallback(
+    (note: string | null) => {
+      if (!data?.country) return;
+      toggleJournal.mutate(
+        { countryId: data.country.id, ...(note !== null ? { note } : {}) },
+        {
+          onSuccess: () => setNoteOpen(false),
+          onError: (err) =>
+            setJournalError(err instanceof ApiError ? err.message : 'Could not save.'),
+        },
+      );
+    },
+    [data?.country, toggleJournal],
+  );
+
+  const handleSkipNote = useCallback(() => {
+    if (!data?.country) return;
+    toggleJournal.mutate(
+      { countryId: data.country.id },
+      {
+        onSuccess: () => setNoteOpen(false),
+        onError: (err) =>
+          setJournalError(err instanceof ApiError ? err.message : 'Could not save.'),
+      },
+    );
+  }, [data?.country, toggleJournal]);
+
+  const handleConfirmRemove = useCallback(() => {
+    if (!data?.country) return;
+    toggleJournal.mutate(
+      { countryId: data.country.id, remove: true },
+      {
+        onSuccess: () => setRemoveOpen(false),
+        onError: (err) =>
+          setJournalError(err instanceof ApiError ? err.message : 'Could not remove.'),
+      },
+    );
+  }, [data?.country, toggleJournal]);
 
   // First-visit explore call (+10 XP if new) + recents store push.
   useEffect(() => {
@@ -141,9 +202,30 @@ export default function CountryScreen() {
   const { country, userProgress } = data;
   const explored = Boolean(userProgress);
 
+  const isSaved = Boolean(userProgress?.savedToJournal);
+
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.surface.background }}>
-      <Stack.Screen options={{ headerShown: true, title: '', headerTransparent: true }} />
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          title: '',
+          headerTransparent: true,
+          headerRight: () => (
+            <IconButton
+              accessibilityLabel={isSaved ? 'Remove from journal' : 'Save to journal'}
+              icon={({ size, color }) => (
+                <Heart
+                  size={size}
+                  color={isSaved ? theme.colors.feedback.danger.base : color}
+                  fill={isSaved ? theme.colors.feedback.danger.base : 'transparent'}
+                />
+              )}
+              onPress={handleHeartPress}
+            />
+          ),
+        }}
+      />
       <ScrollView contentContainerStyle={{ paddingBottom: theme.spacing.xl }}>
         <Hero
           name={country.name}
@@ -173,6 +255,49 @@ export default function CountryScreen() {
           {tabContent}
         </View>
       </ScrollView>
+      <View
+        style={{
+          position: 'absolute',
+          right: theme.spacing.base,
+          // `safeAreaInsets.bottom` keeps the floating CTA clear of the iOS
+          // home-indicator + Android nav bar on notch-heavy devices.
+          bottom: safeAreaInsets.bottom + theme.spacing.base,
+        }}
+      >
+        <Button
+          label="Quick Challenge"
+          onPress={() => router.push(`/challenge/${country.code}`)}
+        />
+      </View>
+
+      <JournalNoteModal
+        visible={noteOpen}
+        initialNote={userProgress?.journalNote ?? null}
+        loading={toggleJournal.isPending}
+        onSave={handleSaveJournal}
+        onSkip={handleSkipNote}
+        onCancel={() => {
+          setNoteOpen(false);
+          setJournalError(null);
+        }}
+      />
+      <ConfirmModal
+        visible={removeOpen}
+        title="Remove from journal?"
+        description={
+          journalError ??
+          'This clears the country from your journal. You can re-save it anytime.'
+        }
+        confirmLabel="Remove"
+        cancelLabel="Keep"
+        destructive
+        loading={toggleJournal.isPending}
+        onConfirm={handleConfirmRemove}
+        onCancel={() => {
+          setRemoveOpen(false);
+          setJournalError(null);
+        }}
+      />
     </View>
   );
 }

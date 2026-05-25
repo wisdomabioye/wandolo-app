@@ -5,10 +5,15 @@ import { setCacheLogger } from './cache.js';
 import { pingDb, pingRedis } from './db/client.js';
 import errorHandler, { AppError } from './plugins/errorHandler.js';
 import authenticatePlugin from './plugins/authenticate.js';
+import rateLimitPlugin from './plugins/rateLimit.js';
+import achievementsRoutes from './routes/achievements/index.js';
 import authRoutes from './routes/auth/index.js';
 import countriesRoutes from './routes/countries/index.js';
 import progressRoutes from './routes/progress/index.js';
 import dailyRoutes from './routes/daily/index.js';
+import leaderboardRoutes from './routes/leaderboard/index.js';
+import pathsRoutes from './routes/paths/index.js';
+import usersRoutes from './routes/users/index.js';
 
 const isDev = process.env.NODE_ENV !== 'production';
 
@@ -45,10 +50,15 @@ export function buildServer(): FastifyInstance {
 
   server.register(errorHandler);
   server.register(authenticatePlugin);
+  server.register(rateLimitPlugin);
   server.register(authRoutes);
   server.register(countriesRoutes);
   server.register(progressRoutes);
   server.register(dailyRoutes);
+  server.register(usersRoutes);
+  server.register(leaderboardRoutes);
+  server.register(achievementsRoutes);
+  server.register(pathsRoutes);
 
   server.get('/health', async (req) => {
     const onErr = (component: 'db' | 'redis') => (err: unknown) =>

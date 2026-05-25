@@ -5,12 +5,18 @@
 // its keys — consumers use it for `invalidateQueries` so a refactor of the
 // key shape stays a single-file change.
 
-import type { CountriesListQuery } from '@roamer/shared';
+import type { CountriesListQuery, LeaderboardScope } from '@roamer/shared';
 
 const COUNTRIES_LIST_PREFIX = ['countries', 'list'] as const;
 const COUNTRIES_DETAIL_PREFIX = ['countries', 'detail'] as const;
 const AUTH_ME_KEY = ['auth', 'me'] as const;
 const DAILY_TODAY_KEY = ['daily', 'today'] as const;
+const PROGRESS_STATS_KEY = ['progress', 'stats'] as const;
+const CHALLENGE_PREFIX = ['challenge'] as const;
+const JOURNAL_LIST_PREFIX = ['progress', 'journal', 'list'] as const;
+const LEADERBOARD_PREFIX = ['leaderboard'] as const;
+const PATHS_PREFIX = ['paths'] as const;
+const ACHIEVEMENTS_LIST_KEY = ['achievements', 'list'] as const;
 
 export const queryKeys = {
   auth: {
@@ -18,6 +24,31 @@ export const queryKeys = {
   },
   daily: {
     today: () => DAILY_TODAY_KEY,
+  },
+  progress: {
+    stats: () => PROGRESS_STATS_KEY,
+    journalListPrefix: () => JOURNAL_LIST_PREFIX,
+    journalList: (page = 1, limit = 50) =>
+      [...JOURNAL_LIST_PREFIX, page, limit] as const,
+  },
+  challenge: {
+    prefix: () => CHALLENGE_PREFIX,
+    /** Active session for a single country — used by the result screen so the
+     *  review route can read it back from the cache. */
+    submission: (countryRef: string) => [...CHALLENGE_PREFIX, 'submission', countryRef] as const,
+  },
+  leaderboard: {
+    prefix: () => LEADERBOARD_PREFIX,
+    list: (scope: LeaderboardScope, limit = 20) =>
+      [...LEADERBOARD_PREFIX, scope, limit] as const,
+  },
+  paths: {
+    prefix: () => PATHS_PREFIX,
+    list: () => [...PATHS_PREFIX, 'list'] as const,
+    detail: (idOrSlug: string) => [...PATHS_PREFIX, 'detail', idOrSlug] as const,
+  },
+  achievements: {
+    list: () => ACHIEVEMENTS_LIST_KEY,
   },
   countries: {
     listPrefix: () => COUNTRIES_LIST_PREFIX,

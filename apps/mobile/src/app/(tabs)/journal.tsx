@@ -1,11 +1,95 @@
-import { ScreenPlaceholder } from '@/components/screen-placeholder';
+// Journal tab — paginated list of saved countries. Per K-02 mobile wiring.
+
+import { FlatList, RefreshControl, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
+import { useUnistyles } from 'react-native-unistyles';
+import { useQueryClient } from '@tanstack/react-query';
+import type { Continent } from '@roamer/shared';
+import { CountryListCard } from '@/components/cards/country-list-card';
+import { EmptyState } from '@/components/empty-state';
+import { EMPTY_STATE_PRESETS } from '@/components/empty-state-presets';
+import { ErrorState } from '@/components/error-state';
+import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
+import { Skeleton } from '@/components/skeleton';
+import { Body, Caption, Title2 } from '@/components/typography';
+import { queryKeys } from '@/query/keys';
+import { useJournalList } from '@/query/hooks/useJournal';
+import { useAuthStore } from '@/stores/auth';
 
 export default function JournalScreen() {
+  const { theme } = useUnistyles();
+  const qc = useQueryClient();
+  const user = useAuthStore((s) => s.user);
+  const { data, isLoading, isError, refetch, isRefetching } = useJournalList(
+    1,
+    50,
+    Boolean(user),
+  );
+
   return (
-    <ScreenPlaceholder
-      title="Journal"
-      stage="K-01 (journal list + filters)"
-      description="Saved countries with your private notes."
-    />
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: theme.colors.surface.background }}
+      edges={['top']}
+    >
+      {isLoading ? (
+        <View style={{ padding: theme.spacing.base, gap: theme.spacing.sm }}>
+          <Title2>Journal</Title2>
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} width="100%" height={72} borderRadius={theme.radius.card} />
+          ))}
+        </View>
+      ) : isError || !data ? (
+        <ErrorState
+          {...ERROR_STATE_PRESETS.networkError}
+          action={{ label: 'Retry', onPress: () => void refetch() }}
+        />
+      ) : data.items.length === 0 ? (
+        <EmptyState {...EMPTY_STATE_PRESETS.journal} />
+      ) : (
+        <FlatList
+          data={data.items}
+          keyExtractor={(item) => item.progress.id}
+          contentContainerStyle={{ padding: theme.spacing.base, gap: theme.spacing.sm }}
+          ItemSeparatorComponent={() => <View style={{ height: theme.spacing.sm }} />}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefetching}
+              onRefresh={() => {
+                void qc.invalidateQueries({
+                  queryKey: queryKeys.progress.journalListPrefix(),
+                });
+              }}
+            />
+          }
+          ListHeaderComponent={
+            <View style={{ paddingBottom: theme.spacing.base, gap: theme.spacing.xs }}>
+              <Title2>Journal</Title2>
+              <Caption color={theme.colors.content.tertiary}>
+                {data.total} saved · tap to revisit
+              </Caption>
+            </View>
+          }
+          renderItem={({ item }) => (
+            <View style={{ gap: theme.spacing.xs }}>
+              <CountryListCard
+                countryName={item.country.name}
+                continent={item.country.continent as Continent}
+                flagUrl={item.country.flagUrl ?? ''}
+                onPress={() => router.push(`/country/${item.country.code}`)}
+              />
+              {item.progress.journalNote ? (
+                <Body
+                  color={theme.colors.content.secondary}
+                  style={{ paddingHorizontal: theme.spacing.base }}
+                >
+                  &ldquo;{item.progress.journalNote}&rdquo;
+                </Body>
+              ) : null}
+            </View>
+          )}
+        />
+      )}
+    </SafeAreaView>
   );
 }

@@ -1,15 +1,31 @@
-// Profile / Settings screen. Per D-14 + `04-DESIGN-BRIEF §7 Profile`.
-// Account info + theme override + about. Delete-account + data export
-// land alongside F-13 / Q-06. Stats panel lands in I-05.
+// Profile / Settings screen. Per D-14 + D-15 + F-13.
+//
+// Stats panel (I-05) at the top, theme override, account actions (edit
+// display name via PATCH /users/me, delete account via DELETE /users/me),
+// about / sign-out.
 
+import { router } from 'expo-router';
+import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
+import { useQueryClient } from '@tanstack/react-query';
 import { BRAND } from '@roamer/config';
+import { formatNumber } from '@roamer/shared';
 import { Card } from '@/components/card';
+import { ConfirmModal } from '@/components/confirm-modal';
+import { EditProfileModal } from '@/components/edit-profile-modal';
 import { SettingRow } from '@/components/setting-row';
-import { Caption, Title2, Body, Overline } from '@/components/typography';
+import { Skeleton } from '@/components/skeleton';
+import { StatRow } from '@/components/stat-row';
+import { Body, Caption, Title2, Overline } from '@/components/typography';
 import { signOut } from '@/auth/signOut';
+import { ApiError } from '@/auth/api';
+import {
+  useDeleteAccount,
+  useProgressStats,
+  useUpdateProfile,
+} from '@/query/hooks/useProgressStats';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore, type ThemeMode } from '@/stores/ui';
 
@@ -21,10 +37,55 @@ const THEME_OPTIONS: readonly { value: ThemeMode; label: string }[] = [
 
 export default function ProfileScreen() {
   const { theme } = useUnistyles();
+  const qc = useQueryClient();
   const user = useAuthStore((s) => s.user);
+  const setUser = useAuthStore((s) => s.setUser);
   const isAnonymous = useAuthStore((s) => s.isAnonymous);
   const themeMode = useUiStore((s) => s.themeMode);
   const setThemeMode = useUiStore((s) => s.setThemeMode);
+
+  // Only fetch stats for authenticated users — anonymous accounts have a
+  // user row + token too, so the query still works for them.
+  const stats = useProgressStats(Boolean(user));
+  const updateProfile = useUpdateProfile();
+  const deleteAccount = useDeleteAccount();
+
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  function handleSaveDisplayName(displayName: string): void {
+    setEditError(null);
+    updateProfile.mutate(
+      { displayName },
+      {
+        onSuccess: (data) => {
+          setUser(data.user, data.user.authProvider === 'anonymous');
+          setEditOpen(false);
+        },
+        onError: (err) => {
+          setEditError(err instanceof ApiError ? err.message : 'Could not save.');
+        },
+      },
+    );
+  }
+
+  function handleConfirmDelete(): void {
+    setDeleteError(null);
+    deleteAccount.mutate(undefined, {
+      onSuccess: async () => {
+        // Clear local session + every query cached for the old identity.
+        await signOut();
+        qc.clear();
+        setDeleteOpen(false);
+      },
+      onError: (err) => {
+        const msg = err instanceof ApiError ? err.message : 'Could not delete account.';
+        setDeleteError(msg);
+      },
+    });
+  }
 
   return (
     <SafeAreaView
@@ -38,6 +99,84 @@ export default function ProfileScreen() {
             {user?.displayName ?? user?.email ?? (isAnonymous ? 'Anonymous explorer' : 'Signed in')}
           </Body>
         </View>
+
+        {/* ── Stats (I-05) ───────────────────────────────────────────── */}
+        <Section title="JOURNEY">
+          {stats.isLoading ? (
+            <Skeleton width="100%" height={120} borderRadius={theme.radius.card} />
+          ) : stats.isError || !stats.data ? (
+            <Card padding="base">
+              <Body color={theme.colors.content.tertiary}>
+                Couldn&apos;t load your stats. Pull to refresh or try again later.
+              </Body>
+            </Card>
+          ) : (
+            <Card padding="base" style={{ gap: theme.spacing.base }}>
+              {/* I-12 — streak chip pinned at the top so the user sees their
+                  streak the moment they land on Profile. Flame emoji gives
+                  it visual weight without pulling in a new icon set. */}
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  alignSelf: 'flex-start',
+                  gap: theme.spacing.xs,
+                  paddingHorizontal: theme.spacing.sm,
+                  paddingVertical: theme.spacing.xs,
+                  borderRadius: theme.radius.pill,
+                  backgroundColor: theme.colors.feedback.warning.surface,
+                }}
+              >
+                <Body color={theme.colors.feedback.warning.base}>
+                  🔥 {stats.data.streakDays}-day streak
+                </Body>
+              </View>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'flex-start',
+                  gap: theme.spacing.sm,
+                }}
+              >
+                <StatRow label="Level" value={String(stats.data.level)} />
+                <StatRow label="XP" value={formatNumber(stats.data.xpTotal)} />
+                <StatRow
+                  label="Streak"
+                  value={`${stats.data.streakDays}d`}
+                />
+              </View>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'flex-start',
+                  gap: theme.spacing.sm,
+                }}
+              >
+                <StatRow
+                  label="Countries"
+                  value={String(stats.data.countriesExplored)}
+                />
+                <StatRow
+                  label="Challenges"
+                  value={String(stats.data.challengesCompleted)}
+                />
+                <StatRow
+                  label="Perfect"
+                  value={String(stats.data.perfectScoresCount)}
+                />
+              </View>
+              {stats.data.xpToNextLevel > 0 ? (
+                <Caption color={theme.colors.content.tertiary}>
+                  {formatNumber(stats.data.xpToNextLevel)} XP to level {stats.data.level + 1}
+                </Caption>
+              ) : (
+                <Caption color={theme.colors.content.tertiary}>
+                  Max level reached.
+                </Caption>
+              )}
+            </Card>
+          )}
+        </Section>
 
         <Section title="APPEARANCE">
           <Card padding="none">
@@ -61,24 +200,42 @@ export default function ProfileScreen() {
           </Card>
         </Section>
 
+        <Section title="EXPLORE">
+          <Card padding="none">
+            <SettingRow
+              kind="disclosure"
+              label="Leaderboard"
+              description="See where you rank — global + this week"
+              onPress={() => router.push('/leaderboard')}
+            />
+            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
+              <SettingRow
+                kind="disclosure"
+                label="Learning paths"
+                description="Curated country tours"
+                onPress={() => router.push('/paths')}
+              />
+            </View>
+            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
+              <SettingRow
+                kind="disclosure"
+                label="Achievements"
+                description="Badges + bonus XP"
+                onPress={() => router.push('/achievements')}
+              />
+            </View>
+          </Card>
+        </Section>
+
         <Section title="ACCOUNT">
           <Card padding="none">
-            {isAnonymous ? (
-              <SettingRow
-                kind="action"
-                label="Sign in to save progress"
-                description="Link a Google or Apple account so a lost phone doesn't lose your journey."
-                onPress={() => {
-                  /* Surface the sign-in modal — handler wired by D-10 caller. */
-                }}
-              />
-            ) : null}
-            <View
-              style={{
-                borderTopWidth: isAnonymous ? 1 : 0,
-                borderTopColor: theme.colors.border.divider,
-              }}
-            >
+            <SettingRow
+              kind="action"
+              label="Edit display name"
+              description={user?.displayName ?? 'No display name set'}
+              onPress={() => setEditOpen(true)}
+            />
+            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
               <SettingRow
                 kind="action"
                 label="Sign out"
@@ -87,16 +244,15 @@ export default function ProfileScreen() {
                 }}
               />
             </View>
-            <View
-              style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}
-            >
+            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
               <SettingRow
                 kind="action"
                 label="Delete account"
                 destructive
-                description="Coming in F-13 (right-to-be-forgotten flow)."
+                description="Erases your data. Sign in again first if prompted."
                 onPress={() => {
-                  /* DELETE /users/me lands in F-13. */
+                  setDeleteError(null);
+                  setDeleteOpen(true);
                 }}
               />
             </View>
@@ -133,6 +289,36 @@ export default function ProfileScreen() {
           </Caption>
         </Section>
       </ScrollView>
+
+      <EditProfileModal
+        visible={editOpen}
+        initialDisplayName={user?.displayName ?? ''}
+        loading={updateProfile.isPending}
+        error={editError}
+        onSubmit={handleSaveDisplayName}
+        onCancel={() => {
+          setEditOpen(false);
+          setEditError(null);
+        }}
+      />
+
+      <ConfirmModal
+        visible={deleteOpen}
+        title="Delete your account?"
+        description={
+          deleteError ??
+          'This permanently erases your progress, challenges, and journal. Cannot be undone.'
+        }
+        confirmLabel="Delete forever"
+        cancelLabel="Keep account"
+        destructive
+        loading={deleteAccount.isPending}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => {
+          setDeleteOpen(false);
+          setDeleteError(null);
+        }}
+      />
     </SafeAreaView>
   );
 }

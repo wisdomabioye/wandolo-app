@@ -1,7 +1,12 @@
 // Per-endpoint schemas land in dedicated files as Phase F onwards lands.
+export * from './achievements';
 export * from './auth';
+export * from './challenge';
 export * from './countries';
 export * from './daily';
 export * from './envelope';
+export * from './leaderboard';
 export * from './pagination';
+export * from './paths';
 export * from './progress';
+export * from './users';

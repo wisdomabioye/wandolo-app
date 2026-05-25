@@ -1,8 +1,25 @@
 // Integration tests for /progress routes. Real DB (roamer_test).
+//
+// `dailyExploreLimit` is mocked at module level so we can flip the cap
+// result per test. The default re-exports the real helper which returns
+// `{ allowed: true, remaining: null }` when REDIS_URL is unset (the test
+// app's posture), preserving existing test behavior.
 
 import type { FastifyInstance } from 'fastify';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../services/dailyExploreLimit.js', async () => {
+  const actual = await vi.importActual<typeof import('../../services/dailyExploreLimit.js')>(
+    '../../services/dailyExploreLimit.js',
+  );
+  return {
+    ...actual,
+    checkAndConsumeDailyExploration: vi.fn(actual.checkAndConsumeDailyExploration),
+  };
+});
+
+import { checkAndConsumeDailyExploration } from '../../services/dailyExploreLimit.js';
 import {
   closeTestDb,
   createAchievement,
@@ -57,6 +74,7 @@ beforeEach(async () => {
   await truncateAll();
 });
 
+
 interface ExploreEnvelope {
   success: boolean;
   data: {
@@ -73,6 +91,7 @@ interface ExploreEnvelope {
       countryId: string;
       completed: boolean;
     };
+    dailyExplorationsRemaining: number | null;
   };
 }
 
@@ -230,5 +249,67 @@ describe.skipIf(!integrationTestsEnabled)('POST /progress/explore', () => {
       .from(userProgress)
       .where(eq(userProgress.userId, user.id));
     expect(progressRows).toHaveLength(2);
+  });
+
+  // ── F-15 cap behavior ──────────────────────────────────────────────────
+
+  it('default test env (no Redis) → dailyExplorationsRemaining is null', async () => {
+    const user = await createUser();
+    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const res = await authedPost(user.id, { countryId: country.id });
+    const body = res.json() as ExploreEnvelope;
+    expect(body.data.dailyExplorationsRemaining).toBeNull();
+  });
+
+  it('cap reached (helper mocked allowed=false) → DAILY_LIMIT_REACHED, no progress row', async () => {
+    const user = await createUser();
+    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    vi.mocked(checkAndConsumeDailyExploration).mockResolvedValueOnce({
+      allowed: false,
+      remaining: 0,
+    });
+    const res = await authedPost(user.id, { countryId: country.id });
+    expect(res.statusCode).toBe(403);
+    const body = res.json() as { success: false; error: { code: string } };
+    expect(body.error.code).toBe('DAILY_LIMIT_REACHED');
+
+    // No rows were written — the cap check runs before the upsert.
+    const progressRows = await testDb()
+      .select()
+      .from(userProgress)
+      .where(eq(userProgress.userId, user.id));
+    expect(progressRows).toHaveLength(0);
+    const visitRows = await testDb()
+      .select()
+      .from(userProgressVisits);
+    expect(visitRows).toHaveLength(0);
+    const [u] = await testDb().select().from(users).where(eq(users.id, user.id));
+    expect(u!.xpTotal).toBe(0);
+    expect(u!.countriesExploredCount).toBe(0);
+  });
+
+  it('cap returns remaining count → response forwards it', async () => {
+    const user = await createUser();
+    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    vi.mocked(checkAndConsumeDailyExploration).mockResolvedValueOnce({
+      allowed: true,
+      remaining: 3,
+    });
+    const res = await authedPost(user.id, { countryId: country.id });
+    const body = res.json() as ExploreEnvelope;
+    expect(body.data.dailyExplorationsRemaining).toBe(3);
+  });
+
+  it('premium user (mocked unlimited) → remaining null, no cap', async () => {
+    const user = await createUser({ isPremium: true });
+    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    vi.mocked(checkAndConsumeDailyExploration).mockResolvedValueOnce({
+      allowed: true,
+      remaining: null,
+    });
+    const res = await authedPost(user.id, { countryId: country.id });
+    const body = res.json() as ExploreEnvelope;
+    expect(body.data.dailyExplorationsRemaining).toBeNull();
+    expect(res.statusCode).toBe(200);
   });
 });

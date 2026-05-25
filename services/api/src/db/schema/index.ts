@@ -19,3 +19,5 @@ export * from './challengeQuestions.js';
 export * from './challengeResults.js';
 export * from './learningPaths.js';
 export * from './dailyDiscoveries.js';
+export * from './pathCompletions.js';
+export * from './usersDeletionLog.js';

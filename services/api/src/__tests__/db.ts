@@ -55,7 +55,7 @@ export function db(): ReturnType<typeof drizzle<typeof schema>> {
  */
 export async function truncateAll(): Promise<void> {
   await db().execute(
-    sql`TRUNCATE TABLE user_progress_visits, user_progress, user_achievements, challenge_results, challenge_questions, daily_discoveries, learning_paths, users, achievements, countries`,
+    sql`TRUNCATE TABLE user_progress_visits, user_progress, user_achievements, challenge_results, challenge_questions, daily_discoveries, path_completions, users_deletion_log, learning_paths, users, achievements, countries`,
   );
   userCounter = 0;
   countryCounter = 0;

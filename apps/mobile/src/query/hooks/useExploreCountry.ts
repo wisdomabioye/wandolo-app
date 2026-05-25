@@ -1,30 +1,39 @@
 // React Query mutation hook for POST /progress/explore. Per F-04 contract.
 //
-// On success: invalidates the entire `['countries','detail']` cache prefix
-// (the same country may have been cached under UUID / alpha-2 / alpha-3
-// keys, and only the server knows which client used which form) plus the
-// `/auth/me` query so XP/level/streak refresh.
+// On success: invalidates detail/me/stats caches, then pushes XP + level-up
+// toasts (I-08/I-09) and an `achievement_unlocked` toast per unlocked badge.
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ExploreRequest, ExploreResponse } from '@roamer/shared';
 import { postExplore } from '../../api/progress';
 import { readToken } from '../../auth/token';
+import { useToastStore } from '../../stores/toast';
 import { queryKeys } from '../keys';
 
 export function useExploreCountry() {
   const qc = useQueryClient();
+  const push = useToastStore((s) => s.push);
   return useMutation<ExploreResponse, Error, ExploreRequest>({
     mutationFn: async (body) => {
       const token = await readToken();
       if (!token) throw new Error('Not authenticated');
       return postExplore(token, body);
     },
-    onSuccess: () => {
-      // Prefix-match: nukes detail entries cached under any of the three
-      // accepted forms (UUID / alpha-2 / alpha-3). Acceptable over-invalidation —
-      // detail queries are per-screen and refetch cheaply.
+    onSuccess: (data) => {
       void qc.invalidateQueries({ queryKey: queryKeys.countries.detailPrefix() });
       void qc.invalidateQueries({ queryKey: queryKeys.auth.me() });
+      void qc.invalidateQueries({ queryKey: queryKeys.progress.stats() });
+      void qc.invalidateQueries({ queryKey: queryKeys.achievements.list() });
+
+      if (data.xpEarned > 0) {
+        push({ message: `+${data.xpEarned} XP`, tone: 'xp' });
+      }
+      if (data.leveledUp) {
+        push({ message: `Level up! You're level ${data.newLevel}`, tone: 'level-up' });
+      }
+      for (const a of data.unlockedAchievements) {
+        push({ message: `Achievement unlocked: ${a.title}`, tone: 'achievement' });
+      }
     },
   });
 }

@@ -56,3 +56,32 @@ export function countryDetailCacheAliases(
 export function dailyCacheKey(dateString: string): string {
   return prefix(`daily:${dateString}`);
 }
+
+/** Per-user key for `GET /progress/stats` (I-05). */
+export function progressStatsCacheKey(userId: string): string {
+  return prefix(`progress:stats:${userId}`);
+}
+
+/** Anti-cheat key holding the question IDs served by H-01. H-02 verifies
+ *  the submission references only IDs from this set. 5 min TTL. */
+export function challengeActiveCacheKey(userId: string, countryId: string): string {
+  return prefix(`challenge:active:${userId}:${countryId}`);
+}
+
+/** TTL constant lives next to the key for discoverability. */
+export const CHALLENGE_ACTIVE_TTL_SECONDS = 5 * 60;
+
+/** Per-user achievements list (I-07). 5 min TTL; mutations invalidate. */
+export function achievementsListCacheKey(userId: string): string {
+  return prefix(`achievements:${userId}`);
+}
+
+/** Per-user learning-paths list (L-01). 1h TTL. */
+export function pathsListCacheKey(userId: string): string {
+  return prefix(`paths:list:${userId}`);
+}
+
+/** Per-(path, user) detail (L-01). 60s TTL. */
+export function pathDetailCacheKey(idOrSlug: string, userId: string): string {
+  return prefix(`paths:detail:${idOrSlug}:${userId}`);
+}
