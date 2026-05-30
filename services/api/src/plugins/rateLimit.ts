@@ -55,18 +55,19 @@ const rateLimitPlugin: FastifyPluginAsync = async (fastify) => {
     // calls these once per request (cached for the route).
     max: (req) => {
       const tier = tierFor(req.user?.authProvider);
-      const { max } = limitFor(routeUrl(req), tier);
-      // `max: 0` would always 429; clamp to a sentinel that means "deny" via
-      // the configured behavior. We use the strict integer here; routes that
-      // shouldn't ever serve anon (e.g. /progress/explore) rely on the
-      // `authenticate` preHandler returning 401 BEFORE rate-limit runs.
-      // A 0 still lands as 429 if the preHandler somehow doesn't fire first,
-      // which is the conservative posture.
+      const { max } = limitFor(req.method, routeUrl(req), tier);
+      // `max: 0` always 429s. Use this sparingly — `authenticate` ACCEPTS
+      // anonymous JWTs (`authProvider: 'anonymous'`), so an anon-tier 0
+      // rejects real anon users, not just no-token callers. Reserve `0` for
+      // routes that should NEVER serve anonymous users by business rule
+      // (e.g. DELETE /users/me — anon delete is meaningless). The 429 is a
+      // conservative posture; the UI should ideally hide such actions for
+      // anonymous users instead of letting the rate-limit speak for it.
       return max;
     },
     timeWindow: (req) => {
       const tier = tierFor(req.user?.authProvider);
-      const { windowMs } = limitFor(routeUrl(req), tier);
+      const { windowMs } = limitFor(req.method, routeUrl(req), tier);
       return windowMs;
     },
     keyGenerator: (req) => keyFor(req),

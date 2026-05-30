@@ -121,7 +121,7 @@ describe('rateLimitPlugin', () => {
     // 60+ requests would take too long to actually exhaust in a unit test, so
     // we just assert the configured max via the public helper, not via
     // hammering. (Real-app behavior is exercised by the per-route cap tests.)
-    vi.mocked(limitFor).mockImplementation((url, tier) => {
+    vi.mocked(limitFor).mockImplementation((_method, _url, tier) => {
       const fallback = GLOBAL_LIMITS;
       return { ...fallback, max: fallback[tier] };
     });

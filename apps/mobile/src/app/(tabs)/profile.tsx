@@ -211,27 +211,41 @@ export default function ProfileScreen() {
               description={user?.displayName ?? 'No display name set'}
               onPress={() => setEditOpen(true)}
             />
-            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
-              <SettingRow
-                kind="action"
-                label="Sign out"
-                onPress={() => {
-                  void signOut();
-                }}
-              />
-            </View>
-            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
-              <SettingRow
-                kind="action"
-                label="Delete account"
-                destructive
-                description="Erases your data. Sign in again first if prompted."
-                onPress={() => {
-                  setDeleteError(null);
-                  setDeleteOpen(true);
-                }}
-              />
-            </View>
+            {/* Sign out is hidden for anonymous users — there's no real
+                session to sign out of, and tapping it wipes the local
+                anon identity (losing all progress) which surfaces as a
+                surprise. Upgrade via the sign-in prompt is the intended
+                way out of anon. */}
+            {isAnonymous ? null : (
+              <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
+                <SettingRow
+                  kind="action"
+                  label="Sign out"
+                  onPress={() => {
+                    void signOut();
+                  }}
+                />
+              </View>
+            )}
+            {/* Delete is hidden for anonymous users — DELETE /users/me is
+                rate-limited to anon: 0 by design (deleting an anon row is
+                meaningless; uninstall achieves the same), so showing the
+                row would surface a misleading 429 on tap. Re-rendered once
+                the user upgrades via the sign-in prompt. */}
+            {isAnonymous ? null : (
+              <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
+                <SettingRow
+                  kind="action"
+                  label="Delete account"
+                  destructive
+                  description="Erases your data. Sign in again first if prompted."
+                  onPress={() => {
+                    setDeleteError(null);
+                    setDeleteOpen(true);
+                  }}
+                />
+              </View>
+            )}
           </Card>
         </Section>
 
