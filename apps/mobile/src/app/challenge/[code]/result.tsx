@@ -23,6 +23,7 @@ import {
   readChallengeResultFromCache,
   useSubmitChallenge,
 } from '@/query/hooks/useChallengeSession';
+import { fireOutcomeTriggers } from '@/auth/signInPromptTriggers';
 import {
   sanitizeAnswersForSubmit,
   sessionElapsedSeconds,
@@ -65,6 +66,14 @@ export default function ChallengeResultScreen() {
       },
     });
   }, [code, questions, answers, startedAt, submit, result]);
+
+  // Ambient sign-in prompt — only the level signal is available from a
+  // challenge submit response (no streak field). Cooldown deduplicates if
+  // the user already saw it via the explore mutation path.
+  useEffect(() => {
+    if (!result) return;
+    fireOutcomeTriggers({ leveledUp: result.leveledUp, newLevel: result.newLevel });
+  }, [result]);
 
   if (!code || questions.length === 0) {
     return (

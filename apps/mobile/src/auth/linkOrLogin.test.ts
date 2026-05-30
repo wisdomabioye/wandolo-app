@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AUTH_PATHS, type User } from '@roamer/shared';
+import { AUTH_PATHS } from '@roamer/shared';
+import { fakeUser } from '../__tests__/fixtures/user';
 
 const mmkvStorage = new Map<string, string | boolean>();
 vi.mock('../storage/mmkv', () => ({
@@ -47,32 +48,6 @@ function jsonResponse(status: number, body: unknown): Response {
     headers: { 'content-type': 'application/json' },
   });
 }
-
-const fakeUser = (overrides: Partial<User> = {}): User => ({
-  id: 'u1',
-  authProviderUid: 'p-uid',
-  authProvider: 'google',
-  email: 'a@b.com',
-  username: null,
-  displayName: 'A',
-  avatarUrl: null,
-  xpTotal: 0,
-  level: 1,
-  streakDays: 0,
-  streakLastDate: null,
-  isPremium: false,
-  premiumExpiresAt: null,
-  countriesExploredCount: 0,
-  challengesCompletedCount: 0,
-  perfectScoresCount: 0,
-  continentsTouched: [],
-  locale: 'en',
-  tz: 'UTC',
-  createdAt: new Date(),
-  updatedAt: new Date(),
-  deletedAt: null,
-  ...overrides,
-});
 
 beforeEach(() => {
   mmkvStorage.clear();

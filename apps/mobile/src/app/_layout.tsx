@@ -7,8 +7,10 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { AuthGate } from '@/components/auth-gate';
+import { GlobalSignInPrompt } from '@/components/global-signin-prompt';
 import { OnboardingGate } from '@/components/onboarding-gate';
 import { ToastHost } from '@/components/toast-host';
+import { useFireExplorationCountTrigger } from '@/auth/signInPromptTriggers';
 import { useAppFonts } from '@/fonts';
 import { useAppForegroundRefresh } from '@/hooks/useAppForegroundRefresh';
 import { initMmkv } from '@/storage/mmkv';
@@ -52,12 +54,16 @@ export default function RootLayout() {
         <AnimatedSplashOverlay />
         <AuthGate>
           <ForegroundRefresh />
+          <AmbientSignInPromptTriggers />
           <OnboardingGate>
             {/* Root Stack — headerless by default; F-09/F-07 sub-routes opt in
                 via per-screen `Stack.Screen` options. Tabs + onboarding stay
                 chrome-free; modals push on top. */}
             <Stack screenOptions={{ headerShown: false }} />
           </OnboardingGate>
+          {/* Global sign-in prompt — see `stores/signInPrompt.ts`. Mounted
+              once here so any screen can drive it without per-screen state. */}
+          <GlobalSignInPrompt />
           <ToastHost />
         </AuthGate>
       </ThemeProvider>
@@ -68,5 +74,13 @@ export default function RootLayout() {
 /** Sub-component so it sits under the QueryClientProvider context. */
 function ForegroundRefresh() {
   useAppForegroundRefresh();
+  return null;
+}
+
+/** Ambient sign-in prompt subscribers — watch auth-store signals (e.g.
+ *  countriesExploredCount) and queue prompts via the global modal. Per-
+ *  event triggers (level-up / streak) fire from their mutation hooks. */
+function AmbientSignInPromptTriggers() {
+  useFireExplorationCountTrigger();
   return null;
 }

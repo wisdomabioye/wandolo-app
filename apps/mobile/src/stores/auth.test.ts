@@ -1,31 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import type { User } from '@roamer/shared';
 import { useAuthStore } from './auth';
-
-const fakeUser = (): User => ({
-  id: '11111111-2222-3333-4444-555555555555',
-  authProviderUid: 'uid-1',
-  authProvider: 'anonymous',
-  email: null,
-  username: null,
-  displayName: null,
-  avatarUrl: null,
-  xpTotal: 0,
-  level: 1,
-  streakDays: 0,
-  streakLastDate: null,
-  isPremium: false,
-  premiumExpiresAt: null,
-  countriesExploredCount: 0,
-  challengesCompletedCount: 0,
-  perfectScoresCount: 0,
-  continentsTouched: [],
-  locale: 'en',
-  tz: 'UTC',
-  createdAt: new Date(),
-  updatedAt: new Date(),
-  deletedAt: null,
-});
+import { fakeUser } from '../__tests__/fixtures/user';
 
 afterEach(() => {
   // Reset to initial state between tests.

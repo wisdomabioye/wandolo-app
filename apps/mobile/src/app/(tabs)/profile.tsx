@@ -27,7 +27,9 @@ import {
   useUpdateProfile,
 } from '@/query/hooks/useProgressStats';
 import { useAuthStore } from '@/stores/auth';
+import { useSignInPromptStore } from '@/stores/signInPrompt';
 import { useUiStore, type ThemeMode } from '@/stores/ui';
+import { Button } from '@/components/button';
 
 const THEME_OPTIONS: readonly { value: ThemeMode; label: string }[] = [
   { value: 'system', label: 'System' },
@@ -99,6 +101,11 @@ export default function ProfileScreen() {
             {user?.displayName ?? user?.email ?? (isAnonymous ? 'Anonymous explorer' : 'Signed in')}
           </Body>
         </View>
+
+        {/* ── Anonymous-only: Save Your Progress CTA ─────────────────────
+            User-initiated entry point for the upgrade flow. Opens the
+            global SignInPromptModal via `openPrompt` (bypasses cooldown). */}
+        {isAnonymous ? <SaveProgressCard /> : null}
 
         {/* ── Stats (I-05) ───────────────────────────────────────────── */}
         <Section title="JOURNEY">
@@ -332,5 +339,26 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       </Overline>
       {children}
     </View>
+  );
+}
+
+/** Persistent "Save your progress" CTA for anonymous users. Triggers the
+ *  same `<SignInPromptModal>` (`stores/signInPrompt.ts`) used by ambient
+ *  prompts, so copy and flow stay consistent. Trigger is the generic
+ *  "Save progress" one (`after-3-explorations`) per the copy registry. */
+function SaveProgressCard() {
+  const { theme } = useUnistyles();
+  const openPrompt = useSignInPromptStore((s) => s.openPrompt);
+  return (
+    <Card padding="base" elevation="raised" style={{ gap: theme.spacing.sm }}>
+      <Title2>Save your progress</Title2>
+      <Body color={theme.colors.content.secondary}>
+        Sign in with Google or Apple to sync your XP, streaks, and journal
+        across devices — your current journey is preserved.
+      </Body>
+      {/* Button default `alignSelf: 'flex-start'` is exactly what we want
+          here — sits left-aligned inside the Card; no override needed. */}
+      <Button label="Sign in to save" onPress={() => openPrompt('after-3-explorations')} />
+    </Card>
   );
 }

@@ -6,9 +6,7 @@
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
-import { X } from 'lucide-react-native';
 import { Button } from './button';
-import { IconButton } from './icon-button';
 import { Title2, Body, Caption } from './typography';
 import { Card } from './card';
 import { ApiError } from '../auth/api';
@@ -30,11 +28,20 @@ export interface SignInPromptModalProps {
   trigger: SignInPromptTrigger;
   visible: boolean;
   onClose: () => void;
+  /** Record dismissal against the ambient cooldown counter. Default true.
+   *  Set false for user-initiated opens (e.g. Profile "Save progress" CTA)
+   *  so closing doesn't push the trigger into extended cooldown. */
+  recordDismissals?: boolean;
 }
 
 type BusyState = null | 'google' | 'apple';
 
-export function SignInPromptModal({ trigger, visible, onClose }: SignInPromptModalProps) {
+export function SignInPromptModal({
+  trigger,
+  visible,
+  onClose,
+  recordDismissals = true,
+}: SignInPromptModalProps) {
   const { theme } = useUnistyles();
   const copy = SIGN_IN_PROMPT_COPY[trigger];
   const [busy, setBusy] = useState<BusyState>(null);
@@ -46,7 +53,7 @@ export function SignInPromptModal({ trigger, visible, onClose }: SignInPromptMod
   }, [visible]);
 
   function close(viaDismiss: boolean): void {
-    if (viaDismiss) dismissPrompt(trigger);
+    if (viaDismiss && recordDismissals) dismissPrompt(trigger);
     setError(null);
     onClose();
   }
@@ -102,19 +109,13 @@ export function SignInPromptModal({ trigger, visible, onClose }: SignInPromptMod
       >
         {/* Stop tap propagation when pressing inside the card */}
         <Pressable onPress={() => {}}>
+          {/* Matches ConfirmModal's clean two-section layout: text block on
+              top, button block below. No inline X icon — dismissal happens
+              via tap-outside + the "Not now" ghost button. */}
           <Card elevation="raised" style={{ width: '100%', gap: theme.spacing.base }}>
-            <View
-              style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}
-            >
-              <View style={{ flex: 1, gap: theme.spacing.xs }}>
-                <Title2>{copy.title}</Title2>
-                <Body color={theme.colors.content.secondary}>{copy.description}</Body>
-              </View>
-              <IconButton
-                accessibilityLabel="Dismiss"
-                icon={({ color, size }) => <X color={color} size={size} />}
-                onPress={() => close(true)}
-              />
+            <View style={{ gap: theme.spacing.xs }}>
+              <Title2>{copy.title}</Title2>
+              <Body color={theme.colors.content.secondary}>{copy.description}</Body>
             </View>
             <View style={{ gap: theme.spacing.sm }}>
               <Button
@@ -134,7 +135,13 @@ export function SignInPromptModal({ trigger, visible, onClose }: SignInPromptMod
                   onPress={handleApple}
                 />
               ) : null}
-              <Button label="Not now" variant="ghost" block onPress={() => close(true)} />
+              <Button
+                label="Not now"
+                variant="ghost"
+                block
+                disabled={busy !== null}
+                onPress={() => close(true)}
+              />
               {error ? (
                 <Caption
                   color={theme.colors.feedback.danger.base}

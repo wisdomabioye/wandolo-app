@@ -66,32 +66,37 @@ export function EditProfileModal({
                 Shown next to your avatar in the journal and on shared maps.
               </Body>
             </View>
-            <TextInput
-              value={value}
-              onChangeText={setValue}
-              placeholder="Display name"
-              placeholderTextColor={theme.colors.content.tertiary}
-              maxLength={DISPLAY_NAME_MAX}
-              autoFocus
-              autoCorrect={false}
-              style={{
-                height: 44,
-                paddingHorizontal: theme.spacing.base,
-                borderRadius: theme.radius.lg,
-                backgroundColor: theme.colors.surface.inset,
-                color: theme.colors.content.primary,
-                fontSize: 16,
-              }}
-            />
-            <Caption
-              color={
-                error
-                  ? theme.colors.feedback.danger.base
-                  : theme.colors.content.tertiary
-              }
-            >
-              {error ?? `${trimmed.length}/${DISPLAY_NAME_MAX}`}
-            </Caption>
+            {/* Input + its counter/error read as ONE unit — tighter inner
+                gap keeps the Caption visually anchored to the TextInput
+                rather than floating between the input and the buttons. */}
+            <View style={{ gap: theme.spacing.xs }}>
+              <TextInput
+                value={value}
+                onChangeText={setValue}
+                placeholder="Display name"
+                placeholderTextColor={theme.colors.content.tertiary}
+                maxLength={DISPLAY_NAME_MAX}
+                autoFocus
+                autoCorrect={false}
+                style={{
+                  height: 44,
+                  paddingHorizontal: theme.spacing.base,
+                  borderRadius: theme.radius.lg,
+                  backgroundColor: theme.colors.surface.inset,
+                  color: theme.colors.content.primary,
+                  fontSize: 16,
+                }}
+              />
+              <Caption
+                color={
+                  error
+                    ? theme.colors.feedback.danger.base
+                    : theme.colors.content.tertiary
+                }
+              >
+                {error ?? `${trimmed.length}/${DISPLAY_NAME_MAX}`}
+              </Caption>
+            </View>
             <View style={{ gap: theme.spacing.sm }}>
               <Button
                 label="Save"

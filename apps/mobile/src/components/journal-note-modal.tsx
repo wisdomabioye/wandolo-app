@@ -56,27 +56,31 @@ export function JournalNoteModal({
                 Optional — note what stuck with you (up to {JOURNAL_NOTE_MAX} chars).
               </Body>
             </View>
-            <TextInput
-              value={value}
-              onChangeText={setValue}
-              placeholder="Best meal of my life…"
-              placeholderTextColor={theme.colors.content.tertiary}
-              maxLength={JOURNAL_NOTE_MAX}
-              autoFocus
-              multiline
-              style={{
-                minHeight: 80,
-                padding: theme.spacing.base,
-                borderRadius: theme.radius.lg,
-                backgroundColor: theme.colors.surface.inset,
-                color: theme.colors.content.primary,
-                fontSize: 16,
-                textAlignVertical: 'top',
-              }}
-            />
-            <Caption color={theme.colors.content.tertiary}>
-              {value.length}/{JOURNAL_NOTE_MAX}
-            </Caption>
+            {/* Input + its counter read as ONE unit — tighter inner gap
+                keeps the counter visually anchored to the TextInput. */}
+            <View style={{ gap: theme.spacing.xs }}>
+              <TextInput
+                value={value}
+                onChangeText={setValue}
+                placeholder="Best meal of my life…"
+                placeholderTextColor={theme.colors.content.tertiary}
+                maxLength={JOURNAL_NOTE_MAX}
+                autoFocus
+                multiline
+                style={{
+                  minHeight: 80,
+                  padding: theme.spacing.base,
+                  borderRadius: theme.radius.lg,
+                  backgroundColor: theme.colors.surface.inset,
+                  color: theme.colors.content.primary,
+                  fontSize: 16,
+                  textAlignVertical: 'top',
+                }}
+              />
+              <Caption color={theme.colors.content.tertiary}>
+                {value.length}/{JOURNAL_NOTE_MAX}
+              </Caption>
+            </View>
             <View style={{ gap: theme.spacing.sm }}>
               <Button
                 label="Save"

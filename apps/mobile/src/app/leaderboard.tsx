@@ -2,7 +2,7 @@
 // to V-05). Sticky "your rank" footer when caller isn't in the visible list.
 
 import { Stack, router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
@@ -17,6 +17,7 @@ import { Skeleton } from '@/components/skeleton';
 import { Body, Caption, Mono, Title3 } from '@/components/typography';
 import { useLeaderboard } from '@/query/hooks/useLeaderboard';
 import { useAuthStore } from '@/stores/auth';
+import { useSignInPromptStore } from '@/stores/signInPrompt';
 
 const TABS = [
   { value: 'global', label: 'Global' },
@@ -35,6 +36,13 @@ export default function LeaderboardScreen() {
   const [scope, setScope] = useState<TabValue>('global');
   const user = useAuthStore((s) => s.user);
   const { data, isLoading, isError, refetch } = useLeaderboard(scope, 20, Boolean(user));
+
+  // Ambient: requesting an anonymous user sign in once per cooldown window
+  // when they view the leaderboard — they'd otherwise see their entry
+  // without realizing the rank doesn't persist across reinstall.
+  useEffect(() => {
+    useSignInPromptStore.getState().requestPrompt('leaderboard-view');
+  }, []);
 
   return (
     <SafeAreaView

@@ -7,6 +7,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ExploreRequest, ExploreResponse } from '@roamer/shared';
 import { postExplore } from '../../api/progress';
 import { readToken } from '../../auth/token';
+import { fireOutcomeTriggers } from '../../auth/signInPromptTriggers';
 import { useToastStore } from '../../stores/toast';
 import { queryKeys } from '../keys';
 
@@ -34,6 +35,15 @@ export function useExploreCountry() {
       for (const a of data.unlockedAchievements) {
         push({ message: `Achievement unlocked: ${a.title}`, tone: 'achievement' });
       }
+
+      // Ambient sign-in prompt — `requestPrompt` no-ops for non-anonymous
+      // users and respects cooldown, so this is safe on every success.
+      fireOutcomeTriggers({
+        leveledUp: data.leveledUp,
+        newLevel: data.newLevel,
+        streakUpdated: data.streakUpdated,
+        currentStreak: data.currentStreak,
+      });
     },
   });
 }
