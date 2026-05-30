@@ -28,14 +28,7 @@ import {
 } from '@/query/hooks/useProgressStats';
 import { useAuthStore } from '@/stores/auth';
 import { useSignInPromptStore } from '@/stores/signInPrompt';
-import { useUiStore, type ThemeMode } from '@/stores/ui';
 import { Button } from '@/components/button';
-
-const THEME_OPTIONS: readonly { value: ThemeMode; label: string }[] = [
-  { value: 'system', label: 'System' },
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
-];
 
 export default function ProfileScreen() {
   const { theme } = useUnistyles();
@@ -43,8 +36,6 @@ export default function ProfileScreen() {
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   const isAnonymous = useAuthStore((s) => s.isAnonymous);
-  const themeMode = useUiStore((s) => s.themeMode);
-  const setThemeMode = useUiStore((s) => s.setThemeMode);
 
   // Only fetch stats for authenticated users — anonymous accounts have a
   // user row + token too, so the query still works for them.
@@ -183,28 +174,6 @@ export default function ProfileScreen() {
               )}
             </Card>
           )}
-        </Section>
-
-        <Section title="APPEARANCE">
-          <Card padding="none">
-            {THEME_OPTIONS.map((opt, i) => (
-              <View
-                key={opt.value}
-                style={
-                  i < THEME_OPTIONS.length - 1
-                    ? { borderBottomWidth: 1, borderBottomColor: theme.colors.border.divider }
-                    : undefined
-                }
-              >
-                <SettingRow
-                  kind="action"
-                  label={opt.label}
-                  description={themeMode === opt.value ? 'Selected' : undefined}
-                  onPress={() => setThemeMode(opt.value)}
-                />
-              </View>
-            ))}
-          </Card>
         </Section>
 
         <Section title="EXPLORE">

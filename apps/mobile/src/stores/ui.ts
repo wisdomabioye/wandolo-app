@@ -1,17 +1,18 @@
-// UI store — theme override + last-seen version + onboarding completion.
-// Persisted to MMKV (encrypted), since these are non-sensitive UX state.
+// UI store — onboarding completion + last-seen version. Persisted to MMKV
+// (non-sensitive UX state).
+//
+// Theme: there is no user override. Unistyles is configured with
+// `adaptiveThemes: true` (apps/mobile/theme/index.ts), so the theme
+// follows the OS color scheme automatically. React Navigation chrome is
+// driven by `useColorScheme()` in `_layout.tsx`.
 
 import { create } from 'zustand';
 import { mmkv } from '../storage/mmkv';
 import { MMKV_KEYS } from '../storage/keys';
 
-export type ThemeMode = 'light' | 'dark' | 'system';
-
 export interface UiState {
-  themeMode: ThemeMode;
   onboardingComplete: boolean;
   lastSeenVersion: string | null;
-  setThemeMode(mode: ThemeMode): void;
   setOnboardingComplete(complete: boolean): void;
   setLastSeenVersion(version: string): void;
   /** Re-read all persisted values from MMKV. Called on init + after MMKV is ready. */
@@ -19,7 +20,6 @@ export interface UiState {
 }
 
 const DEFAULTS = {
-  themeMode: 'system' as ThemeMode,
   onboardingComplete: false,
   lastSeenVersion: null,
 };
@@ -36,10 +36,6 @@ function readString<T extends string | null>(key: string, fallback: T): string |
 
 export const useUiStore = create<UiState>((set) => ({
   ...DEFAULTS,
-  setThemeMode: (mode) => {
-    mmkv().set(MMKV_KEYS.themeMode, mode);
-    set({ themeMode: mode });
-  },
   setOnboardingComplete: (complete) => {
     mmkv().set(MMKV_KEYS.onboardingComplete, complete);
     set({ onboardingComplete: complete });
@@ -50,7 +46,6 @@ export const useUiStore = create<UiState>((set) => ({
   },
   hydrate: () => {
     set({
-      themeMode: readString(MMKV_KEYS.themeMode, DEFAULTS.themeMode) as ThemeMode,
       onboardingComplete: readBool(MMKV_KEYS.onboardingComplete, DEFAULTS.onboardingComplete),
       lastSeenVersion:
         (readString(MMKV_KEYS.lastSeenVersion, DEFAULTS.lastSeenVersion) as string | null) || null,

@@ -29,8 +29,6 @@ export const MMKV_KEYS = {
   authIsAnonymous: 'auth:is-anonymous',
   /** Boolean: has the user completed the welcome / 4-screen onboarding? */
   onboardingComplete: 'ui:onboarding-complete',
-  /** Theme override: `'light' | 'dark' | 'system'`. */
-  themeMode: 'ui:theme-mode',
   /** Last app version the user saw (for changelog/what's-new dialogs). */
   lastSeenVersion: 'ui:last-seen-version',
   /** React Query cache (persisted via @tanstack/query-sync-storage-persister). */

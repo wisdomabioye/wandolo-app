@@ -19,6 +19,10 @@ import { useUiStore } from '@/stores/ui';
 import { createMmkvPersister, createQueryClient } from '@/query/client';
 
 export default function RootLayout() {
+  // Adaptive theme — Unistyles is configured with `adaptiveThemes: true` in
+  // `apps/mobile/theme/index.ts`, so its theme follows the OS automatically.
+  // We pass the same OS scheme into React Navigation so its chrome (headers,
+  // tab bar) stays in sync. No user-override toggle.
   const colorScheme = useColorScheme();
   // MMKV must initialize (and ui store must hydrate from it) before any
   // QueryClient persistence can read from storage. Hold a render guard.
