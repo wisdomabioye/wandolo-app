@@ -4,16 +4,23 @@ import { z } from 'zod';
 import { UserProgressSchema } from '../entities/userProgress';
 import { AchievementSchema } from '../entities/achievement';
 import { CONTINENTS } from '../../enums/continent';
+import { CountrySummarySchema } from './country-summary';
 
 export const PROGRESS_PATHS = {
   explore: '/progress/explore',
   stats: '/progress/stats',
   /** POST → toggle save / note (K-01); GET → paginated saved list (K-02). */
   journal: '/progress/journal',
+  /** GET → recent challenge-attempt feed for the Challenge tab (H-00). */
+  challengeResults: '/progress/challenge-results',
 } as const;
 
 /** Hard cap on the journal note (`07-GAM § Journal` + F-11 spec). */
 export const JOURNAL_NOTE_MAX = 100;
+
+/** Fixed size of the Challenge-tab recent-results feed (H-00). Not caller-
+ *  controlled — keeps the 30s Redis cache to a single, invalidatable key. */
+export const RECENT_CHALLENGE_RESULTS_LIMIT = 20;
 
 // ─── POST /progress/explore ────────────────────────────────────────────────
 
@@ -107,15 +114,8 @@ export type JournalToggleResponse = z.infer<typeof JournalToggleResponseSchema>;
 
 export const JournalEntrySchema = z.object({
   progress: UserProgressSchema,
-  /** Convenience: minimal country fields the journal card renders. */
-  country: z.object({
-    id: z.string().uuid(),
-    code: z.string(),
-    name: z.string(),
-    continent: z.string(),
-    flagUrl: z.string().nullable(),
-    heroImageUrl: z.string().nullable(),
-  }),
+  /** Minimal country fields the journal card renders. */
+  country: CountrySummarySchema,
 });
 export type JournalEntry = z.infer<typeof JournalEntrySchema>;
 
@@ -127,3 +127,23 @@ export const JournalListResponseSchema = z.object({
   hasMore: z.boolean(),
 });
 export type JournalListResponse = z.infer<typeof JournalListResponseSchema>;
+
+// ─── GET /progress/challenge-results (H-00) ────────────────────────────────
+
+/** One past challenge attempt, newest first, with the country it was about. */
+export const ChallengeResultEntrySchema = z.object({
+  id: z.string().uuid(),
+  country: CountrySummarySchema,
+  score: z.number().int().min(0),
+  totalQuestions: z.number().int().min(1),
+  timeSeconds: z.number().int().min(0),
+  xpEarned: z.number().int().min(0),
+  /** ISO 8601 — server pre-converts the timestamptz column. */
+  completedAt: z.string(),
+});
+export type ChallengeResultEntry = z.infer<typeof ChallengeResultEntrySchema>;
+
+export const ChallengeResultsResponseSchema = z.object({
+  results: z.array(ChallengeResultEntrySchema),
+});
+export type ChallengeResultsResponse = z.infer<typeof ChallengeResultsResponseSchema>;

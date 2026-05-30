@@ -76,6 +76,16 @@ export function achievementsListCacheKey(userId: string): string {
   return prefix(`achievements:${userId}`);
 }
 
+/** Per-user recent challenge-results feed (H-00). 30s TTL; a new attempt
+ *  (challenge submit) invalidates it. Single key per user — the feed is a
+ *  fixed-size list, never caller-paginated, so there's nothing else to vary. */
+export function recentChallengeResultsCacheKey(userId: string): string {
+  return prefix(`challenge-results:${userId}`);
+}
+
+/** TTL for the recent challenge-results feed (H-00). */
+export const RECENT_CHALLENGE_RESULTS_TTL_SECONDS = 30;
+
 /** Per-user learning-paths list (L-01). 1h TTL. */
 export function pathsListCacheKey(userId: string): string {
   return prefix(`paths:list:${userId}`);

@@ -70,14 +70,23 @@ export function ErrorState({
       <Body color={theme.colors.content.secondary} style={{ textAlign: 'center' }}>
         {description}
       </Body>
+      {/* Button defaults to `alignSelf: 'flex-start'`, which overrides the
+          parent's `alignItems: 'center'`. Force centering so the CTAs sit
+          under the centered title/description instead of left-flushing. */}
       {action ? (
-        <Button label={action.label} variant="primary" onPress={action.onPress} />
+        <Button
+          label={action.label}
+          variant="primary"
+          onPress={action.onPress}
+          style={{ alignSelf: 'center' }}
+        />
       ) : null}
       {secondaryAction ? (
         <Button
           label={secondaryAction.label}
           variant="ghost"
           onPress={secondaryAction.onPress}
+          style={{ alignSelf: 'center' }}
         />
       ) : null}
     </View>

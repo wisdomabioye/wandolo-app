@@ -3,11 +3,14 @@
 // forever (or until the user wipes the app).
 
 import * as SecureStore from 'expo-secure-store';
+import * as Crypto from 'expo-crypto';
 import { SECURE_KEYS } from '../storage/keys';
 
-/** Generate a UUIDv4. `crypto.randomUUID()` is available in Hermes + JSC. */
+/** Generate a UUIDv4. React Native / Hermes does NOT ship Web Crypto, so
+ *  `globalThis.crypto.randomUUID()` throws on-device. `expo-crypto` provides
+ *  a native-backed UUIDv4 across both engines (Expo SDK 55 docs). */
 function newUuid(): string {
-  return globalThis.crypto.randomUUID();
+  return Crypto.randomUUID();
 }
 
 /** Return the stored device id, generating + persisting it on first call. */

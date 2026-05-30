@@ -40,6 +40,12 @@ export default defineConfig({
         // Seed CLI entry shim — same reasoning as src/index.ts. Testable
         // logic lives in src/db/seed/runner.ts.
         'src/db/seed/index.ts',
+        // Content CLI entry shims (content:validate / content:fetch) — process
+        // shims like the above; their logic lives in src/content/**/*.ts.
+        'src/**/*.cli.ts',
+        // Shared CLI plumbing — `isCliEntry` is unit-tested in cli.test.ts; the
+        // process.exit branch in `runCli` is shim territory.
+        'src/cli.ts',
         // Test infrastructure (helpers, the compile-time zod-drift assertion).
         // db.ts helpers are exercised transitively by integration tests;
         // zod-drift.ts has no runtime — it exists only for tsc.

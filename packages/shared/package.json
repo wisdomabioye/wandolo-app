@@ -10,7 +10,8 @@
     "./schemas": "./src/schemas/index.ts",
     "./types": "./src/types/index.ts",
     "./xp": "./src/xp/index.ts",
-    "./enums": "./src/enums/index.ts"
+    "./enums": "./src/enums/index.ts",
+    "./env": "./src/env/index.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit",

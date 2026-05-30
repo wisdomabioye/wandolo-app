@@ -1,4 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+// expo-crypto is mocked globally in vitest.setup.ts (Node's webcrypto).
+
 import { getOrCreateDeviceId } from './deviceId';
 import { SECURE_KEYS } from '../storage/keys';
 

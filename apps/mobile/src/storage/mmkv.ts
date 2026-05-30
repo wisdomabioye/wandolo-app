@@ -9,17 +9,18 @@
 
 import { createMMKV, type MMKV } from 'react-native-mmkv';
 import * as SecureStore from 'expo-secure-store';
+import * as Crypto from 'expo-crypto';
 import { MMKV_INSTANCE_ID, SECURE_KEYS } from './keys';
 
-/** Generate 32 random bytes (256-bit) → base64. Used as MMKV's encryption key. */
+/** Generate 32 random bytes (256-bit) → hex. Used as MMKV's encryption key.
+ *  Uses `expo-crypto` because React Native / Hermes does NOT ship Web Crypto
+ *  (no `globalThis.crypto.getRandomValues`). Hex encoding avoids `btoa`,
+ *  which is also unreliable on older Hermes builds. */
 async function generateEncryptionKey(): Promise<string> {
-  // Crypto.getRandomValues is universally available in Hermes + JSC.
-  const bytes = new Uint8Array(32);
-  globalThis.crypto.getRandomValues(bytes);
-  // Base64 encode without polyfills: btoa works on a binary string.
-  let bin = '';
-  for (const b of bytes) bin += String.fromCharCode(b);
-  return globalThis.btoa(bin);
+  const bytes = await Crypto.getRandomBytesAsync(32);
+  let hex = '';
+  for (const b of bytes) hex += b.toString(16).padStart(2, '0');
+  return hex;
 }
 
 /** Read the MMKV encryption key from SecureStore, creating it on first launch. */

@@ -3,6 +3,7 @@
 
 export * from './analytics';
 export * from './enums';
+export * from './env';
 export * from './format';
 export * from './schemas';
 export * from './types';

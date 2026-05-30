@@ -38,6 +38,7 @@ import {
 } from '../../services/cacheKeys.js';
 import { trackEvent } from '../../services/analytics.js';
 import { buildCountryLookup } from '../../services/countryLookup.js';
+import { toCountrySummary } from '../../services/countrySummary.js';
 import { recordXpForLeaderboard } from '../../services/leaderboard.js';
 
 const journalRoutes: FastifyPluginAsync = async (fastify) => {
@@ -205,14 +206,7 @@ const journalRoutes: FastifyPluginAsync = async (fastify) => {
 
       const items: JournalListResponse['items'] = rows.map((r) => ({
         progress: r.progress,
-        country: {
-          id: r.country.id,
-          code: r.country.code,
-          name: r.country.name,
-          continent: r.country.continent,
-          flagUrl: r.country.flagUrl,
-          heroImageUrl: r.country.heroImageUrl,
-        },
+        country: toCountrySummary(r.country),
       }));
       const total = totalRows[0]?.count ?? 0;
       const response: PaginatedList<JournalListResponse['items'][number]> = {

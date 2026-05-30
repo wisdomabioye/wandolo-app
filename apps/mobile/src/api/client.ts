@@ -1,12 +1,11 @@
 // Generic envelope-aware fetch client. Shared by every API call from the
 // mobile app — auth, countries, daily, progress, etc.
 //
-// Reads `EXPO_PUBLIC_API_URL` at module load (Metro inlines into the bundle).
+// Base URL comes from the centralized env contract (see src/config/env.ts).
 // Tests inject `baseUrl` / `fetch` via `ApiClientOptions`.
 
 import type { ErrorCode } from '@roamer/shared';
-
-const DEFAULT_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? '';
+import { getEnv } from '../config/env';
 
 export interface ApiClientOptions {
   baseUrl?: string;
@@ -49,7 +48,7 @@ export async function request<T>(
   init: RequestInit,
   opts: ApiClientOptions = {},
 ): Promise<T> {
-  const baseUrl = opts.baseUrl ?? DEFAULT_BASE_URL;
+  const baseUrl = opts.baseUrl ?? getEnv().EXPO_PUBLIC_API_URL;
   const doFetch = opts.fetch ?? globalThis.fetch;
   let res: Response;
   try {

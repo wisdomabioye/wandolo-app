@@ -14,9 +14,18 @@ describe('SECURE_KEYS', () => {
     expect(new Set(values).size).toBe(values.length);
   });
 
-  it('every value starts with "secure:"', () => {
+  it('every value is namespaced "secure.<entity>"', () => {
     for (const v of Object.values(SECURE_KEYS)) {
-      expect(v).toMatch(/^secure:/);
+      expect(v).toMatch(/^secure\.[a-z0-9-]+$/);
+    }
+  });
+
+  // expo-secure-store throws on any char outside this set ("Invalid key
+  // provided to SecureStore"). Asserted here so the constraint can't drift
+  // back in (the previous `secure:` convention shipped a runtime crash).
+  it('every value uses only SecureStore-allowed chars [A-Za-z0-9._-]', () => {
+    for (const v of Object.values(SECURE_KEYS)) {
+      expect(v).toMatch(/^[A-Za-z0-9._-]+$/);
     }
   });
 });

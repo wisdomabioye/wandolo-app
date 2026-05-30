@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+/* Brand typefaces (loaded via <link> in index.html, font-display: swap). */
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+}
+
+/* Semantic color utilities resolve to the runtime `--app-*` variables that
+   `installThemeSync` sets from @roamer/tokens. `inline` makes Tailwind emit
+   the var() reference rather than baking a value, so OS light/dark flips work. */
+@theme inline {
+  --color-bg: var(--app-bg);
+  --color-bgAlt: var(--app-bg-alt);
+  --color-card: var(--app-card);
+  --color-cardElevated: var(--app-card-elevated);
+  --color-ink: var(--app-ink);
+  --color-ink2: var(--app-ink-2);
+  --color-ink3: var(--app-ink-3);
+  --color-brand: var(--app-brand);
+  --color-brandPressed: var(--app-brand-pressed);
+  --color-brandSurface: var(--app-brand-surface);
+  --color-onBrand: var(--app-on-brand);
+  --color-border: var(--app-border);
+  --color-borderStrong: var(--app-border-strong);
+}
+
+html {
+  font-family: var(--font-sans);
+}
+
+body {
+  margin: 0;
+}

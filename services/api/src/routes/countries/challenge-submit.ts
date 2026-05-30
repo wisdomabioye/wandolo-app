@@ -47,6 +47,7 @@ import {
   achievementsListCacheKey,
   challengeActiveCacheKey,
   progressStatsCacheKey,
+  recentChallengeResultsCacheKey,
 } from '../../services/cacheKeys.js';
 import { trackEvent } from '../../services/analytics.js';
 import { buildCountryLookup } from '../../services/countryLookup.js';
@@ -236,6 +237,8 @@ const challengeSubmitRoute: FastifyPluginAsync = async (fastify) => {
         cacheDelete(challengeActiveCacheKey(userId, country.id)),
         cacheDelete(progressStatsCacheKey(userId)),
         cacheDelete(achievementsListCacheKey(userId)),
+        // H-00 recent-results feed now has a new row at its head.
+        cacheDelete(recentChallengeResultsCacheKey(userId)),
         // Leaderboards (J-01). Best-effort; failure doesn't fail the request.
         recordXpForLeaderboard({
           userId,

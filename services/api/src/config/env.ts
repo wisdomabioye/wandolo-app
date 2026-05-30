@@ -12,13 +12,19 @@
 //     pre-loads `.env` so dev values are available in tests by default).
 
 import { z } from 'zod';
+import { BRAND, url } from '@roamer/config';
 
 // ─── Schema ────────────────────────────────────────────────────────────────
-// Keep this list as the single source of truth for valid env vars.
-const EnvSchema = z.object({
+// Keep this list as the single source of truth for valid env vars. Exported
+// so `envDoc.ts` and the `env:example` CLI / drift-guard test can introspect it.
+export const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'staging', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   HOST: z.string().default('0.0.0.0'),
+
+  // CORS allowlist (Q-02). Comma-separated extra origins beyond the first-party
+  // web + admin domains, e.g. preview deployments. Empty in dev (permissive).
+  CORS_ALLOWED_ORIGINS: z.string().optional(),
 
   // Database — required for any DB-touching code; optional here because
   // db/client.ts has its own deferred check that fires on first use.
@@ -46,6 +52,9 @@ const EnvSchema = z.object({
   SENTRY_DSN: z.string().optional(),
   POSTHOG_KEY: z.string().optional(),
   POSTHOG_HOST: z.string().default('https://app.posthog.com'),
+
+  // Content tooling (E-02 fetchers). Optional — fetch degrades without them.
+  UNSPLASH_ACCESS_KEY: z.string().optional(),
 
   // Media — Cloudflare R2 (per session-3 directive)
   R2_ACCOUNT_ID: z.string().optional(),
@@ -88,6 +97,20 @@ export function getEnv(): Env {
 /** Test/reload helper — drops the cache. */
 export function resetEnvCache(): void {
   cached = null;
+}
+
+/**
+ * The CORS allowlist (Q-02): first-party web + admin origins (from
+ * `@roamer/config`, never hardcoded here) plus any comma-separated extras in
+ * `CORS_ALLOWED_ORIGINS`. De-duplicated. Used by the prod CORS origin check.
+ */
+export function corsAllowedOrigins(): readonly string[] {
+  const extras = (getEnv().CORS_ALLOWED_ORIGINS ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const firstParty = [url(BRAND.webDomain), url(BRAND.adminDomain)];
+  return Array.from(new Set([...firstParty, ...extras]));
 }
 
 // ─── Feature-required getters ──────────────────────────────────────────────

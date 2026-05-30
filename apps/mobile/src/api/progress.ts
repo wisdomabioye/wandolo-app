@@ -1,11 +1,12 @@
-// /progress client wrappers. Per F-04 backend contract.
+// /progress client wrappers. Per F-04 + H-00 backend contracts.
 
 import {
   PROGRESS_PATHS,
+  type ChallengeResultsResponse,
   type ExploreRequest,
   type ExploreResponse,
 } from '@roamer/shared';
-import { jsonHeaders, request, type ApiClientOptions } from './client';
+import { authHeaders, jsonHeaders, request, type ApiClientOptions } from './client';
 
 export async function postExplore(
   token: string,
@@ -19,6 +20,18 @@ export async function postExplore(
       headers: jsonHeaders(token),
       body: JSON.stringify(body),
     },
+    opts,
+  );
+}
+
+/** Recent challenge attempts for the Challenge tab home (H-00). */
+export async function getRecentChallengeResults(
+  token: string,
+  opts: ApiClientOptions = {},
+): Promise<ChallengeResultsResponse> {
+  return request<ChallengeResultsResponse>(
+    PROGRESS_PATHS.challengeResults,
+    { method: 'GET', headers: authHeaders(token) },
     opts,
   );
 }

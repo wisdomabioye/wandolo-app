@@ -22,6 +22,8 @@ vi.mock('expo-secure-store', () => ({
   }),
 }));
 
+// expo-crypto is mocked globally in vitest.setup.ts.
+
 import { SECURE_KEYS, MMKV_INSTANCE_ID } from './keys';
 import {
   _resetMmkv,
@@ -40,7 +42,7 @@ describe('getOrCreateEncryptionKey', () => {
   it('generates a fresh key on first call and persists it', async () => {
     const key = await getOrCreateEncryptionKey();
     expect(typeof key).toBe('string');
-    expect(key.length).toBeGreaterThanOrEqual(40); // 32 bytes base64 ≈ 44 chars
+    expect(key).toMatch(/^[0-9a-f]{64}$/); // 32 bytes → 64 hex chars
     expect(secureStorage.get(SECURE_KEYS.mmkvEncryption)).toBe(key);
   });
 

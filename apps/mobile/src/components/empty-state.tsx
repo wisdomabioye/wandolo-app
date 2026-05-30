@@ -66,7 +66,15 @@ export function EmptyState({
         {description}
       </Body>
       {action ? (
-        <Button label={action.label} variant="primary" onPress={action.onPress} />
+        // Button defaults to `alignSelf: 'flex-start'`, which overrides the
+        // parent's `alignItems: 'center'`. Force centering here so the CTA
+        // sits under the centered title/description instead of left-flushing.
+        <Button
+          label={action.label}
+          variant="primary"
+          onPress={action.onPress}
+          style={{ alignSelf: 'center' }}
+        />
       ) : null}
     </View>
   );

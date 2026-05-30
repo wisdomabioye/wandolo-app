@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=./_schema.json
+# Country authoring example (E-01). FICTIONAL placeholder data — demonstrates
+# the required shape + minimums for `content:validate`. Excluded from seeding
+# (the seeder skips `_*.yaml`). Copy this to `<code>.yaml` and replace.
+#
+# Minimums enforced by CountryContentSchema: >=4 facts, >=2 each of
+# cuisine/traditions/music/landmarks, exactly 9 gallery images, 2-3 whyVisit.
+
+code: ZZ
+code3: ZZZ
+name: Zedland
+officialName: The Republic of Zedland
+tagline: A made-up country that shows authors the shape.
+continent: Europe
+region: Northern Zed
+capital: Zed City
+population: 1234567
+areaKm2: 45678
+flagUrl: https://example.com/flags/zz.svg
+heroImageUrl: https://example.com/hero/zz.jpg
+mapImageUrl: https://example.com/maps/zz.png
+difficultyLevel: 1
+
+languages:
+  - Zedish
+currencies:
+  - code: ZED
+    name: Zed Dollar
+    symbol: "Z$"
+timezones:
+  - UTC+00:00
+
+facts:
+  - id: zz-geo-1
+    title: Highest point
+    content: Mount Zed rises 2,345 metres above the northern plains.
+    category: geography
+  - id: zz-his-1
+    title: Founding
+    content: Zedland was (not really) founded in the year 1234.
+    category: history
+  - id: zz-cul-1
+    title: National pastime
+    content: Competitive alphabetising is the beloved national sport.
+    category: culture
+  - id: zz-nat-1
+    title: Endemic species
+    content: The Zed lemur is found nowhere else on Earth.
+    category: nature
+
+culture:
+  cuisine:
+    - Zed stew
+    - Alphabet soup
+  traditions:
+    - The Year-End Sorting Festival
+    - Sunrise zither recitals
+  music:
+    - Zither folk
+    - Modern zed-pop
+  landmarks:
+    - name: The Great Z
+      description: A monumental letter-shaped arch in Zed City.
+      imageUrl: https://example.com/landmarks/great-z.jpg
+    - name: Zed Falls
+      description: A triple-tiered waterfall in the northern plains.
+      imageUrl: https://example.com/landmarks/zed-falls.jpg
+
+gallery:
+  - { url: "https://example.com/g/1.jpg", caption: "Zed City skyline", credit: "Example/Unsplash" }
+  - { url: "https://example.com/g/2.jpg", caption: "Northern plains", credit: "Example/Unsplash" }
+  - { url: "https://example.com/g/3.jpg", caption: "Zed Falls", credit: "Example/Unsplash" }
+  - { url: "https://example.com/g/4.jpg", caption: "Old town", credit: "Example/Unsplash" }
+  - { url: "https://example.com/g/5.jpg", caption: "Harbour", credit: "Example/Unsplash" }
+  - { url: "https://example.com/g/6.jpg", caption: "Market day", credit: "Example/Unsplash" }
+  - { url: "https://example.com/g/7.jpg", caption: "Mount Zed", credit: "Example/Unsplash" }
+  - { url: "https://example.com/g/8.jpg", caption: "Festival lights", credit: "Example/Unsplash" }
+  - { url: "https://example.com/g/9.jpg", caption: "Coastline", credit: "Example/Unsplash" }
+
+whyVisit:
+  - Wander the letter-shaped monuments of Zed City.
+  - Hike to the triple-tiered Zed Falls.
+
+etiquetteTip: Always greet your host in alphabetical order.

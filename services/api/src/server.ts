@@ -1,6 +1,10 @@
 import Fastify, { type FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
+import helmet from '@fastify/helmet';
 import sensible from '@fastify/sensible';
+import { corsAllowedOrigins } from './config/env.js';
+import { buildLoggerOptions } from './config/logger.js';
+import { logObservabilityStatus } from './observability/index.js';
 import { setCacheLogger } from './cache.js';
 import { pingDb, pingRedis } from './db/client.js';
 import errorHandler, { AppError } from './plugins/errorHandler.js';
@@ -23,30 +27,40 @@ export { AppError };
 
 export function buildServer(): FastifyInstance {
   const server = Fastify({
-    logger: isDev
-      ? {
-          level: 'info',
-          transport: {
-            target: 'pino-pretty',
-            options: { colorize: true, translateTime: 'HH:MM:ss' },
-          },
-        }
-      : { level: 'info' },
+    logger: buildLoggerOptions(isDev),
     disableRequestLogging: false,
     genReqId: () => crypto.randomUUID(),
   });
 
   server.register(sensible);
 
+  // Security headers (Q-02). Defaults are sound for a JSON API; CSP stays on
+  // (its `default-src 'self'` is inert for API consumers but harmless).
+  server.register(helmet);
+
+  // CORS (Q-02). Dev is permissive for local tooling. In prod only the
+  // first-party web/admin origins + any `CORS_ALLOWED_ORIGINS` extras are
+  // allowed. Requests with no Origin (native mobile, curl, same-origin) are
+  // always allowed — RN's fetch sends no Origin, so this never blocks the app.
   server.register(cors, {
-    // Dev: permissive. Tightened to allowlist in Q-02.
-    origin: isDev ? true : (origin, cb) => cb(null, true),
+    origin: isDev
+      ? true
+      : (origin, cb) => {
+          if (!origin || corsAllowedOrigins().includes(origin)) {
+            cb(null, true);
+            return;
+          }
+          cb(null, false);
+        },
     credentials: true,
   });
 
   setCacheLogger((op, key, err) => {
     server.log.warn({ op, key, err }, 'cache operation failed');
   });
+
+  // O-01/O-05 — log whether error reporting + analytics are configured.
+  logObservabilityStatus(server.log);
 
   server.register(errorHandler);
   server.register(authenticatePlugin);

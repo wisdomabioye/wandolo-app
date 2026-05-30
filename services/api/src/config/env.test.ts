@@ -1,5 +1,7 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BRAND, url } from '@roamer/config';
 import {
+  corsAllowedOrigins,
   loadEnv,
   resetEnvCache,
   requireAppleConfig,
@@ -216,5 +218,50 @@ describe('requireAppleConfig', () => {
         });
       },
     );
+  });
+});
+
+// ─── corsAllowedOrigins (Q-02) ──────────────────────────────────────────────
+
+describe('corsAllowedOrigins', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    resetEnvCache();
+  });
+
+  const webOrigin = url(BRAND.webDomain);
+  const adminOrigin = url(BRAND.adminDomain);
+
+  it('always includes the first-party web + admin origins', () => {
+    vi.stubEnv('CORS_ALLOWED_ORIGINS', '');
+    resetEnvCache();
+    const origins = corsAllowedOrigins();
+    expect(origins).toContain(webOrigin);
+    expect(origins).toContain(adminOrigin);
+    expect(origins).toHaveLength(2);
+  });
+
+  it('appends and trims comma-separated extras', () => {
+    vi.stubEnv('CORS_ALLOWED_ORIGINS', 'https://preview.roamer.app, https://staging.roamer.app');
+    resetEnvCache();
+    const origins = corsAllowedOrigins();
+    expect(origins).toContain('https://preview.roamer.app');
+    expect(origins).toContain('https://staging.roamer.app');
+    expect(origins).toHaveLength(4);
+  });
+
+  it('de-duplicates an extra that repeats a first-party origin', () => {
+    vi.stubEnv('CORS_ALLOWED_ORIGINS', `${webOrigin},https://extra.example.com`);
+    resetEnvCache();
+    const origins = corsAllowedOrigins();
+    expect(origins.filter((o) => o === webOrigin)).toHaveLength(1);
+    expect(origins).toContain('https://extra.example.com');
+  });
+
+  it('ignores blank entries from trailing/double commas', () => {
+    vi.stubEnv('CORS_ALLOWED_ORIGINS', 'https://a.example.com,, ,');
+    resetEnvCache();
+    const origins = corsAllowedOrigins();
+    expect(origins).toEqual([webOrigin, adminOrigin, 'https://a.example.com']);
   });
 });

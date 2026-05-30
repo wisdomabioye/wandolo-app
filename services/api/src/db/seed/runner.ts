@@ -8,6 +8,7 @@
 
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { parse as parseYaml } from 'yaml';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from '../schema/index.js';
@@ -31,6 +32,8 @@ interface CliArgs {
   env: Env;
   dryRun: boolean;
   contentDir: string;
+  /** Country-code subset filter (`--only=NG,JP`); applies to the countries section. */
+  only?: readonly string[];
 }
 
 const SECTIONS: ReadonlyArray<Exclude<Section, 'all'>> = [
@@ -54,6 +57,7 @@ export function parseArgs(argv: string[]): CliArgs {
   let env: Env = 'dev';
   let dryRun = false;
   let contentDir = path.resolve(process.cwd(), 'content');
+  let only: string[] | undefined;
   for (const f of flags) {
     if (f === '--dry-run') dryRun = true;
     else if (f.startsWith('--env=')) {
@@ -64,11 +68,17 @@ export function parseArgs(argv: string[]): CliArgs {
       env = v;
     } else if (f.startsWith('--content=')) {
       contentDir = path.resolve(process.cwd(), f.slice('--content='.length));
+    } else if (f.startsWith('--only=')) {
+      only = f
+        .slice('--only='.length)
+        .split(',')
+        .map((s) => s.trim().toUpperCase())
+        .filter(Boolean);
     } else {
       throw new Error(`unknown flag: ${f}`);
     }
   }
-  return { section, env, dryRun, contentDir };
+  return { section, env, dryRun, contentDir, only };
 }
 
 export function resolveDatabaseUrl(env: Env): string {
@@ -101,15 +111,47 @@ export async function loadContent(contentDir: string, name: string): Promise<unk
   return parsed;
 }
 
+/**
+ * Load per-country authoring YAMLs from `<contentDir>/countries/` (E-04).
+ * One file per country; `_*.yaml` (e.g. `_example.yaml`) are skipped. Returns
+ * `[]` if the directory is absent so `seed:all` doesn't crash before content
+ * exists. Per-row shape validation happens in `upsertCountry`; the strict
+ * content minimums are a separate gate (`pnpm content:validate`, E-01).
+ */
+export async function loadCountryYamls(countriesDir: string): Promise<unknown[]> {
+  let entries: string[];
+  try {
+    entries = await fs.readdir(countriesDir);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw err;
+  }
+  const files = entries.filter((f) => f.endsWith('.yaml') && !f.startsWith('_')).sort();
+  const rows: unknown[] = [];
+  for (const f of files) {
+    const raw = await fs.readFile(path.join(countriesDir, f), 'utf8');
+    try {
+      rows.push(parseYaml(raw));
+    } catch (err) {
+      throw new Error(`${f}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  return rows;
+}
+
 async function runSection(
   db: Db,
   contentDir: string,
   section: Exclude<Section, 'all'>,
   opts: UpsertOptions,
+  only?: readonly string[],
 ): Promise<RunSummary> {
   switch (section) {
     case 'countries': {
-      const rows = await loadContent(contentDir, 'countries');
+      const all = await loadCountryYamls(path.join(contentDir, 'countries'));
+      const rows = only
+        ? all.filter((r) => only.includes(((r as { code?: string }).code ?? '').toUpperCase()))
+        : all;
       return runUpserts(
         'countries',
         rows,
@@ -172,7 +214,7 @@ export async function run(args: CliArgs): Promise<{ summaries: RunSummary[]; exi
 
     for (const s of sections) {
       try {
-        const summary = await runSection(db, args.contentDir, s, opts);
+        const summary = await runSection(db, args.contentDir, s, opts, args.only);
         summaries.push(summary);
       } catch (err) {
         // Catch section-level failures (malformed JSON, FS errors) so a bad

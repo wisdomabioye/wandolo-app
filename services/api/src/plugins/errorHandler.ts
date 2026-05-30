@@ -12,6 +12,7 @@ import {
   type ErrorCode,
   HTTP_STATUS_FOR_ERROR,
 } from '@roamer/shared';
+import { reportError } from '../observability/errorReporter.js';
 
 const isDev = process.env.NODE_ENV !== 'production';
 
@@ -39,10 +40,20 @@ export function toEnvelope(code: ErrorCode, message: string, field?: string) {
 
 const errorHandler: FastifyPluginAsync = async (fastify) => {
   fastify.setErrorHandler<FastifyError | AppError | Error>((err, req, reply) => {
+    // O-01 — any 5xx is forwarded to the error reporter (no-op until a Sentry
+    // adapter is installed; never throws). Built once, used by both the
+    // AppError-5xx and the unhandled paths.
+    const context = { requestId: req.id, route: `${req.method} ${req.url}` };
+
     if (err instanceof AppError) {
-      reply
-        .status(HTTP_STATUS_FOR_ERROR[err.code])
-        .send(toEnvelope(err.code, err.message, err.field));
+      const status = HTTP_STATUS_FOR_ERROR[err.code];
+      // A 5xx AppError (e.g. INTERNAL_ERROR) is a "should never happen" — report
+      // it just like an unhandled throw. 4xx AppErrors are expected; don't.
+      if (status >= 500) {
+        req.log.error({ err }, 'unhandled (AppError 5xx)');
+        reportError(err, context);
+      }
+      reply.status(status).send(toEnvelope(err.code, err.message, err.field));
       return;
     }
     const fastifyErr = err as FastifyError;
@@ -56,6 +67,7 @@ const errorHandler: FastifyPluginAsync = async (fastify) => {
       return;
     }
     req.log.error({ err }, 'unhandled');
+    reportError(err, context);
     reply
       .status(HTTP_STATUS_FOR_ERROR.INTERNAL_ERROR)
       .send(toEnvelope('INTERNAL_ERROR', isDev ? err.message : 'Something went wrong.'));

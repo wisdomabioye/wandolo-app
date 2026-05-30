@@ -8,10 +8,15 @@ import { AppError } from './errorHandler.js';
 function parse<S extends ZodTypeAny>(input: unknown, schema: S, where: string): z.infer<S> {
   const parsed = schema.safeParse(input);
   if (!parsed.success) {
-    const message = parsed.error.issues
+    const { issues } = parsed.error;
+    const message = issues
       .map((i) => `${where}.${i.path.join('.')}: ${i.message}`)
       .join('; ');
-    throw new AppError('VALIDATION_ERROR', message);
+    // Surface the first failing field path on the envelope (Q-01) so clients
+    // can highlight the offending input. Empty for root-level failures
+    // (e.g. "expected object, received number").
+    const field = issues[0]?.path.join('.') || undefined;
+    throw new AppError('VALIDATION_ERROR', message, field);
   }
   return parsed.data;
 }

@@ -10,6 +10,7 @@
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
+import { stringify as toYaml } from 'yaml';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
 import {
@@ -20,7 +21,7 @@ import {
   truncateAll,
 } from '../../__tests__/db.js';
 import { countries } from '../schema/countries.js';
-import { loadContent, parseArgs, resolveDatabaseUrl, run } from './runner.js';
+import { loadContent, loadCountryYamls, parseArgs, resolveDatabaseUrl, run } from './runner.js';
 
 beforeAll(initTestDb);
 afterAll(closeTestDb);
@@ -60,6 +61,14 @@ describe('parseArgs', () => {
   it('parses --content=<dir>', () => {
     const args = parseArgs(['node', 'script', 'all', '--content=/tmp/x']);
     expect(args.contentDir).toBe('/tmp/x');
+  });
+
+  it('parses --only=NG,JP into an uppercased code list', () => {
+    expect(parseArgs(['node', 'script', 'countries', '--only=ng, jp']).only).toEqual(['NG', 'JP']);
+  });
+
+  it('leaves only undefined when --only is absent', () => {
+    expect(parseArgs(['node', 'script', 'countries']).only).toBeUndefined();
   });
 
   it('rejects unknown flag', () => {
@@ -115,6 +124,38 @@ describe('loadContent', () => {
   });
 });
 
+// ───── loadCountryYamls (E-04) ───────────────────────────────────────────────
+
+describe('loadCountryYamls', () => {
+  let cdir: string;
+  beforeAll(() => {
+    cdir = mkdtempSync(path.join(tmpdir(), 'roamer-countries-'));
+  });
+  afterAll(() => {
+    rmSync(cdir, { recursive: true, force: true });
+  });
+
+  it('returns [] when the directory is absent', async () => {
+    expect(await loadCountryYamls(path.join(cdir, 'nope'))).toEqual([]);
+  });
+
+  it('parses each .yaml and skips _-prefixed files', async () => {
+    writeFileSync(path.join(cdir, 'ng.yaml'), toYaml({ code: 'NG', name: 'Nigeria' }));
+    writeFileSync(path.join(cdir, 'jp.yaml'), toYaml({ code: 'JP', name: 'Japan' }));
+    writeFileSync(path.join(cdir, '_example.yaml'), toYaml({ code: 'ZZ', name: 'Zedland' }));
+    writeFileSync(path.join(cdir, 'notes.txt'), 'ignored');
+    const rows = (await loadCountryYamls(cdir)) as Array<{ code: string }>;
+    expect(rows.map((r) => r.code).sort()).toEqual(['JP', 'NG']);
+  });
+
+  it('throws with the filename on a malformed YAML', async () => {
+    const bad = mkdtempSync(path.join(tmpdir(), 'roamer-bad-'));
+    writeFileSync(path.join(bad, 'broken.yaml'), ':\n  - [unclosed');
+    await expect(loadCountryYamls(bad)).rejects.toThrow(/broken\.yaml/);
+    rmSync(bad, { recursive: true, force: true });
+  });
+});
+
 // ───── run (integration) ────────────────────────────────────────────────────
 
 describe.skipIf(!integrationTestsEnabled)('run', () => {
@@ -140,31 +181,107 @@ describe.skipIf(!integrationTestsEnabled)('run', () => {
     }
   }
 
-  function makeArgs(section: 'countries' | 'all' | 'achievements', extras: Partial<{ dryRun: boolean }> = {}) {
+  // E-04: countries seed from per-country YAML under content/countries/.
+  function writeCountryYamls(rows: Array<Record<string, unknown>>): void {
+    const cdir = path.join(dir, 'countries');
+    mkdirSync(cdir, { recursive: true });
+    for (const r of rows) {
+      writeFileSync(path.join(cdir, `${String(r.code).toLowerCase()}.yaml`), toYaml(r));
+    }
+  }
+
+  function makeArgs(
+    section: 'countries' | 'all' | 'achievements',
+    extras: Partial<{ dryRun: boolean; only: string[] }> = {},
+  ) {
     return {
       section,
       env: 'dev' as const,
       dryRun: extras.dryRun ?? false,
       contentDir: dir,
+      only: extras.only,
     };
   }
 
   it('seed countries: inserts new rows', async () => {
-    writeFixtures({
-      countries: [
-        { code: 'NG', code3: 'NGA', name: 'Nigeria', continent: 'Africa' },
-        { code: 'KE', code3: 'KEN', name: 'Kenya', continent: 'Africa' },
-      ],
-    });
+    writeCountryYamls([
+      { code: 'NG', code3: 'NGA', name: 'Nigeria', continent: 'Africa' },
+      { code: 'KE', code3: 'KEN', name: 'Kenya', continent: 'Africa' },
+    ]);
     const { summaries, exitCode } = await run(makeArgs('countries'));
     expect(exitCode).toBe(0);
     expect(summaries[0]).toMatchObject({ inserted: 2, updated: 0, unchanged: 0, errors: [] });
   });
 
+  it('seeds a FULL authored content file with jsonb fields intact (E-01/E-04 end-to-end)', async () => {
+    writeCountryYamls([
+      {
+        code: 'QZ',
+        code3: 'QZA',
+        name: 'Quizland',
+        officialName: 'Republic of Quizland',
+        tagline: 'A test of the full content shape.',
+        continent: 'Europe',
+        region: 'North',
+        capital: 'Quiz City',
+        population: 1000,
+        areaKm2: 500,
+        flagUrl: 'https://example.com/qz.svg',
+        heroImageUrl: 'https://example.com/qz.jpg',
+        difficultyLevel: 2,
+        languages: ['Quizish'],
+        currencies: [{ code: 'QZD', name: 'Quiz Dollar', symbol: 'Q$' }],
+        timezones: ['UTC+00:00'],
+        facts: [{ id: 'q1', title: 'Fact', content: 'Body', category: 'geography' }],
+        culture: {
+          cuisine: ['stew'],
+          traditions: ['festival'],
+          music: ['folk'],
+          landmarks: [{ name: 'Arch', description: 'big', imageUrl: 'https://example.com/a.jpg' }],
+        },
+        gallery: [{ url: 'https://example.com/g1.jpg', caption: 'c', credit: 'x' }],
+        whyVisit: ['one', 'two'],
+        etiquetteTip: 'Be kind.',
+      },
+    ]);
+    const { summaries, exitCode } = await run(makeArgs('countries'));
+    expect(exitCode).toBe(0);
+    expect(summaries[0]).toMatchObject({ inserted: 1, errors: [] });
+
+    // jsonb columns round-tripped through upsertCountry / NewCountrySchema.
+    const [row] = await db().select().from(countries).where(eq(countries.code, 'QZ'));
+    expect(row!.facts).toEqual([{ id: 'q1', title: 'Fact', content: 'Body', category: 'geography' }]);
+    expect(row!.culture).toMatchObject({ cuisine: ['stew'], landmarks: [{ name: 'Arch' }] });
+    expect(row!.gallery).toEqual([{ url: 'https://example.com/g1.jpg', caption: 'c', credit: 'x' }]);
+    expect(row!.currencies).toEqual([{ code: 'QZD', name: 'Quiz Dollar', symbol: 'Q$' }]);
+  });
+
+  it('--only filters countries to the listed codes', async () => {
+    writeCountryYamls([
+      { code: 'NG', code3: 'NGA', name: 'Nigeria', continent: 'Africa' },
+      { code: 'KE', code3: 'KEN', name: 'Kenya', continent: 'Africa' },
+    ]);
+    const { summaries, exitCode } = await run(makeArgs('countries', { only: ['NG'] }));
+    expect(exitCode).toBe(0);
+    expect(summaries[0]).toMatchObject({ inserted: 1, errors: [] });
+    const ke = await db().select().from(countries).where(eq(countries.code, 'KE'));
+    expect(ke).toHaveLength(0);
+  });
+
+  it('skips _-prefixed files when seeding', async () => {
+    writeCountryYamls([{ code: 'NG', code3: 'NGA', name: 'Nigeria', continent: 'Africa' }]);
+    // A bad row in an underscore file would error IF it were read — it must not be.
+    writeFileSync(
+      path.join(dir, 'countries', '_draft.yaml'),
+      toYaml({ code: 'bad', name: 'should be skipped' }),
+    );
+    const { summaries, exitCode } = await run(makeArgs('countries'));
+    expect(exitCode).toBe(0);
+    expect(summaries[0]).toMatchObject({ inserted: 1, errors: [] });
+  });
+
   it('re-running yields all unchanged (acceptance: zero diffs on re-run)', async () => {
-    writeFixtures({
-      countries: [{ code: 'JP', code3: 'JPN', name: 'Japan', continent: 'Asia' }],
-    });
+    writeCountryYamls([{ code: 'JP', code3: 'JPN', name: 'Japan', continent: 'Asia' }]);
     await run(makeArgs('countries'));
     const second = await run(makeArgs('countries'));
     expect(second.summaries[0]).toMatchObject({ inserted: 0, updated: 0, unchanged: 1, errors: [] });
@@ -172,29 +289,23 @@ describe.skipIf(!integrationTestsEnabled)('run', () => {
   });
 
   it('editing one field re-upserts only that row (acceptance: selective updates)', async () => {
-    writeFixtures({
-      countries: [
-        { code: 'FR', code3: 'FRA', name: 'France', continent: 'Europe' },
-        { code: 'DE', code3: 'DEU', name: 'Germany', continent: 'Europe' },
-      ],
-    });
+    writeCountryYamls([
+      { code: 'FR', code3: 'FRA', name: 'France', continent: 'Europe' },
+      { code: 'DE', code3: 'DEU', name: 'Germany', continent: 'Europe' },
+    ]);
     await run(makeArgs('countries'));
 
     // Edit only France's name; Germany unchanged.
-    writeFixtures({
-      countries: [
-        { code: 'FR', code3: 'FRA', name: 'République française', continent: 'Europe' },
-        { code: 'DE', code3: 'DEU', name: 'Germany', continent: 'Europe' },
-      ],
-    });
+    writeCountryYamls([
+      { code: 'FR', code3: 'FRA', name: 'République française', continent: 'Europe' },
+      { code: 'DE', code3: 'DEU', name: 'Germany', continent: 'Europe' },
+    ]);
     const { summaries } = await run(makeArgs('countries'));
     expect(summaries[0]).toMatchObject({ inserted: 0, updated: 1, unchanged: 1, errors: [] });
   });
 
   it('--dry-run does not persist (no rows created)', async () => {
-    writeFixtures({
-      countries: [{ code: 'IT', code3: 'ITA', name: 'Italy', continent: 'Europe' }],
-    });
+    writeCountryYamls([{ code: 'IT', code3: 'ITA', name: 'Italy', continent: 'Europe' }]);
     const { summaries, exitCode } = await run(makeArgs('countries', { dryRun: true }));
     expect(exitCode).toBe(0);
     expect(summaries[0]?.inserted).toBe(1);
@@ -202,27 +313,28 @@ describe.skipIf(!integrationTestsEnabled)('run', () => {
     expect(rows).toHaveLength(0); // dry-run, nothing committed
   });
 
-  it('reports a malformed content file as a section-level error (does not crash run)', async () => {
-    writeFileSync(path.join(dir, 'countries.json'), '{not valid json');
+  it('reports a malformed country YAML as a section-level error (does not crash run)', async () => {
+    mkdirSync(path.join(dir, 'countries'), { recursive: true });
+    writeFileSync(path.join(dir, 'countries', 'broken.yaml'), ':\n  - [unclosed');
     const { exitCode, summaries } = await run(makeArgs('countries'));
     expect(exitCode).toBe(1);
     expect(summaries[0]?.errors).toHaveLength(1);
     expect(summaries[0]?.errors[0]?.key).toBe('(load)');
+    expect(summaries[0]?.errors[0]?.message).toMatch(/broken\.yaml/);
   });
 
-  it('reports content file with wrong shape as section-level error', async () => {
-    writeFileSync(path.join(dir, 'countries.json'), '{"not": "array"}');
+  it('reports a non-object YAML doc as a row-level error', async () => {
+    mkdirSync(path.join(dir, 'countries'), { recursive: true });
+    writeFileSync(path.join(dir, 'countries', 'weird.yaml'), '42');
     const { exitCode, summaries } = await run(makeArgs('countries'));
     expect(exitCode).toBe(1);
-    expect(summaries[0]?.errors[0]?.message).toMatch(/must contain a JSON array/);
+    expect(summaries[0]?.errors).toHaveLength(1);
   });
 
   it('exits 1 when any row errors (acceptance: invalid input fails non-zero)', async () => {
-    writeFixtures({
-      countries: [
-        { code: 'us', code3: 'USA', name: 'lowercase', continent: 'Americas' }, // bad: lowercase code
-      ],
-    });
+    writeCountryYamls([
+      { code: 'us', code3: 'USA', name: 'lowercase', continent: 'Americas' }, // bad: lowercase code
+    ]);
     const { exitCode, summaries } = await run(makeArgs('countries'));
     expect(exitCode).toBe(1);
     expect(summaries[0]?.errors).toHaveLength(1);
@@ -230,11 +342,11 @@ describe.skipIf(!integrationTestsEnabled)('run', () => {
   });
 
   it('seed:all runs every section end-to-end with content in each', async () => {
+    writeCountryYamls([
+      { code: 'JP', code3: 'JPN', name: 'Japan', continent: 'Asia' },
+      { code: 'NG', code3: 'NGA', name: 'Nigeria', continent: 'Africa' },
+    ]);
     writeFixtures({
-      countries: [
-        { code: 'JP', code3: 'JPN', name: 'Japan', continent: 'Asia' },
-        { code: 'NG', code3: 'NGA', name: 'Nigeria', continent: 'Africa' },
-      ],
       achievements: [
         {
           slug: 'a-1',
@@ -276,8 +388,8 @@ describe.skipIf(!integrationTestsEnabled)('run', () => {
   });
 
   it('challenge_questions keyOf uses countryCode/slug for error messages', async () => {
+    writeCountryYamls([{ code: 'JP', code3: 'JPN', name: 'Japan', continent: 'Asia' }]);
     writeFixtures({
-      countries: [{ code: 'JP', code3: 'JPN', name: 'Japan', continent: 'Asia' }],
       challenge_questions: [
         // Bad: correctIndex past end of options → cross-field refinement fails
         {
@@ -303,8 +415,8 @@ describe.skipIf(!integrationTestsEnabled)('run', () => {
   });
 
   it('seed:all (legacy ordering check) still hits all 5 tables', async () => {
+    writeCountryYamls([{ code: 'JP', code3: 'JPN', name: 'Japan', continent: 'Asia' }]);
     writeFixtures({
-      countries: [{ code: 'JP', code3: 'JPN', name: 'Japan', continent: 'Asia' }],
       achievements: [
         {
           slug: 'first_steps',

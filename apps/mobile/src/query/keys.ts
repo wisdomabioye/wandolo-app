@@ -12,6 +12,7 @@ const COUNTRIES_DETAIL_PREFIX = ['countries', 'detail'] as const;
 const AUTH_ME_KEY = ['auth', 'me'] as const;
 const DAILY_TODAY_KEY = ['daily', 'today'] as const;
 const PROGRESS_STATS_KEY = ['progress', 'stats'] as const;
+const CHALLENGE_RESULTS_KEY = ['progress', 'challenge-results'] as const;
 const CHALLENGE_PREFIX = ['challenge'] as const;
 const JOURNAL_LIST_PREFIX = ['progress', 'journal', 'list'] as const;
 const LEADERBOARD_PREFIX = ['leaderboard'] as const;
@@ -30,6 +31,7 @@ export const queryKeys = {
     journalListPrefix: () => JOURNAL_LIST_PREFIX,
     journalList: (page = 1, limit = 50) =>
       [...JOURNAL_LIST_PREFIX, page, limit] as const,
+    challengeResults: () => CHALLENGE_RESULTS_KEY,
   },
   challenge: {
     prefix: () => CHALLENGE_PREFIX,

@@ -42,6 +42,7 @@ export function useSubmitChallenge() {
     onSuccess: (data, variables) => {
       qc.setQueryData(queryKeys.challenge.submission(variables.countryRef), data);
       void qc.invalidateQueries({ queryKey: queryKeys.progress.stats() });
+      void qc.invalidateQueries({ queryKey: queryKeys.progress.challengeResults() });
       void qc.invalidateQueries({ queryKey: queryKeys.auth.me() });
       void qc.invalidateQueries({ queryKey: queryKeys.countries.detailPrefix() });
       void qc.invalidateQueries({ queryKey: queryKeys.achievements.list() });

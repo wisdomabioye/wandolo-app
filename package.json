@@ -8,6 +8,8 @@
     "typecheck": "turbo run check-types",
     "test": "turbo run test",
     "seed": "turbo run seed",
+    "env:example": "turbo run env:example",
+    "doctor:env": "turbo run doctor:env",
     "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
     "clean": "turbo run clean && rm -rf node_modules"
   },

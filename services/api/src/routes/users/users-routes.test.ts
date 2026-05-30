@@ -139,12 +139,15 @@ describe.skipIf(!integrationTestsEnabled)('PATCH /users/me', () => {
     expect(body.error.code).toBe('VALIDATION_ERROR');
   });
 
-  it('over-length displayName → VALIDATION_ERROR', async () => {
+  it('over-length displayName → VALIDATION_ERROR with field (Q-01)', async () => {
     const user = await createUser();
     const res = await authed('PATCH', freshToken(user.id), {
       displayName: 'a'.repeat(51),
     });
     expect(res.statusCode).toBe(400);
+    const body = res.json() as { error: { code: string; field?: string } };
+    expect(body.error.code).toBe('VALIDATION_ERROR');
+    expect(body.error.field).toBe('displayName');
   });
 
   it('invalid avatarUrl → VALIDATION_ERROR', async () => {

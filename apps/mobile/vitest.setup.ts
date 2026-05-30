@@ -11,6 +11,18 @@ vi.mock('expo-secure-store', () => ({
   deleteItemAsync: vi.fn(async () => undefined),
 }));
 
+// expo-crypto transitively imports expo-modules-core (references RN's
+// `__DEV__` global, undefined in node). Node's webcrypto satisfies the
+// surface we need (`getRandomBytesAsync` + `randomUUID`).
+vi.mock('expo-crypto', () => ({
+  getRandomBytesAsync: vi.fn(async (n: number) => {
+    const buf = new Uint8Array(n);
+    globalThis.crypto.getRandomValues(buf);
+    return buf;
+  }),
+  randomUUID: vi.fn(() => globalThis.crypto.randomUUID()),
+}));
+
 vi.mock('react-native-mmkv', () => ({
   createMMKV: vi.fn(() => ({
     set: vi.fn(),

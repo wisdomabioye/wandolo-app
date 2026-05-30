@@ -11,7 +11,7 @@
 // All testable logic lives in ./runner.ts; this file is only the
 // process-entry shim. Excluded from coverage (mirrors src/index.ts pattern).
 
-import path from 'node:path';
+import { runCli } from '../../cli.js';
 import { parseArgs, run } from './runner.js';
 import { formatSummary } from './utils.js';
 
@@ -25,14 +25,4 @@ async function main(): Promise<void> {
   process.exit(exitCode);
 }
 
-const invokedDirectly =
-  typeof process !== 'undefined' &&
-  process.argv[1] &&
-  import.meta.url === `file://${path.resolve(process.argv[1])}`;
-
-if (invokedDirectly) {
-  main().catch((err) => {
-    console.error(`[seed] ${err instanceof Error ? err.message : String(err)}`);
-    process.exit(1);
-  });
-}
+runCli(import.meta.url, 'seed', main);

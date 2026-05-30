@@ -10,6 +10,11 @@
     "start": "node --env-file-if-exists=.env dist/index.js",
     "check-types": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
+    "content:validate": "tsx src/content/validate.cli.ts",
+    "content:fetch": "tsx src/content/fetch.cli.ts",
+    "content:schema": "tsx src/content/schema.cli.ts",
+    "env:example": "tsx src/config/env.cli.ts",
+    "doctor:env": "tsx src/config/doctor.cli.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
@@ -26,7 +31,9 @@
   },
   "dependencies": {
     "@fastify/cors": "^10.0.2",
+    "@fastify/helmet": "^13.0.2",
     "@fastify/rate-limit": "^10.3.0",
+    "@roamer/config": "workspace:*",
     "@fastify/sensible": "^6.0.3",
     "@roamer/shared": "workspace:*",
     "@roamer/tokens": "workspace:*",
@@ -39,7 +46,9 @@
     "jose": "^6.2.3",
     "jsonwebtoken": "^9.0.3",
     "pino-pretty": "^11.3.0",
-    "postgres": "^3.4.9"
+    "postgres": "^3.4.9",
+    "yaml": "^2.6.1",
+    "zod-to-json-schema": "^3.25.2"
   },
   "devDependencies": {
     "@roamer/eslint-config": "workspace:*",
