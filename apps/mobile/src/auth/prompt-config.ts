@@ -37,4 +37,10 @@ export const SIGN_IN_PROMPT_COPY: Record<SignInPromptTrigger, SignInPromptCopy> 
       "A week of daily exploring! Sign in so a lost phone doesn't lose your streak.",
     primaryLabel: 'Sign in to protect',
   },
+  'save-progress': {
+    title: 'Save your progress',
+    description:
+      'Sign in with Google or Apple to sync your XP, streaks, and journal across devices — your journey is preserved.',
+    primaryLabel: 'Sign in to save',
+  },
 } as const;

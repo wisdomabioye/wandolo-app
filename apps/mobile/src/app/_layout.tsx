@@ -10,6 +10,8 @@ import { AuthGate } from '@/components/auth-gate';
 import { GlobalSignInPrompt } from '@/components/global-signin-prompt';
 import { OnboardingGate } from '@/components/onboarding-gate';
 import { ToastHost } from '@/components/toast-host';
+import { configureGoogleSignIn } from '@/auth/google';
+import { getEnv } from '@/config/env';
 import { useFireExplorationCountTrigger } from '@/auth/signInPromptTriggers';
 import { useAppFonts } from '@/fonts';
 import { useAppForegroundRefresh } from '@/hooks/useAppForegroundRefresh';
@@ -30,6 +32,16 @@ export default function RootLayout() {
   const [fontsLoaded] = useAppFonts();
 
   useEffect(() => {
+    // Configure Google Sign-In once at startup so the native apiClient exists
+    // before any "Continue with Google" tap. Without this, signIn() throws
+    // "apiClient is null - call configure() first". Synchronous + safe to call
+    // with undefined client ids (auth then degrades rather than crashing).
+    const env = getEnv();
+    configureGoogleSignIn(
+      env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
+      env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
+    );
+
     let cancelled = false;
     (async () => {
       await initMmkv();

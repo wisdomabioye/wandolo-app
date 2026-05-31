@@ -5,11 +5,17 @@
 //   - If we have a current anonymous JWT → PATCH /auth/upgrade (preserves user.id)
 //   - Otherwise → POST /auth/login (find-or-create by provider sub)
 //
+// Fallback: if the upgrade fails with ACCOUNT_ALREADY_LINKED — the OAuth
+// identity already belongs to a *different* Wandolo account — we don't
+// dead-end. The user's intent is to sign in, and the server literally says
+// "Sign in instead", so we POST /auth/login to log them into that existing
+// account. Trade-off: the throwaway anonymous row's progress is NOT merged
+// into the existing account (merging two populated accounts isn't supported).
+// For the common case (returning user, fresh anon) there is nothing to lose.
+//
 // On success, persists the new token + cached user + updates the auth store.
-// On ACCOUNT_ALREADY_LINKED, throws so the UI can render the "sign in
-// instead?" modal per `08-ONBOARDING §5`.
 
-import type { OAuthProvider } from '@wandolo/shared';
+import type { OAuthProvider, User } from '@wandolo/shared';
 import { useAuthStore } from '../stores/auth';
 import { ApiError, patchUpgrade, postLogin, type ApiClientOptions } from './api';
 import { readToken, writeToken } from './token';
@@ -34,14 +40,30 @@ export async function linkOrLogin(
   const currentToken = await readToken(secureStore);
   const currentlyAnonymous = useAuthStore.getState().isAnonymous;
 
-  const { token, user } =
-    currentToken && currentlyAnonymous
-      ? await patchUpgrade(
-          currentToken,
-          { provider: input.provider, idToken: input.idToken, fullName: input.fullName },
-          apiOpts,
-        )
-      : await postLogin({ provider: input.provider, idToken: input.idToken }, apiOpts);
+  const login = () =>
+    postLogin({ provider: input.provider, idToken: input.idToken }, apiOpts);
+
+  let token: string;
+  let user: User;
+  if (currentToken && currentlyAnonymous) {
+    try {
+      ({ token, user } = await patchUpgrade(
+        currentToken,
+        { provider: input.provider, idToken: input.idToken, fullName: input.fullName },
+        apiOpts,
+      ));
+    } catch (err) {
+      // Already linked to another account → log into that account instead of
+      // dead-ending. Any other error propagates unchanged.
+      if (err instanceof ApiError && err.code === 'ACCOUNT_ALREADY_LINKED') {
+        ({ token, user } = await login());
+      } else {
+        throw err;
+      }
+    }
+  } else {
+    ({ token, user } = await login());
+  }
 
   await writeToken(token, secureStore);
   const isAnonymous = user.authProvider === 'anonymous';

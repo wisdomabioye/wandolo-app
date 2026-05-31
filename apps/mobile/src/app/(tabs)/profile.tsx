@@ -20,6 +20,10 @@ import { Skeleton } from '@/components/skeleton';
 import { StatRow } from '@/components/stat-row';
 import { Body, Caption, Title2, Overline } from '@/components/typography';
 import { signOut } from '@/auth/signOut';
+import {
+  resolveAccountMode,
+  resolveProfileSubtitle,
+} from '@/components/profile-account-mode';
 import { ApiError } from '@/auth/api';
 import {
   useDeleteAccount,
@@ -36,6 +40,10 @@ export default function ProfileScreen() {
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   const isAnonymous = useAuthStore((s) => s.isAnonymous);
+  // Single source for which account affordances render. `none` (null user,
+  // e.g. the transient sign-out hand-off) shows neither signed-in nor anon
+  // actions and never the "Signed in" label.
+  const accountMode = resolveAccountMode(user, isAnonymous);
 
   // Only fetch stats for authenticated users — anonymous accounts have a
   // user row + token too, so the query still works for them.
@@ -64,14 +72,22 @@ export default function ProfileScreen() {
     );
   }
 
+  async function handleSignOut(): Promise<void> {
+    // signOut() re-bootstraps a fresh anonymous session; leave the account
+    // area and land on the Explore (home) tab as the new anonymous explorer.
+    await signOut();
+    router.replace('/(tabs)');
+  }
+
   function handleConfirmDelete(): void {
     setDeleteError(null);
     deleteAccount.mutate(undefined, {
       onSuccess: async () => {
-        // Clear local session + every query cached for the old identity.
+        // signOut() also re-establishes a fresh anonymous session. Drop every
+        // query cached for the deleted identity, then leave for home.
         await signOut();
         qc.clear();
-        setDeleteOpen(false);
+        router.replace('/(tabs)');
       },
       onError: (err) => {
         const msg = err instanceof ApiError ? err.message : 'Could not delete account.';
@@ -89,14 +105,14 @@ export default function ProfileScreen() {
         <View style={{ gap: theme.spacing.sm }}>
           <Title2>Profile</Title2>
           <Body color={theme.colors.content.secondary}>
-            {user?.displayName ?? user?.email ?? (isAnonymous ? 'Anonymous explorer' : 'Signed in')}
+            {resolveProfileSubtitle(user, isAnonymous)}
           </Body>
         </View>
 
         {/* ── Anonymous-only: Save Your Progress CTA ─────────────────────
             User-initiated entry point for the upgrade flow. Opens the
             global SignInPromptModal via `openPrompt` (bypasses cooldown). */}
-        {isAnonymous ? <SaveProgressCard /> : null}
+        {accountMode === 'anonymous' ? <SaveProgressCard /> : null}
 
         {/* ── Stats (I-05) ───────────────────────────────────────────── */}
         <Section title="JOURNEY">
@@ -211,28 +227,27 @@ export default function ProfileScreen() {
               description={user?.displayName ?? 'No display name set'}
               onPress={() => setEditOpen(true)}
             />
-            {/* Sign out is hidden for anonymous users — there's no real
-                session to sign out of, and tapping it wipes the local
-                anon identity (losing all progress) which surfaces as a
-                surprise. Upgrade via the sign-in prompt is the intended
-                way out of anon. */}
-            {isAnonymous ? null : (
+            {/* Sign out only renders for a real (signed-in) account. Hidden
+                for anonymous users (no real session to leave; signing out
+                would just swap one anon identity for another) and for the
+                transient `none` state during the sign-out hand-off. */}
+            {accountMode === 'signed-in' ? (
               <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
                 <SettingRow
                   kind="action"
                   label="Sign out"
                   onPress={() => {
-                    void signOut();
+                    void handleSignOut();
                   }}
                 />
               </View>
-            )}
-            {/* Delete is hidden for anonymous users — DELETE /users/me is
-                rate-limited to anon: 0 by design (deleting an anon row is
-                meaningless; uninstall achieves the same), so showing the
-                row would surface a misleading 429 on tap. Re-rendered once
-                the user upgrades via the sign-in prompt. */}
-            {isAnonymous ? null : (
+            ) : null}
+            {/* Delete only renders for a real (signed-in) account. Hidden for
+                anonymous users — DELETE /users/me is rate-limited to anon: 0
+                by design (deleting an anon row is meaningless; uninstall does
+                the same), so showing it would surface a misleading 429 — and
+                for the transient `none` state. */}
+            {accountMode === 'signed-in' ? (
               <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
                 <SettingRow
                   kind="action"
@@ -245,7 +260,7 @@ export default function ProfileScreen() {
                   }}
                 />
               </View>
-            )}
+            ) : null}
           </Card>
         </Section>
 
@@ -327,8 +342,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 /** Persistent "Save your progress" CTA for anonymous users. Triggers the
  *  same `<SignInPromptModal>` (`stores/signInPrompt.ts`) used by ambient
- *  prompts, so copy and flow stay consistent. Trigger is the generic
- *  "Save progress" one (`after-3-explorations`) per the copy registry. */
+ *  prompts, so copy and flow stay consistent. Uses the generic
+ *  `save-progress` trigger — NOT `after-3-explorations`, whose copy claims
+ *  "explored 3 countries" and is wrong for a manual tap at any count. */
 function SaveProgressCard() {
   const { theme } = useUnistyles();
   const openPrompt = useSignInPromptStore((s) => s.openPrompt);
@@ -341,7 +357,7 @@ function SaveProgressCard() {
       </Body>
       {/* Button default `alignSelf: 'flex-start'` is exactly what we want
           here — sits left-aligned inside the Card; no override needed. */}
-      <Button label="Sign in to save" onPress={() => openPrompt('after-3-explorations')} />
+      <Button label="Sign in to save" onPress={() => openPrompt('save-progress')} />
     </Card>
   );
 }

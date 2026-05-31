@@ -11,6 +11,11 @@ export interface AuthState {
   // `null` = not yet hydrated; `'authenticated' | 'anonymous' | 'unauthenticated'` = resolved
   status: 'loading' | 'authenticated' | 'anonymous' | 'unauthenticated';
   setUser(user: User, isAnonymous: boolean): void;
+  /** Flip to 'loading' WITHOUT clearing user — used by signOut() so AuthGate
+   *  blocks the (now-stale) UI while a fresh anonymous session is fetched.
+   *  Distinct from clear() (which resolves to 'unauthenticated'); keeping them
+   *  separate is what avoids the AuthGate re-bootstrap loop on offline. */
+  beginLoading(): void;
   clear(): void;
 }
 
@@ -24,5 +29,6 @@ export const useAuthStore = create<AuthState>((set) => ({
       isAnonymous,
       status: isAnonymous ? 'anonymous' : 'authenticated',
     }),
+  beginLoading: () => set({ status: 'loading' }),
   clear: () => set({ user: null, isAnonymous: false, status: 'unauthenticated' }),
 }));

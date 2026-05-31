@@ -20,6 +20,10 @@ export const SIGN_IN_PROMPT_TRIGGERS = [
   'premium-attempt',
   'level-3',
   'streak-7-days',
+  // User-initiated CTA (the Profile "Save your progress" card). Generic copy —
+  // it must NOT claim a specific count/level/streak, since the user can tap it
+  // at any time (e.g. with zero explorations).
+  'save-progress',
 ] as const;
 export type SignInPromptTrigger = (typeof SIGN_IN_PROMPT_TRIGGERS)[number];
 
