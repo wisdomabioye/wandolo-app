@@ -49,10 +49,14 @@ export const CountryContentSchema = z
     capital: z.string().min(1),
     population: z.number().int().positive(),
     areaKm2: z.number().positive(),
+    /** Full external URL (flagcdn) — not an R2 object. */
     flagUrl: z.string().url(),
-    heroImageUrl: z.string().url(),
-    /** Optional — static map render is a nice-to-have, not a launch blocker. */
-    mapImageUrl: z.string().url().nullish(),
+    /** R2 object key (e.g. `countries/ng/hero.jpg`), resolved against
+     *  `R2_PUBLIC_URL` at seed time. The CDN domain lives in env, not content. */
+    heroImageUrl: z.string().min(1),
+    /** Optional R2 object key — static map render is a nice-to-have, not a
+     *  launch blocker. */
+    mapImageUrl: z.string().min(1).nullish(),
     facts: z.array(CountryFactSchema).min(CONTENT_MINIMUMS.facts),
     culture: CultureContentSchema,
     gallery: z.array(GalleryImageSchema).length(CONTENT_MINIMUMS.gallery),

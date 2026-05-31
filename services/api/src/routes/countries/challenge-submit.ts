@@ -28,6 +28,7 @@ import {
   calculateLevel,
   levelUpResult,
   challengeXp,
+  starsForScore,
 } from '@wandolo/shared';
 import { cacheDelete, cacheGet } from '../../cache.js';
 import { db } from '../../db/client.js';
@@ -46,6 +47,7 @@ import {
 import {
   achievementsListCacheKey,
   challengeActiveCacheKey,
+  pathsListCacheKey,
   progressStatsCacheKey,
   recentChallengeResultsCacheKey,
 } from '../../services/cacheKeys.js';
@@ -142,6 +144,7 @@ const challengeSubmitRoute: FastifyPluginAsync = async (fastify) => {
       });
       const score = results.filter((r) => r.correct).length;
       const isPerfect = score === CHALLENGE_QUESTION_COUNT;
+      const stars = starsForScore(score, CHALLENGE_QUESTION_COUNT);
       const baseXp = challengeXp(score);
 
       const txOutcome = await db().transaction(async (tx) => {
@@ -223,6 +226,7 @@ const challengeSubmitRoute: FastifyPluginAsync = async (fastify) => {
         const response: ChallengeSubmitResponse = {
           score,
           totalQuestions: CHALLENGE_QUESTION_COUNT,
+          stars,
           xpEarned: baseXp + achievementXp,
           newXpTotal: finalXp,
           newLevel,
@@ -239,6 +243,9 @@ const challengeSubmitRoute: FastifyPluginAsync = async (fastify) => {
         cacheDelete(achievementsListCacheKey(userId)),
         // H-00 recent-results feed now has a new row at its head.
         cacheDelete(recentChallengeResultsCacheKey(userId)),
+        // Paths list shows per-path stars (best-of from challenge_results),
+        // which this attempt may have just raised — drop the stale list.
+        cacheDelete(pathsListCacheKey(userId)),
         // Leaderboards (J-01). Best-effort; failure doesn't fail the request.
         recordXpForLeaderboard({
           userId,

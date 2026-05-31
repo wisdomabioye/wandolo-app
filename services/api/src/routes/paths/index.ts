@@ -12,6 +12,7 @@ import { and, asc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   type LearningPath,
+  MAX_STARS,
   PATHS_PATHS,
   type PathCountry,
   type PathDetailResponse,
@@ -29,6 +30,7 @@ import {
   pathDetailCacheKey,
   pathsListCacheKey,
 } from '../../services/cacheKeys.js';
+import { bestStarsByCountry } from '../../services/challengeStars.js';
 import { UUID_RE } from '../../services/countryLookup.js';
 import { getLiveUser } from '../../services/userProgress.js';
 
@@ -41,6 +43,8 @@ const DetailParamsSchema = z.object({ id: z.string().min(1).max(64) });
 interface ProgressInputs {
   /** Country IDs the user has explored with `completed=true`. */
   completedCountryIds: ReadonlySet<string>;
+  /** Best stars (0–3) per country id; absent → 0. */
+  starsByCountry: ReadonlyMap<string, number>;
   isPremium: boolean;
 }
 
@@ -54,7 +58,9 @@ function buildPathWithProgress(
   const progress = total === 0 ? 0 : Math.min(100, Math.floor((done / total) * 100));
   const completed = total > 0 && done === total;
   const locked = path.isPremium && !inputs.isPremium;
-  return { ...path, progress, completed, locked };
+  const starsEarned = ids.reduce((sum, id) => sum + (inputs.starsByCountry.get(id) ?? 0), 0);
+  const starsPossible = total * MAX_STARS;
+  return { ...path, progress, completed, locked, starsEarned, starsPossible };
 }
 
 const pathsRoutes: FastifyPluginAsync = async (fastify) => {
@@ -88,8 +94,15 @@ const pathsRoutes: FastifyPluginAsync = async (fastify) => {
       ]);
 
       const completed = new Set(completedRows.map((r) => r.countryId));
+      // Best stars for every country across all paths, in one query.
+      const allCountryIds = [...new Set(pathRows.flatMap((p) => p.countryIds ?? []))];
+      const starsByCountry = await bestStarsByCountry(userId, allCountryIds);
       const items = pathRows.map((p) =>
-        buildPathWithProgress(p, { completedCountryIds: completed, isPremium: user.isPremium }),
+        buildPathWithProgress(p, {
+          completedCountryIds: completed,
+          starsByCountry,
+          isPremium: user.isPremium,
+        }),
       );
       const response: PathsListResponse = { items };
       await cacheSet(cacheK, response, PATHS_LIST_TTL_SECONDS);
@@ -157,6 +170,7 @@ const pathsRoutes: FastifyPluginAsync = async (fastify) => {
           : Promise.resolve([]),
       ]);
 
+      const starsByCountry = await bestStarsByCountry(userId, countryIds);
       const progressByCountry = new Map(
         progressRows.map((p) => [p.countryId, p.completed]),
       );
@@ -164,7 +178,7 @@ const pathsRoutes: FastifyPluginAsync = async (fastify) => {
 
       // Preserve the order encoded in `countryIds[]`.
       const orderedCountries: PathCountry[] = countryIds
-        .map((cid) => {
+        .map((cid): PathCountry | null => {
           const c = countriesById.get(cid);
           if (!c) return null;
           const completed = progressByCountry.get(cid) === true;
@@ -177,6 +191,7 @@ const pathsRoutes: FastifyPluginAsync = async (fastify) => {
             heroImageUrl: c.heroImageUrl,
             explored: progressByCountry.has(cid),
             completed,
+            stars: starsByCountry.get(cid) ?? 0,
           };
         })
         .filter((c): c is PathCountry => c !== null);
@@ -187,6 +202,7 @@ const pathsRoutes: FastifyPluginAsync = async (fastify) => {
       const response: PathDetailResponse = {
         path: buildPathWithProgress(path, {
           completedCountryIds: completedSet,
+          starsByCountry,
           isPremium: user.isPremium,
         }),
         countries: orderedCountries,

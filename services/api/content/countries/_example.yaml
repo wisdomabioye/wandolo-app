@@ -16,9 +16,13 @@ region: Northern Zed
 capital: Zed City
 population: 1234567
 areaKm2: 45678
-flagUrl: https://example.com/flags/zz.svg
-heroImageUrl: https://example.com/hero/zz.jpg
-mapImageUrl: https://example.com/maps/zz.png
+# flagUrl is a full external URL (e.g. flagcdn). Every OTHER image field below
+# is an R2 OBJECT KEY (e.g. `countries/zz/hero.jpg`) — the CDN domain lives once
+# in R2_PUBLIC_URL and is prepended at seed time. Upload keys with
+# `pnpm content:images <CODE>` (files staged under content/_images/<key>).
+flagUrl: https://flagcdn.com/zz.svg
+heroImageUrl: countries/zz/hero.jpg
+mapImageUrl: countries/zz/map.png
 difficultyLevel: 1
 
 languages:
@@ -35,6 +39,9 @@ facts:
     title: Highest point
     content: Mount Zed rises 2,345 metres above the northern plains.
     category: geography
+    # imageUrl is OPTIONAL — add it only where a SPECIFIC image amplifies the
+    # fact (a landmark, an artefact), never as generic filler.
+    imageUrl: countries/zz/fact-geo-1.jpg
   - id: zz-his-1
     title: Founding
     content: Zedland was (not really) founded in the year 1234.
@@ -61,21 +68,21 @@ culture:
   landmarks:
     - name: The Great Z
       description: A monumental letter-shaped arch in Zed City.
-      imageUrl: https://example.com/landmarks/great-z.jpg
+      imageUrl: countries/zz/landmark-great-z.jpg
     - name: Zed Falls
       description: A triple-tiered waterfall in the northern plains.
-      imageUrl: https://example.com/landmarks/zed-falls.jpg
+      imageUrl: countries/zz/landmark-zed-falls.jpg
 
 gallery:
-  - { url: "https://example.com/g/1.jpg", caption: "Zed City skyline", credit: "Example/Unsplash" }
-  - { url: "https://example.com/g/2.jpg", caption: "Northern plains", credit: "Example/Unsplash" }
-  - { url: "https://example.com/g/3.jpg", caption: "Zed Falls", credit: "Example/Unsplash" }
-  - { url: "https://example.com/g/4.jpg", caption: "Old town", credit: "Example/Unsplash" }
-  - { url: "https://example.com/g/5.jpg", caption: "Harbour", credit: "Example/Unsplash" }
-  - { url: "https://example.com/g/6.jpg", caption: "Market day", credit: "Example/Unsplash" }
-  - { url: "https://example.com/g/7.jpg", caption: "Mount Zed", credit: "Example/Unsplash" }
-  - { url: "https://example.com/g/8.jpg", caption: "Festival lights", credit: "Example/Unsplash" }
-  - { url: "https://example.com/g/9.jpg", caption: "Coastline", credit: "Example/Unsplash" }
+  - { url: "countries/zz/gallery-1.jpg", caption: "Zed City skyline", credit: "Example/Unsplash" }
+  - { url: "countries/zz/gallery-2.jpg", caption: "Northern plains", credit: "Example/Unsplash" }
+  - { url: "countries/zz/gallery-3.jpg", caption: "Zed Falls", credit: "Example/Unsplash" }
+  - { url: "countries/zz/gallery-4.jpg", caption: "Old town", credit: "Example/Unsplash" }
+  - { url: "countries/zz/gallery-5.jpg", caption: "Harbour", credit: "Example/Unsplash" }
+  - { url: "countries/zz/gallery-6.jpg", caption: "Market day", credit: "Example/Unsplash" }
+  - { url: "countries/zz/gallery-7.jpg", caption: "Mount Zed", credit: "Example/Unsplash" }
+  - { url: "countries/zz/gallery-8.jpg", caption: "Festival lights", credit: "Example/Unsplash" }
+  - { url: "countries/zz/gallery-9.jpg", caption: "Coastline", credit: "Example/Unsplash" }
 
 whyVisit:
   - Wander the letter-shaped monuments of Zed City.

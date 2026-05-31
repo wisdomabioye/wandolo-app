@@ -36,3 +36,6 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+
+# E-09 image staging — curated locally, uploaded to R2, never committed
+services/api/content/_images/

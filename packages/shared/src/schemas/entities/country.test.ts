@@ -125,6 +125,27 @@ describe('CountryFactSchema', () => {
       }),
     ).toThrow();
   });
+
+  it('imageUrl is optional — parses without it (no key in output)', () => {
+    const parsed = CountryFactSchema.parse({
+      id: 'f1',
+      title: 't',
+      content: 'c',
+      category: 'history',
+    });
+    expect(parsed.imageUrl).toBeUndefined();
+  });
+
+  it('accepts and preserves an optional imageUrl', () => {
+    const parsed = CountryFactSchema.parse({
+      id: 'f1',
+      title: 't',
+      content: 'c',
+      category: 'history',
+      imageUrl: 'https://cdn.wandolo.com/countries/ng/fact-benin-bronzes.jpg',
+    });
+    expect(parsed.imageUrl).toBe('https://cdn.wandolo.com/countries/ng/fact-benin-bronzes.jpg');
+  });
 });
 
 describe('CultureInfoSchema', () => {

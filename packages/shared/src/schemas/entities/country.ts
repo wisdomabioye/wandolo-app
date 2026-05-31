@@ -18,6 +18,10 @@ export const CountryFactSchema = z.object({
   title: z.string(),
   content: z.string(),
   category: z.enum(FACT_CATEGORIES),
+  /** Optional illustrative image. Use it ONLY where a specific image amplifies
+   *  the fact (a Benin Bronze, a landmark) — never as generic filler. Same
+   *  string shape as gallery/landmark image URLs. */
+  imageUrl: z.string().optional(),
 });
 
 export const LandmarkSchema = z.object({

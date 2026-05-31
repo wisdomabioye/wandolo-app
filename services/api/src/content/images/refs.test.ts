@@ -1,0 +1,137 @@
+import { describe, expect, it } from 'vitest';
+import type { CountryContent } from '@wandolo/shared';
+import {
+  collectImageKeys,
+  contentTypeForKey,
+  isExternalUrl,
+  resolveCountryImageUrls,
+  resolveImageUrl,
+} from './refs.js';
+
+const BASE = 'https://cdn.wandolo.com';
+
+function country(overrides: Partial<CountryContent> = {}): CountryContent {
+  return {
+    code: 'NG',
+    code3: 'NGA',
+    name: 'Nigeria',
+    officialName: 'Federal Republic of Nigeria',
+    tagline: 'T',
+    continent: 'Africa',
+    region: 'Western Africa',
+    capital: 'Abuja',
+    population: 1,
+    areaKm2: 1,
+    flagUrl: 'https://flagcdn.com/ng.svg', // external — a full URL, not a key
+    heroImageUrl: 'countries/ng/hero.jpg',
+    mapImageUrl: 'countries/ng/map.png',
+    difficultyLevel: 1,
+    languages: ['English'],
+    currencies: [{ code: 'NGN', name: 'Nigerian naira', symbol: '₦' }],
+    timezones: ['UTC+01:00'],
+    facts: [
+      { id: 'f1', title: 't', content: 'c', category: 'history', imageUrl: 'countries/ng/fact-1.jpg' },
+      { id: 'f2', title: 't', content: 'c', category: 'culture' },
+    ],
+    culture: {
+      cuisine: ['a', 'b'],
+      traditions: ['a', 'b'],
+      music: ['a', 'b'],
+      landmarks: [
+        { name: 'L1', description: 'd', imageUrl: 'countries/ng/landmark-1.jpg' },
+        { name: 'L2', description: 'd', imageUrl: 'countries/ng/landmark-2.jpg' },
+      ],
+    },
+    gallery: Array.from({ length: 9 }, (_, i) => ({
+      url: `countries/ng/gallery-${i + 1}.jpg`,
+      caption: 'c',
+      credit: 'x',
+    })),
+    whyVisit: ['a', 'b'],
+    etiquetteTip: 'tip',
+    ...overrides,
+  };
+}
+
+describe('contentTypeForKey', () => {
+  it('maps extensions to MIME types', () => {
+    expect(contentTypeForKey('x/hero.jpg')).toBe('image/jpeg');
+    expect(contentTypeForKey('x/hero.jpeg')).toBe('image/jpeg');
+    expect(contentTypeForKey('x/map.png')).toBe('image/png');
+    expect(contentTypeForKey('x/flag.svg')).toBe('image/svg+xml');
+    expect(contentTypeForKey('x/pic.webp')).toBe('image/webp');
+  });
+  it('falls back to octet-stream for unknown / missing extension', () => {
+    expect(contentTypeForKey('x/file.bin')).toBe('application/octet-stream');
+    expect(contentTypeForKey('noext')).toBe('application/octet-stream');
+  });
+});
+
+describe('isExternalUrl', () => {
+  it('is true for http(s) URLs, false for keys', () => {
+    expect(isExternalUrl('https://flagcdn.com/ng.svg')).toBe(true);
+    expect(isExternalUrl('http://x/y.jpg')).toBe(true);
+    expect(isExternalUrl('countries/ng/hero.jpg')).toBe(false);
+  });
+});
+
+describe('resolveImageUrl', () => {
+  it('prepends the base to a key', () => {
+    expect(resolveImageUrl('countries/ng/hero.jpg', BASE)).toBe(`${BASE}/countries/ng/hero.jpg`);
+  });
+  it('passes external URLs through unchanged (the flag)', () => {
+    expect(resolveImageUrl('https://flagcdn.com/ng.svg', BASE)).toBe('https://flagcdn.com/ng.svg');
+  });
+  it('normalises a trailing slash on the base and a leading slash on the key', () => {
+    expect(resolveImageUrl('/countries/ng/hero.jpg', `${BASE}/`)).toBe(`${BASE}/countries/ng/hero.jpg`);
+  });
+  it('leaves a key relative when no base is configured', () => {
+    expect(resolveImageUrl('countries/ng/hero.jpg', '')).toBe('countries/ng/hero.jpg');
+  });
+});
+
+describe('collectImageKeys', () => {
+  it('returns every R2 key (hero, map, gallery, landmarks, facts-with-image), excludes the external flag', () => {
+    const keys = collectImageKeys(country());
+    expect(keys).toContain('countries/ng/hero.jpg');
+    expect(keys).toContain('countries/ng/map.png');
+    expect(keys).toContain('countries/ng/gallery-9.jpg');
+    expect(keys).toContain('countries/ng/landmark-1.jpg');
+    expect(keys).toContain('countries/ng/fact-1.jpg');
+    expect(keys).not.toContain('https://flagcdn.com/ng.svg'); // external flag excluded
+    // hero + map + 9 gallery + 2 landmarks + 1 fact-with-image = 14
+    expect(keys).toHaveLength(14);
+  });
+  it('de-duplicates repeated keys', () => {
+    const dup = country({ mapImageUrl: 'countries/ng/hero.jpg' }); // same key as hero
+    const keys = collectImageKeys(dup);
+    expect(keys.filter((k) => k === 'countries/ng/hero.jpg')).toHaveLength(1);
+  });
+});
+
+describe('resolveCountryImageUrls', () => {
+  it('resolves every key to a full URL and leaves the external flag untouched', () => {
+    const resolved = resolveCountryImageUrls(country(), BASE) as CountryContent;
+    expect(resolved.heroImageUrl).toBe(`${BASE}/countries/ng/hero.jpg`);
+    expect(resolved.mapImageUrl).toBe(`${BASE}/countries/ng/map.png`);
+    expect(resolved.flagUrl).toBe('https://flagcdn.com/ng.svg');
+    expect(resolved.gallery[0]!.url).toBe(`${BASE}/countries/ng/gallery-1.jpg`);
+    expect(resolved.culture.landmarks[0]!.imageUrl).toBe(`${BASE}/countries/ng/landmark-1.jpg`);
+    expect(resolved.facts[0]!.imageUrl).toBe(`${BASE}/countries/ng/fact-1.jpg`);
+    // fact without an image stays without one
+    expect(resolved.facts[1]!.imageUrl).toBeUndefined();
+  });
+  it('is a no-op for full-URL inputs (idempotent re-resolve)', () => {
+    const once = resolveCountryImageUrls(country(), BASE);
+    const twice = resolveCountryImageUrls(once, BASE) as CountryContent;
+    expect(twice.heroImageUrl).toBe(`${BASE}/countries/ng/hero.jpg`);
+  });
+  it('leaves keys relative when the base is empty', () => {
+    const resolved = resolveCountryImageUrls(country(), '') as CountryContent;
+    expect(resolved.heroImageUrl).toBe('countries/ng/hero.jpg');
+  });
+  it('returns non-object input unchanged', () => {
+    expect(resolveCountryImageUrls(null, BASE)).toBeNull();
+    expect(resolveCountryImageUrls('x', BASE)).toBe('x');
+  });
+});

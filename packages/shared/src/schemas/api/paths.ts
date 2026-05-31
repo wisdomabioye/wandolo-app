@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { CONTINENTS } from '../../enums/continent';
 import { LearningPathSchema } from '../entities/learningPath';
+import { MAX_STARS } from '../../xp/stars';
 
 export const PATHS_PATHS = {
   list: '/paths',
@@ -16,6 +17,10 @@ export const PathWithProgressSchema = LearningPathSchema.extend({
   completed: z.boolean(),
   /** True iff the path is gated to premium users AND the caller isn't premium. */
   locked: z.boolean(),
+  /** Sum of best challenge stars across the path's countries (node map total). */
+  starsEarned: z.number().int().min(0),
+  /** Max achievable: countries × MAX_STARS. */
+  starsPossible: z.number().int().min(0),
 });
 export type PathWithProgress = z.infer<typeof PathWithProgressSchema>;
 
@@ -36,6 +41,8 @@ export const PathCountrySchema = z.object({
   explored: z.boolean(),
   /** True iff `user_progress.completed = true` (all three tabs viewed). */
   completed: z.boolean(),
+  /** Best challenge stars earned for this country (0–3) — drives the node map. */
+  stars: z.number().int().min(0).max(MAX_STARS),
 });
 export type PathCountry = z.infer<typeof PathCountrySchema>;
 

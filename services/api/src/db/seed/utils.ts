@@ -201,7 +201,7 @@ export async function upsertAchievement(
 // `countryId`. We validate the content shape locally, then resolve the
 // country, then re-validate against the canonical `NewChallengeQuestionSchema`
 // for the final shape that goes into the DB.
-const NewChallengeQuestionContent = z
+export const NewChallengeQuestionContent = z
   .object({
     countryCode: z.string(),
     slug: z.string(),

@@ -1,0 +1,78 @@
+name: CI
+
+# Host-independent quality gate (P-06 + the testable slice of P-04/P-05):
+# typecheck + lint + the full test suite (incl. api integration tests against a
+# real Postgres). Deploy jobs land once the host (Q-3) + credentials exist.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: typecheck · lint · test
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: wandolo
+          POSTGRES_PASSWORD: wandolo
+          POSTGRES_DB: wandolo_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wandolo -d wandolo_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Both DB URLs point at the CI Postgres: integration tests read
+      # DATABASE_URL_TEST; route tests inject against the app, which reads
+      # DATABASE_URL. The api test harness self-migrates on connect.
+      DATABASE_URL: postgres://wandolo:wandolo@localhost:5432/wandolo_test
+      DATABASE_URL_TEST: postgres://wandolo:wandolo@localhost:5432/wandolo_test
+      REDIS_URL: redis://localhost:6379
+      JWT_SECRET: ci-only-jwt-secret-not-for-production-32+
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # pnpm before Node so setup-node's pnpm cache works. Version comes from
+      # the `packageManager` field in package.json (pnpm@10.x).
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test
+        run: pnpm test

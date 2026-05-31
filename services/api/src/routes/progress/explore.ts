@@ -30,6 +30,7 @@ import { trackEvent } from '../../services/analytics.js';
 import {
   achievementsListCacheKey,
   countryDetailCacheAliases,
+  pathsListCacheKey,
   progressStatsCacheKey,
 } from '../../services/cacheKeys.js';
 import { checkAndConsumeDailyExploration } from '../../services/dailyExploreLimit.js';
@@ -249,6 +250,9 @@ const exploreRoute: FastifyPluginAsync = async (fastify) => {
         // Stats payload depends on every counter the explore tx updated.
         cacheDelete(progressStatsCacheKey(userId)),
         cacheDelete(achievementsListCacheKey(userId)),
+        // Paths list shows per-path progress (completed-count) which this
+        // explore — and any path completion it triggered — just changed.
+        cacheDelete(pathsListCacheKey(userId)),
         // Leaderboards (J-01) — best-effort; failure doesn't fail the request.
         recordXpForLeaderboard({
           userId,

@@ -11,6 +11,8 @@ export interface CountryFact {
   title: string;
   content: string;
   category: FactCategory;
+  /** Optional illustrative image — kept in lockstep with CountryFactSchema. */
+  imageUrl?: string;
 }
 
 export interface Landmark {

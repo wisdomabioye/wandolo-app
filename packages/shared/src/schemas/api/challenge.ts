@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { ALL_QUESTION_TYPES } from '../../enums/question-type';
 import { AchievementSchema } from '../entities/achievement';
+import { MAX_STARS } from '../../xp/stars';
 
 export const CHALLENGE_PATHS = {
   /** Fastify route; `:id` resolves to UUID OR ISO-2 OR ISO-3 server-side. */
@@ -69,6 +70,8 @@ export type ChallengeAnswerResult = z.infer<typeof ChallengeAnswerResultSchema>;
 export const ChallengeSubmitResponseSchema = z.object({
   score: z.number().int().min(0).max(CHALLENGE_QUESTION_COUNT),
   totalQuestions: z.literal(CHALLENGE_QUESTION_COUNT),
+  /** Stars earned this attempt (0–3) — derived from `score`. */
+  stars: z.number().int().min(0).max(MAX_STARS),
   xpEarned: z.number().int().min(0),
   newXpTotal: z.number().int().min(0),
   newLevel: z.number().int().min(1),

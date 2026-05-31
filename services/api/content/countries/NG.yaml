@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=./_schema.json
+#
+# Nigeria — V1 pilot country (E-03). The quality bar for the other 19.
+#
+# STATS (capital/region/area/languages/currencies/timezones/flag) are pulled
+# from the AUTHORITATIVE sources the E-02 fetcher uses — REST Countries v3.1
+# (verified 2026-05-31) — not hand-typed. `population` is the World Bank
+# SP.POP.TOTL figure (2023); in the real pipeline `content:fetch` keeps these
+# fresh. NOTE: REST Countries lists only the OFFICIAL language (English); the
+# big spoken languages (Hausa/Yoruba/Igbo) live in a culture fact, not here.
+#
+# IMAGES ARE R2 OBJECT KEYS (not URLs): heroImageUrl / mapImageUrl / gallery[].url
+# / fact & landmark imageUrl hold keys like `countries/ng/hero.jpg`. The CDN
+# domain lives once in R2_PUBLIC_URL and is prepended at seed time; until the
+# curated assets are uploaded (E-09 `pnpm content:images NG`) they won't resolve.
+# Only flagUrl is a real, full external URL (flagcdn).
+
+code: NG
+code3: NGA
+name: Nigeria
+officialName: Federal Republic of Nigeria
+tagline: Loud, creative, and impossible to ignore — the West African giant where Afrobeats and Nollywood were born.
+continent: Africa
+region: Western Africa
+capital: Abuja
+population: 223800000
+areaKm2: 923768
+flagUrl: https://flagcdn.com/ng.svg
+heroImageUrl: countries/ng/hero.jpg
+mapImageUrl: countries/ng/map.png
+difficultyLevel: 1
+
+languages:
+  - English
+currencies:
+  - code: NGN
+    name: Nigerian naira
+    symbol: "₦"
+timezones:
+  - "UTC+01:00"
+
+facts:
+  - id: ng-his-1
+    title: A journalist named the country
+    content: The name "Nigeria" was coined in 1897 by British writer Flora Shaw — after the River Niger — years before the territory was ever unified.
+    category: history
+  - id: ng-his-2
+    title: Bronzes that stunned the world
+    content: Long before European contact, the Kingdom of Benin cast astonishingly intricate brass plaques and heads — the "Benin Bronzes," looted in 1897 and now being returned to Nigeria from museums around the globe.
+    category: history
+    imageUrl: countries/ng/fact-benin-bronzes.jpg
+  - id: ng-his-3
+    title: Iron-age sculptors
+    content: The ancient Nok people shaped striking terracotta figures more than two thousand years ago and were among the earliest iron-workers in West Africa.
+    category: history
+  - id: ng-cul-1
+    title: More films than Hollywood
+    content: Nollywood, Nigeria's film industry, releases well over a thousand films a year — by sheer output, one of the largest on Earth.
+    category: culture
+  - id: ng-cul-2
+    title: A country of 500+ languages
+    content: More than 500 languages are spoken across Nigeria. English ties the nation together, while Hausa, Yoruba, and Igbo each have tens of millions of speakers.
+    category: culture
+  - id: ng-cul-3
+    title: The sound the world dances to
+    content: Fela Kuti invented Afrobeat here in the 1970s; today Afrobeats stars like Burna Boy, Wizkid, and Tems carry the Nigerian sound onto Grammy stages.
+    category: culture
+  - id: ng-geo-1
+    title: Mountains, not just heat
+    content: Nigeria's highest peak, Chappal Waddi — its name means "Mountain of Death" — rises some 2,400 metres in the cool, misty highlands of the east.
+    category: geography
+    imageUrl: countries/ng/fact-chappal-waddi.jpg
+  - id: ng-nat-1
+    title: Home to the rarest gorilla on Earth
+    content: The Cross River gorilla survives only in the forests along Nigeria's south-eastern border with Cameroon — just a few hundred remain.
+    category: nature
+    imageUrl: countries/ng/fact-cross-river-gorilla.jpg
+  - id: ng-eco-1
+    title: Africa's restless giant
+    content: Powered by Niger Delta oil but increasingly by film, music, and a booming tech scene, Nigeria has one of the continent's largest economies and its youngest population.
+    category: economy
+  - id: ng-tri-1
+    title: The jollof wars
+    content: Nigeria and Ghana wage a famously fierce — and entirely friendly — battle over whose jollof rice reigns supreme.
+    category: trivia
+
+culture:
+  cuisine:
+    - Jollof rice — the smoky party centrepiece
+    - Egusi soup with pounded yam (iyán)
+    - Suya, spiced grilled-meat skewers
+    - Moi moi, steamed bean pudding
+  traditions:
+    - The Durbar — thundering horseback processions in the northern emirates
+    - The Eyo masquerade, when white-robed figures fill the streets of Lagos
+    - New Yam festivals across the south-east, marking the harvest
+    - The Argungu fishing festival in the north-west
+  music:
+    - Afrobeats
+    - Highlife
+    - Fuji
+    - Jùjú
+  landmarks:
+    - name: Zuma Rock
+      description: A 725-metre monolith on the road into Abuja, nicknamed the "Gateway to Abuja" and once pictured on the 100-naira note.
+      imageUrl: countries/ng/landmark-zuma-rock.jpg
+    - name: Olumo Rock
+      description: A granite outcrop in Abeokuta that sheltered the Egba people during 19th-century wars; today a popular climb with sweeping city views.
+      imageUrl: countries/ng/landmark-olumo-rock.jpg
+    - name: Yankari National Park
+      description: Nigeria's best-known wildlife reserve in Bauchi State, home to elephants and baboons and the warm, swimmable Wikki Springs.
+      imageUrl: countries/ng/landmark-yankari.jpg
+
+gallery:
+  - url: countries/ng/gallery-1.jpg
+    caption: The Lagos skyline glowing across the lagoon at dusk.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ng/gallery-2.jpg
+    caption: Zuma Rock looming over the road into Abuja.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ng/gallery-3.jpg
+    caption: A market stall heaped with peppers, spices, and dried fish.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ng/gallery-4.jpg
+    caption: Olumo Rock rising above the rooftops of Abeokuta.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ng/gallery-5.jpg
+    caption: Elephants gathering at a waterhole in Yankari National Park.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ng/gallery-6.jpg
+    caption: A plate of smoky, deep-orange party jollof rice.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ng/gallery-7.jpg
+    caption: Horsemen in brilliant regalia at a northern Durbar festival.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ng/gallery-8.jpg
+    caption: Hand-woven Aso Oke cloth in vivid indigo and gold.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ng/gallery-9.jpg
+    caption: Fishing canoes threading the mangrove creeks of the Niger Delta.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+
+whyVisit:
+  - Dance to Afrobeats where the global sound was born — then eat your weight in jollof and suya.
+  - Stand beneath Zuma Rock, climb Olumo, and watch elephants drink at Yankari's warm springs.
+  - Feel Lagos — fast, loud, and endlessly creative — one of the world's great megacities in the making.
+
+etiquetteTip: Greetings carry real weight — take a moment to say hello and ask after someone's family or health before getting to business, and always greet elders first.

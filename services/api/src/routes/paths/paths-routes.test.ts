@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   closeTestDb,
+  createChallengeResult,
   createCountry,
   createLearningPath,
   createUser,
@@ -62,6 +63,8 @@ interface ListEnvelope {
       progress: number;
       completed: boolean;
       locked: boolean;
+      starsEarned: number;
+      starsPossible: number;
     }>;
   };
 }
@@ -69,12 +72,13 @@ interface ListEnvelope {
 interface DetailEnvelope {
   success: boolean;
   data: {
-    path: { slug: string; progress: number; completed: boolean };
+    path: { slug: string; progress: number; completed: boolean; starsEarned: number; starsPossible: number };
     countries: Array<{
       id: string;
       name: string;
       explored: boolean;
       completed: boolean;
+      stars: number;
     }>;
   };
 }
@@ -183,6 +187,44 @@ describe.skipIf(!integrationTestsEnabled)('GET /paths/:id', () => {
     const user = await createUser();
     const res = await authedGet(user.id, '/paths/no-such-slug');
     expect(res.statusCode).toBe(404);
+  });
+
+  it('surfaces best-of challenge stars per node and the path total', async () => {
+    const user = await createUser();
+    const c1 = await createCountry({ name: 'A', continent: 'Africa' });
+    const c2 = await createCountry({ name: 'B', continent: 'Asia' });
+    const c3 = await createCountry({ name: 'C', continent: 'Europe' });
+    await createLearningPath([c1.id, c2.id, c3.id], { slug: 'world-tour' });
+    // c1: two attempts → best (5/5 = 3★) wins over the earlier 2/5 (1★).
+    await createChallengeResult(user.id, c1.id, 2);
+    await createChallengeResult(user.id, c1.id, 5);
+    // c2: one wrong → 2★. c3: never attempted → 0★.
+    await createChallengeResult(user.id, c2.id, 4);
+
+    const res = await authedGet(user.id, '/paths/world-tour');
+    const body = res.json() as DetailEnvelope;
+    expect(body.data.countries.map((c) => c.stars)).toEqual([3, 2, 0]);
+    // total = 3 + 2 + 0; possible = 3 countries × 3.
+    expect(body.data.path.starsEarned).toBe(5);
+    expect(body.data.path.starsPossible).toBe(9);
+
+    // Same totals roll up into the list view.
+    const list = (await authedGet(user.id, '/paths')).json() as ListEnvelope;
+    expect(list.data.items[0]!.starsEarned).toBe(5);
+    expect(list.data.items[0]!.starsPossible).toBe(9);
+  });
+
+  it("does not leak another user's stars", async () => {
+    const user = await createUser();
+    const other = await createUser();
+    const c1 = await createCountry({ name: 'A', continent: 'Africa' });
+    await createLearningPath([c1.id], { slug: 'solo' });
+    await createChallengeResult(other.id, c1.id, 5); // belongs to someone else
+
+    const res = await authedGet(user.id, '/paths/solo');
+    const body = res.json() as DetailEnvelope;
+    expect(body.data.countries[0]!.stars).toBe(0);
+    expect(body.data.path.starsEarned).toBe(0);
   });
 });
 

@@ -58,13 +58,13 @@
         },
         "heroImageUrl": {
           "type": "string",
-          "format": "uri"
+          "minLength": 1
         },
         "mapImageUrl": {
           "anyOf": [
             {
               "type": "string",
-              "format": "uri"
+              "minLength": 1
             },
             {
               "type": "null"
@@ -95,6 +95,9 @@
                   "economy",
                   "trivia"
                 ]
+              },
+              "imageUrl": {
+                "type": "string"
               }
             },
             "required": [

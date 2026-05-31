@@ -60,6 +60,7 @@ interface SubmitEnvelope {
   data: {
     score: number;
     totalQuestions: number;
+    stars: number;
     xpEarned: number;
     newXpTotal: number;
     newLevel: number;
@@ -117,6 +118,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /countries/:id/challenge/submit'
     expect(res.statusCode).toBe(200);
     const env = res.json() as SubmitEnvelope;
     expect(env.data.score).toBe(5);
+    expect(env.data.stars).toBe(3); // perfect → 3 stars
     expect(env.data.xpEarned).toBe(30);
     expect(env.data.newXpTotal).toBe(30);
     expect(env.data.results.every((r) => r.correct)).toBe(true);
@@ -153,6 +155,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /countries/:id/challenge/submit'
     const res = await authedPost(user.id, `/countries/${country.id}/challenge/submit`, body);
     const env = res.json() as SubmitEnvelope;
     expect(env.data.score).toBe(3);
+    expect(env.data.stars).toBe(1); // 3/5 → 1 star
     expect(env.data.xpEarned).toBe(20);
     const [u] = await testDb().select().from(users).where(eq(users.id, user.id));
     expect(u!.perfectScoresCount).toBe(0);

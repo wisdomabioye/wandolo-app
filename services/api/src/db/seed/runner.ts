@@ -12,6 +12,8 @@ import { parse as parseYaml } from 'yaml';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from '../schema/index.js';
+import { getEnv } from '../../config/env.js';
+import { resolveCountryImageUrls } from '../../content/images/refs.js';
 import {
   runUpserts,
   upsertAchievement,
@@ -139,6 +141,47 @@ export async function loadCountryYamls(countriesDir: string): Promise<unknown[]>
   return rows;
 }
 
+/**
+ * Load per-country challenge-question YAMLs from `<contentDir>/questions/`
+ * (E-05). One file per country, mirroring `countries/<CODE>.yaml`. Each file
+ * declares `countryCode` once and a `questions` list; the code is folded into
+ * every row so authoring isn't repetitive and the seed's per-row validation
+ * (`upsertChallengeQuestion`) still sees a complete shape. `_*.yaml` skipped;
+ * `[]` if the directory is absent (so `seed:all` doesn't crash pre-content).
+ */
+export async function loadQuestionYamls(questionsDir: string): Promise<unknown[]> {
+  let entries: string[];
+  try {
+    entries = await fs.readdir(questionsDir);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw err;
+  }
+  const files = entries.filter((f) => f.endsWith('.yaml') && !f.startsWith('_')).sort();
+  const rows: unknown[] = [];
+  for (const f of files) {
+    let doc: unknown;
+    try {
+      doc = parseYaml(await fs.readFile(path.join(questionsDir, f), 'utf8'));
+    } catch (err) {
+      throw new Error(`${f}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    const { countryCode, questions } = (doc ?? {}) as {
+      countryCode?: string;
+      questions?: unknown;
+    };
+    if (!countryCode) throw new Error(`${f}: missing top-level 'countryCode'`);
+    if (!Array.isArray(questions)) throw new Error(`${f}: expected a 'questions' array`);
+    for (const q of questions) {
+      // File-level `countryCode` is authoritative (the folder/file convention
+      // defines the country) — spread it LAST so a stray per-row value can't
+      // silently reassign the question to another country.
+      rows.push(q && typeof q === 'object' ? { ...(q as object), countryCode } : q);
+    }
+  }
+  return rows;
+}
+
 async function runSection(
   db: Db,
   contentDir: string,
@@ -152,11 +195,15 @@ async function runSection(
       const rows = only
         ? all.filter((r) => only.includes(((r as { code?: string }).code ?? '').toUpperCase()))
         : all;
+      // Content stores R2 images as keys; resolve them to full URLs against the
+      // single configured CDN base (R2_PUBLIC_URL) before persisting. No-op for
+      // the external flag and when the base is unset (keys stay relative).
+      const imageBase = getEnv().R2_PUBLIC_URL ?? '';
       return runUpserts(
         'countries',
         rows,
         (r) => (r as { code: string }).code ?? '(missing code)',
-        (r) => upsertCountry(db, r, opts),
+        (r) => upsertCountry(db, resolveCountryImageUrls(r, imageBase), opts),
       );
     }
     case 'achievements': {
@@ -169,7 +216,7 @@ async function runSection(
       );
     }
     case 'questions': {
-      const rows = await loadContent(contentDir, 'challenge_questions');
+      const rows = await loadQuestionYamls(path.join(contentDir, 'questions'));
       return runUpserts(
         'challenge_questions',
         rows,

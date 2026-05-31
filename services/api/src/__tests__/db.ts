@@ -13,6 +13,7 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
 import { expect } from 'vitest';
+import { CHALLENGE_QUESTION_COUNT } from '@wandolo/shared';
 import * as schema from '../db/schema/index.js';
 
 const TEST_DB_URL = process.env.DATABASE_URL_TEST;
@@ -179,6 +180,37 @@ export async function createChallengeQuestion(
       options: ['A', 'B', 'C', 'D'],
       correctIndex: 0,
       ...overrides,
+    })
+    .returning();
+  return row!;
+}
+
+/**
+ * Insert a challenge result — the source of truth for scores/stars. Defaults to
+ * a full-length attempt; pass `score` for the outcome under test.
+ */
+export async function createChallengeResult(
+  userId: string,
+  countryId: string,
+  score: number,
+  overrides: Partial<schema.NewChallengeResult> = {},
+): Promise<schema.ChallengeResult> {
+  // CHECK: jsonb_array_length(question_ids_seen) = total_questions. Derive the
+  // seen-ids from the effective total so the constraint always holds.
+  const totalQuestions = overrides.totalQuestions ?? CHALLENGE_QUESTION_COUNT;
+  const questionIdsSeen =
+    overrides.questionIdsSeen ?? Array.from({ length: totalQuestions }, (_, i) => `seen-${i}`);
+  const [row] = await db()
+    .insert(schema.challengeResults)
+    .values({
+      userId,
+      countryId,
+      score,
+      timeSeconds: 30,
+      xpEarned: 0,
+      ...overrides,
+      totalQuestions,
+      questionIdsSeen,
     })
     .returning();
   return row!;

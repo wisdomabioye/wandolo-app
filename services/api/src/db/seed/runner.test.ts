@@ -21,7 +21,14 @@ import {
   truncateAll,
 } from '../../__tests__/db.js';
 import { countries } from '../schema/countries.js';
-import { loadContent, loadCountryYamls, parseArgs, resolveDatabaseUrl, run } from './runner.js';
+import {
+  loadContent,
+  loadCountryYamls,
+  loadQuestionYamls,
+  parseArgs,
+  resolveDatabaseUrl,
+  run,
+} from './runner.js';
 
 beforeAll(initTestDb);
 afterAll(closeTestDb);
@@ -156,6 +163,58 @@ describe('loadCountryYamls', () => {
   });
 });
 
+// ───── loadQuestionYamls (E-05) ──────────────────────────────────────────────
+
+describe('loadQuestionYamls', () => {
+  let qdir: string;
+  beforeEach(() => {
+    qdir = mkdtempSync(path.join(tmpdir(), 'wandolo-questions-'));
+  });
+  afterAll(() => {
+    rmSync(qdir, { recursive: true, force: true });
+  });
+
+  it('returns [] when the directory is absent', async () => {
+    expect(await loadQuestionYamls(path.join(qdir, 'nope'))).toEqual([]);
+  });
+
+  it('folds the file-level countryCode into every row and skips _-prefixed files', async () => {
+    writeFileSync(
+      path.join(qdir, 'ng.yaml'),
+      toYaml({ countryCode: 'NG', questions: [{ slug: 'a' }, { slug: 'b' }] }),
+    );
+    writeFileSync(path.join(qdir, '_example.yaml'), toYaml({ countryCode: 'ZZ', questions: [{ slug: 'x' }] }));
+    const rows = (await loadQuestionYamls(qdir)) as Array<{ countryCode: string; slug: string }>;
+    expect(rows).toHaveLength(2);
+    expect(rows.every((r) => r.countryCode === 'NG')).toBe(true);
+    expect(rows.map((r) => r.slug).sort()).toEqual(['a', 'b']);
+  });
+
+  it('makes the file-level countryCode authoritative over a stray per-row value', async () => {
+    writeFileSync(
+      path.join(qdir, 'ng.yaml'),
+      toYaml({ countryCode: 'NG', questions: [{ slug: 'a', countryCode: 'JP' }] }),
+    );
+    const rows = (await loadQuestionYamls(qdir)) as Array<{ countryCode: string }>;
+    expect(rows[0]!.countryCode).toBe('NG');
+  });
+
+  it('throws when the file is missing a top-level countryCode', async () => {
+    writeFileSync(path.join(qdir, 'bad.yaml'), toYaml({ questions: [{ slug: 'a' }] }));
+    await expect(loadQuestionYamls(qdir)).rejects.toThrow(/countryCode/);
+  });
+
+  it('throws when questions is not an array', async () => {
+    writeFileSync(path.join(qdir, 'bad.yaml'), toYaml({ countryCode: 'NG', questions: 'nope' }));
+    await expect(loadQuestionYamls(qdir)).rejects.toThrow(/questions/);
+  });
+
+  it('throws with the filename on malformed YAML', async () => {
+    writeFileSync(path.join(qdir, 'broken.yaml'), ':\n  - [unclosed');
+    await expect(loadQuestionYamls(qdir)).rejects.toThrow(/broken\.yaml/);
+  });
+});
+
 // ───── run (integration) ────────────────────────────────────────────────────
 
 describe.skipIf(!integrationTestsEnabled)('run', () => {
@@ -187,6 +246,22 @@ describe.skipIf(!integrationTestsEnabled)('run', () => {
     mkdirSync(cdir, { recursive: true });
     for (const r of rows) {
       writeFileSync(path.join(cdir, `${String(r.code).toLowerCase()}.yaml`), toYaml(r));
+    }
+  }
+
+  // E-05: questions seed from per-country YAML under content/questions/, one
+  // file per country (`countryCode` once + a `questions` list). Groups the flat
+  // fixture rows by countryCode to mirror real authoring.
+  function writeQuestionYamls(rows: Array<Record<string, unknown>>): void {
+    const qdir = path.join(dir, 'questions');
+    mkdirSync(qdir, { recursive: true });
+    const byCode = new Map<string, Array<Record<string, unknown>>>();
+    for (const r of rows) {
+      const code = String(r.countryCode);
+      (byCode.get(code) ?? byCode.set(code, []).get(code)!).push(r);
+    }
+    for (const [code, questions] of byCode) {
+      writeFileSync(path.join(qdir, `${code.toLowerCase()}.yaml`), toYaml({ countryCode: code, questions }));
     }
   }
 
@@ -356,17 +431,6 @@ describe.skipIf(!integrationTestsEnabled)('run', () => {
           criteria: { type: 'countries_explored', threshold: 1 },
         },
       ],
-      challenge_questions: [
-        {
-          countryCode: 'JP',
-          slug: 'capital-1',
-          type: 'multiple_choice',
-          difficulty: 1,
-          question: 'Capital?',
-          options: ['Tokyo', 'Osaka', 'Kyoto'],
-          correctIndex: 0,
-        },
-      ],
       learning_paths: [
         { slug: 'asia-101', title: 'Asia 101', description: 'd', countryCodes: ['JP'] },
       ],
@@ -374,6 +438,17 @@ describe.skipIf(!integrationTestsEnabled)('run', () => {
         { countryCode: 'NG', featuredDate: '2026-05-23', previewFact: 'Nigeria fact' },
       ],
     });
+    writeQuestionYamls([
+      {
+        countryCode: 'JP',
+        slug: 'capital-1',
+        type: 'multiple_choice',
+        difficulty: 1,
+        question: 'Capital?',
+        options: ['Tokyo', 'Osaka', 'Kyoto'],
+        correctIndex: 0,
+      },
+    ]);
     const result = await run({
       section: 'all',
       env: 'dev',
@@ -389,20 +464,18 @@ describe.skipIf(!integrationTestsEnabled)('run', () => {
 
   it('challenge_questions keyOf uses countryCode/slug for error messages', async () => {
     writeCountryYamls([{ code: 'JP', code3: 'JPN', name: 'Japan', continent: 'Asia' }]);
-    writeFixtures({
-      challenge_questions: [
-        // Bad: correctIndex past end of options → cross-field refinement fails
-        {
-          countryCode: 'JP',
-          slug: 'bad-q',
-          type: 'multiple_choice',
-          difficulty: 1,
-          question: 'q',
-          options: ['A', 'B'],
-          correctIndex: 5,
-        },
-      ],
-    });
+    writeQuestionYamls([
+      // Bad: correctIndex past end of options → cross-field refinement fails
+      {
+        countryCode: 'JP',
+        slug: 'bad-q',
+        type: 'multiple_choice',
+        difficulty: 1,
+        question: 'q',
+        options: ['A', 'B'],
+        correctIndex: 5,
+      },
+    ]);
     const { summaries } = await run({
       section: 'all',
       env: 'dev',

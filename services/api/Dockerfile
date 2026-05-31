@@ -39,6 +39,8 @@ COPY packages/config ./packages/config
 COPY services/api ./services/api
 WORKDIR /repo/services/api
 EXPOSE 4000
-# node as PID 1 (clean SIGTERM/graceful shutdown), tsx loader for TS resolution.
-# Mirrors the `start` script.
-CMD ["node", "--import", "tsx", "src/index.ts"]
+# Self-provisioning startup: migrate → (optional) seed → serve. The entrypoint
+# `exec`s node so it ends up PID 1 (clean SIGTERM/graceful shutdown). Set
+# SEED_ON_START=false to skip seeding (e.g. once content is loaded, or when a
+# separate release step owns it).
+ENTRYPOINT ["sh", "docker-entrypoint.sh"]

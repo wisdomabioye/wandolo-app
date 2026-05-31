@@ -29,6 +29,7 @@ export function CountryOverview({ country }: CountryOverviewProps) {
               category={f.category}
               title={f.title}
               content={f.content}
+              imageUrl={f.imageUrl}
             />
           ))}
         </View>
