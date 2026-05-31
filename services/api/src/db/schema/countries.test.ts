@@ -101,28 +101,28 @@ describe.skipIf(!integrationTestsEnabled)('countries schema', () => {
 
   it('rejects lowercase `code` (CHECK violation)', async () => {
     await expectConstraintViolation(
-      db().insert(countries).values({ code: 'us', code3: 'USA', name: 'United States', continent: 'Americas' }),
+      db().insert(countries).values({ code: 'us', code3: 'USA', name: 'United States', continent: 'North America' }),
       'countries_code_format_chk',
     );
   });
 
   it('rejects wrong-length `code` (CHECK violation)', async () => {
     await expectConstraintViolation(
-      db().insert(countries).values({ code: 'USA', code3: 'USA', name: 'X', continent: 'Americas' }),
+      db().insert(countries).values({ code: 'USA', code3: 'USA', name: 'X', continent: 'South America' }),
       'countries_code_format_chk',
     );
   });
 
   it('rejects lowercase `code3` (CHECK violation)', async () => {
     await expectConstraintViolation(
-      db().insert(countries).values({ code: 'BR', code3: 'bra', name: 'Brazil', continent: 'Americas' }),
+      db().insert(countries).values({ code: 'BR', code3: 'bra', name: 'Brazil', continent: 'South America' }),
       'countries_code3_format_chk',
     );
   });
 
   it('rejects wrong-length `code3` (CHECK violation)', async () => {
     await expectConstraintViolation(
-      db().insert(countries).values({ code: 'BR', code3: 'BR', name: 'Brazil', continent: 'Americas' }),
+      db().insert(countries).values({ code: 'BR', code3: 'BR', name: 'Brazil', continent: 'South America' }),
       'countries_code3_format_chk',
     );
   });
@@ -144,7 +144,7 @@ describe.skipIf(!integrationTestsEnabled)('countries schema', () => {
       { code: 'NG', code3: 'NGA', name: 'Nigeria', continent: 'Africa' },
       { code: 'JP', code3: 'JPN', name: 'Japan', continent: 'Asia' },
       { code: 'FR', code3: 'FRA', name: 'France', continent: 'Europe' },
-      { code: 'US', code3: 'USA', name: 'United States', continent: 'Americas' },
+      { code: 'US', code3: 'USA', name: 'United States', continent: 'North America' },
       { code: 'AU', code3: 'AUS', name: 'Australia', continent: 'Oceania' },
       { code: 'AQ', code3: 'ATA', name: 'Antarctica', continent: 'Antarctica' },
     ];

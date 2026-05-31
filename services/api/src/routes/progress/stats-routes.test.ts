@@ -75,7 +75,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /progress/stats', () => {
 
   it('returns the stats payload for an authenticated user', async () => {
     const user = await createUser({ xpTotal: 150, streakDays: 3 });
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     await testDb()
       .insert(userProgress)
       .values({ userId: user.id, countryId: country.id });
@@ -97,7 +97,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /progress/stats', () => {
     expect(body.data.xpToNextLevel).toBe(100);
     expect(body.data.streakDays).toBe(3);
     expect(body.data.countriesExplored).toBe(1);
-    expect(body.data.countriesByContinent.Americas).toBe(1);
+    expect(body.data.countriesByContinent['South America']).toBe(1);
     expect(body.data.countriesByContinent.Africa).toBe(0);
   });
 

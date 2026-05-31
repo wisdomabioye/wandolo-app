@@ -15,6 +15,7 @@ import {
   Palmtree,
   Sailboat,
   Snowflake,
+  Trees,
 } from 'lucide-react-native';
 import { CONTINENTS, type Continent } from '@wandolo/shared';
 import { DiscoveryCard } from '@/components/cards/discovery-card';
@@ -32,7 +33,8 @@ import type { LucideIcon } from 'lucide-react-native';
 
 const CONTINENT_ICONS: Record<Continent, LucideIcon> = {
   Africa: Palmtree,
-  Americas: Mountain,
+  'North America': Mountain,
+  'South America': Trees,
   Antarctica: Snowflake,
   Asia: MountainSnow,
   Europe: Sailboat,

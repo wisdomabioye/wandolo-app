@@ -111,7 +111,7 @@ async function authedPost(
 describe.skipIf(!integrationTestsEnabled)('POST /progress/explore', () => {
   it('first explore: awards +10 XP, creates progress row, ticks streak, returns envelope', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
 
     const res = await authedPost(user.id, { countryId: country.id });
     expect(res.statusCode).toBe(200);
@@ -130,7 +130,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /progress/explore', () => {
     const [u] = await testDb().select().from(users).where(eq(users.id, user.id));
     expect(u!.xpTotal).toBe(10);
     expect(u!.countriesExploredCount).toBe(1);
-    expect(u!.continentsTouched).toEqual(['Americas']);
+    expect(u!.continentsTouched).toEqual(['South America']);
     expect(u!.streakDays).toBe(1);
 
     const visits = await testDb()
@@ -198,7 +198,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /progress/explore', () => {
       code: 'BR',
       code3: 'BRA',
       name: 'Brazil',
-      continent: 'Americas',
+      continent: 'South America',
     });
 
     const res = await authedPost(user.id, { countryId: 'br' });
@@ -255,7 +255,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /progress/explore', () => {
 
   it('default test env (no Redis) → dailyExplorationsRemaining is null', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     const res = await authedPost(user.id, { countryId: country.id });
     const body = res.json() as ExploreEnvelope;
     expect(body.data.dailyExplorationsRemaining).toBeNull();
@@ -263,7 +263,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /progress/explore', () => {
 
   it('cap reached (helper mocked allowed=false) → DAILY_LIMIT_REACHED, no progress row', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     vi.mocked(checkAndConsumeDailyExploration).mockResolvedValueOnce({
       allowed: false,
       remaining: 0,
@@ -290,7 +290,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /progress/explore', () => {
 
   it('cap returns remaining count → response forwards it', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     vi.mocked(checkAndConsumeDailyExploration).mockResolvedValueOnce({
       allowed: true,
       remaining: 3,
@@ -302,7 +302,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /progress/explore', () => {
 
   it('premium user (mocked unlimited) → remaining null, no cap', async () => {
     const user = await createUser({ isPremium: true });
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     vi.mocked(checkAndConsumeDailyExploration).mockResolvedValueOnce({
       allowed: true,
       remaining: null,

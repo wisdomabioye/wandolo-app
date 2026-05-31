@@ -69,7 +69,7 @@ interface DailyEnvelope {
 
 describe.skipIf(!integrationTestsEnabled)('GET /daily', () => {
   it('lazy-creates a row on first call and returns the same country on second call', async () => {
-    await createCountry({ name: 'Brazil', continent: 'Americas' });
+    await createCountry({ name: 'Brazil', continent: 'South America' });
 
     const res1 = await app.inject({ method: 'GET', url: '/daily' });
     expect(res1.statusCode).toBe(200);
@@ -92,7 +92,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /daily', () => {
   });
 
   it('returns the same country for two different (unauthenticated) callers', async () => {
-    await createCountry({ name: 'Brazil', continent: 'Americas' });
+    await createCountry({ name: 'Brazil', continent: 'South America' });
     const a = await app.inject({ method: 'GET', url: '/daily' });
     const b = await app.inject({ method: 'GET', url: '/daily' });
     expect((a.json() as DailyEnvelope).data.country.id).toBe(
@@ -101,7 +101,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /daily', () => {
   });
 
   it('userExplored=true when the authenticated user has explored today\'s country', async () => {
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     const user = await createUser();
     await testDb()
       .insert(userProgress)
@@ -129,7 +129,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /daily', () => {
   });
 
   it('uses a pre-existing dailyDiscoveries row instead of selecting fresh', async () => {
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     const today = new Date().toISOString().slice(0, 10);
     await testDb().insert(dailyDiscoveries).values({
       countryId: country.id,

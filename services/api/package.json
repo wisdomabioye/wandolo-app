@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
     "build": "tsc -p tsconfig.build.json",
-    "start": "node --env-file-if-exists=.env dist/index.js",
+    "start": "node --env-file-if-exists=.env --import tsx src/index.ts",
     "check-types": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "content:validate": "tsx src/content/validate.cli.ts",
@@ -27,7 +27,8 @@
     "seed:achievements": "tsx --env-file-if-exists=.env src/db/seed/index.ts achievements",
     "seed:paths": "tsx --env-file-if-exists=.env src/db/seed/index.ts paths",
     "seed:daily": "tsx --env-file-if-exists=.env src/db/seed/index.ts daily",
-    "seed:all": "tsx --env-file-if-exists=.env src/db/seed/index.ts all"
+    "seed:all": "tsx --env-file-if-exists=.env src/db/seed/index.ts all",
+    "job:purge-deleted": "tsx --env-file-if-exists=.env src/jobs/purgeDeletedUsers.cli.ts"
   },
   "dependencies": {
     "@fastify/cors": "^10.0.2",
@@ -36,7 +37,6 @@
     "@wandolo/config": "workspace:*",
     "@fastify/sensible": "^6.0.3",
     "@wandolo/shared": "workspace:*",
-    "@wandolo/tokens": "workspace:*",
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.2",
     "fastify": "^5.2.0",
@@ -47,6 +47,7 @@
     "jsonwebtoken": "^9.0.3",
     "pino-pretty": "^11.3.0",
     "postgres": "^3.4.9",
+    "tsx": "^4.19.2",
     "yaml": "^2.6.1",
     "zod-to-json-schema": "^3.25.2"
   },
@@ -58,7 +59,6 @@
     "@vitest/coverage-v8": "^4.1.7",
     "drizzle-kit": "^0.31.10",
     "eslint": "^9.39.1",
-    "tsx": "^4.19.2",
     "typescript": "5.9.2",
     "vitest": "^4.1.7"
   }

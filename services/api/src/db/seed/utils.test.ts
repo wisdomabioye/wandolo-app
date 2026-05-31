@@ -111,7 +111,7 @@ describe.skipIf(!integrationTestsEnabled)('upsertCountry', () => {
       code: 'BR',
       code3: 'BRA',
       name: 'Brazil',
-      continent: 'Americas' as const,
+      continent: 'South America' as const,
       culture: {
         music: ['samba', 'bossa nova'],
         cuisine: ['feijoada'],
@@ -437,7 +437,7 @@ describe.skipIf(!integrationTestsEnabled)('runUpserts', () => {
       'countries',
       [
         { code: 'JP', code3: 'JPN', name: 'Japan', continent: 'Asia' },
-        { code: 'us', code3: 'USA', name: 'lowercase code', continent: 'Americas' }, // Zod rejects (regex)
+        { code: 'us', code3: 'USA', name: 'lowercase code', continent: 'South America' }, // Zod rejects (regex)
         { code: 'FR', code3: 'FRA', name: 'France', continent: 'Europe' },
       ],
       (r) => (r as { code: string }).code,

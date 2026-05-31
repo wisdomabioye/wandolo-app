@@ -333,7 +333,7 @@ describe.skipIf(!integrationTestsEnabled)('run', () => {
 
   it('exits 1 when any row errors (acceptance: invalid input fails non-zero)', async () => {
     writeCountryYamls([
-      { code: 'us', code3: 'USA', name: 'lowercase', continent: 'Americas' }, // bad: lowercase code
+      { code: 'us', code3: 'USA', name: 'lowercase', continent: 'South America' }, // bad: lowercase code
     ]);
     const { exitCode, summaries } = await run(makeArgs('countries'));
     expect(exitCode).toBe(1);

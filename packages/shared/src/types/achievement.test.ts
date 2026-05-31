@@ -1,5 +1,6 @@
 import { describe, it, expectTypeOf } from 'vitest';
 import type { AchievementCriteria } from './achievement';
+import type { Continent } from '../enums/continent';
 
 // Compile-time tests: assignability proves the discriminated-union narrowing
 // works the way the schema column expects.
@@ -32,9 +33,9 @@ describe('AchievementCriteria discriminated union', () => {
           expectTypeOf(c.threshold).toBeNumber();
           return c.threshold;
         case 'continent_complete':
-          expectTypeOf(c.continent).toEqualTypeOf<
-            'Africa' | 'Asia' | 'Europe' | 'Americas' | 'Oceania' | 'Antarctica'
-          >();
+          // Reference the shared `Continent` type so this never re-drifts when
+          // the continent set changes (it just did — OI-16).
+          expectTypeOf(c.continent).toEqualTypeOf<Continent>();
           return null;
         case 'custom':
           expectTypeOf(c.customCheck).toBeString();

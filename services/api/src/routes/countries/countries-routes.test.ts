@@ -67,9 +67,9 @@ interface ListEnvelope {
 
 describe.skipIf(!integrationTestsEnabled)('GET /countries', () => {
   it('returns active countries sorted by name with pagination metadata', async () => {
-    await createCountry({ name: 'Brazil', continent: 'Americas' });
-    await createCountry({ name: 'Argentina', continent: 'Americas' });
-    await createCountry({ name: 'Canada', continent: 'Americas' });
+    await createCountry({ name: 'Brazil', continent: 'South America' });
+    await createCountry({ name: 'Argentina', continent: 'South America' });
+    await createCountry({ name: 'Canada', continent: 'North America' });
 
     const res = await app.inject({ method: 'GET', url: '/countries' });
     expect(res.statusCode).toBe(200);
@@ -102,8 +102,26 @@ describe.skipIf(!integrationTestsEnabled)('GET /countries', () => {
     expect(body.data.total).toBe(1);
   });
 
+  // OI-16 split: continent names now contain a space ("North America"). The
+  // mobile sends the filter via URLSearchParams, which encodes the space as
+  // `+`. This guards the full seam: `+` must decode to a space and pass the
+  // `z.enum(CONTINENTS)` filter — otherwise the N/S America screens 400/empty.
+  it('filters by a multi-word continent sent `+`-encoded (North America)', async () => {
+    await createCountry({ name: 'Canada', continent: 'North America' });
+    await createCountry({ name: 'Brazil', continent: 'South America' });
+
+    const res = await app.inject({
+      method: 'GET',
+      url: '/countries?continent=North+America',
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as ListEnvelope;
+    expect(body.data.items.map((c) => c.name)).toEqual(['Canada']);
+    expect(body.data.total).toBe(1);
+  });
+
   it('search is case- and accent-insensitive', async () => {
-    await createCountry({ name: 'México', continent: 'Americas' });
+    await createCountry({ name: 'México', continent: 'North America' });
     await createCountry({ name: 'Morocco', continent: 'Africa' });
     await createCountry({ name: 'Italy', continent: 'Europe' });
 
@@ -171,7 +189,7 @@ interface DetailEnvelope {
 
 describe.skipIf(!integrationTestsEnabled)('GET /countries/:id', () => {
   it('resolves by UUID, no auth → userProgress is null', async () => {
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
 
     const res = await app.inject({ method: 'GET', url: `/countries/${country.id}` });
     expect(res.statusCode).toBe(200);
@@ -185,7 +203,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /countries/:id', () => {
       code: 'BR',
       code3: 'BRA',
       name: 'Brazil',
-      continent: 'Americas',
+      continent: 'South America',
     });
 
     const res = await app.inject({ method: 'GET', url: '/countries/br' });
@@ -199,7 +217,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /countries/:id', () => {
       code: 'BR',
       code3: 'BRA',
       name: 'Brazil',
-      continent: 'Americas',
+      continent: 'South America',
     });
 
     const res = await app.inject({ method: 'GET', url: '/countries/BRA' });
@@ -230,7 +248,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /countries/:id', () => {
 
   it('includes userProgress overlay when authenticated', async () => {
     const { signWandoloToken } = await import('../../auth/wandoloJwt.js');
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     const user = await createUser();
     await testDb().insert(userProgress).values({
       userId: user.id,
@@ -257,7 +275,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /countries/:id', () => {
 
   it('authenticated user without progress → userProgress is null', async () => {
     const { signWandoloToken } = await import('../../auth/wandoloJwt.js');
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     const user = await createUser();
 
     const token = signWandoloToken({

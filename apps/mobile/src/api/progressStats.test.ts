@@ -26,11 +26,12 @@ describe('getProgressStats', () => {
         countriesExplored: 1,
         countriesByContinent: {
           Africa: 0,
-          Americas: 1,
-          Antarctica: 0,
           Asia: 0,
           Europe: 0,
+          'North America': 0,
+          'South America': 1,
           Oceania: 0,
+          Antarctica: 0,
         },
         challengesCompleted: 0,
         perfectScoresCount: 0,
@@ -42,6 +43,6 @@ describe('getProgressStats', () => {
     const out = await getProgressStats('jwt', { baseUrl: BASE, fetch });
     expect(out.xpTotal).toBe(150);
     expect(out.level).toBe(2);
-    expect(out.countriesByContinent.Americas).toBe(1);
+    expect(out.countriesByContinent['South America']).toBe(1);
   });
 });

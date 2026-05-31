@@ -28,15 +28,42 @@ export interface AutoFilledCountry {
   timezones: string[];
 }
 
-/** REST Countries `region` → our continent enum. */
+/** REST Countries `region` → our continent enum, for the regions that map 1:1.
+ *  The "Americas" region is handled separately (it spans two of our continents
+ *  and must be split by `subregion` — see `resolveContinent`). */
 const REGION_TO_CONTINENT: Record<string, Continent> = {
   Africa: 'Africa',
-  Americas: 'Americas',
   Asia: 'Asia',
   Europe: 'Europe',
   Oceania: 'Oceania',
   Antarctic: 'Antarctica',
 };
+
+/** REST Countries' `region: "Americas"` spans North + South America. Map its
+ *  `subregion` onto our two continents (Central America + Caribbean belong to
+ *  North America in the standard 7-continent model). */
+const AMERICAS_SUBREGION_TO_CONTINENT: Record<string, Continent> = {
+  'North America': 'North America',
+  'Central America': 'North America',
+  Caribbean: 'North America',
+  'South America': 'South America',
+};
+
+const AMERICAS_REGION = 'Americas';
+
+/** Resolve our continent from REST Countries `region` (+ `subregion` for the
+ *  Americas). Returns `undefined` for anything unmapped so the caller fails
+ *  loudly rather than guessing a wrong-but-enum-valid continent. */
+export function resolveContinent(
+  region: string | undefined,
+  subregion: string | undefined,
+): Continent | undefined {
+  if (!region) return undefined;
+  if (region === AMERICAS_REGION) {
+    return subregion ? AMERICAS_SUBREGION_TO_CONTINENT[subregion] : undefined;
+  }
+  return REGION_TO_CONTINENT[region];
+}
 
 const RestCountrySchema = z
   .object({
@@ -62,10 +89,12 @@ export function mapRestCountries(json: unknown): AutoFilledCountry {
   // Fail loudly rather than silently defaulting an unmapped region to a wrong
   // (but enum-valid) continent that `content:validate` couldn't catch. All 50
   // V1 countries map cleanly; an unmapped region means "author it by hand".
-  const continent = c.region ? REGION_TO_CONTINENT[c.region] : undefined;
+  const continent = resolveContinent(c.region, c.subregion);
   if (!continent) {
+    const where =
+      c.region === AMERICAS_REGION ? ` / subregion "${c.subregion ?? ''}"` : '';
     throw new Error(
-      `Unmapped REST Countries region "${c.region ?? ''}" for ${c.cca2.toUpperCase()}; set continent manually.`,
+      `Unmapped REST Countries region "${c.region ?? ''}"${where} for ${c.cca2.toUpperCase()}; set continent manually.`,
     );
   }
   return {
@@ -126,6 +155,6 @@ export function mapUnsplashCandidates(json: unknown): string[] {
   return parsed.success ? parsed.data.results.map((r) => r.urls.regular) : [];
 }
 
-/** Continents kept exported for tests / future callers. */
-export const SUPPORTED_REGIONS = Object.keys(REGION_TO_CONTINENT);
+/** REST Countries regions we can resolve (the Americas needs a subregion). */
+export const SUPPORTED_REGIONS = [...Object.keys(REGION_TO_CONTINENT), AMERICAS_REGION];
 export { CONTINENTS };

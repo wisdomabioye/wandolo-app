@@ -130,9 +130,11 @@ Tracking known concerns, deferrals, and design gaps surfaced during implementati
 ### OI-10 — Soft-delete + unique-index interaction
 **[ ]** A soft-deleted user's `(auth_provider, auth_provider_uid)` is still in the unique index, blocking re-signup with the same OAuth identity. That's intentional during the 30-day cooldown per Q-07, but blocks return after hard-delete.
 
-**Why deferred:** Q-07's 30-day hard-delete job hasn't been built. The soft-delete row gets purged eventually.
+**Update 2026-05-31:** Q-07's 30-day hard-delete job IS now built — `services/userPurge.ts` (`purgeDeletedUsers`, retention 30d) + `jobs/purgeDeletedUsers.cli.ts` (`pnpm job:purge-deleted`, run by the host scheduler). So soft-deleted rows ARE purged after the window (CASCADE wipes children, audit log SET-NULL'd). This OI's remaining concern is narrower: re-signup with the same OAuth identity is blocked only *during* the 30-day window (the unique index still holds), which is the intended cooldown.
 
-**Revisit:** Q-07 implementation.
+**Why deferred (original):** Q-07's 30-day hard-delete job hadn't been built. The soft-delete row gets purged eventually.
+
+**Revisit:** if "return after delete within cooldown" becomes a real flow (then make the unique index partial `WHERE deleted_at IS NULL`).
 
 **Future fix:** if "return after delete" is a real flow, convert the unique index to partial: `WHERE deleted_at IS NULL`. Currently we don't, so the simpler invariant "one row per OAuth identity ever" holds.
 
@@ -278,7 +280,9 @@ CREATE TRIGGER users_updated_at BEFORE UPDATE ON users
 ---
 
 ### OI-16 — Doc drift: how many "touchable" continents for achievement A10?
-**[ ]** Two source docs disagree:
+**[x] RESOLVED 2026-05-31 — split into 6 (North + South America separate).** This DIVERGES from current code (`packages/shared` continent enum is 5-merged-Americas): the fix implies rewriting the enum to split N/S America, restamping every country's `continent`, setting **A10 threshold = 6**, and patching `05-FEATURES-V1 §F3` (regroup the 10 American countries). **Do this BEFORE content authoring (E-07).** See [[project_v1_scope_reassessment]].
+
+Original concern (kept for audit): Two source docs disagree:
 - `07-GAMIFICATION.md §4 A10` says **6** touchable continents, listing them as `Africa, Asia, Europe, North America, South America, Oceania`.
 - `05-FEATURES-V1.md §F3` groups Americas under one "Americas" entry — so 5 inhabited continents total.
 
@@ -297,6 +301,8 @@ CREATE TRIGGER users_updated_at BEFORE UPDATE ON users
 ---
 
 ### OI-15 — API CORS prod branch is permissive
+**[x] RESOLVED (verified 2026-05-31).** Q-02 is implemented: `server.ts` prod branch allows only `corsAllowedOrigins()` (first-party `BRAND.webDomain` + `adminDomain` via `@wandolo/config`, plus `CORS_ALLOWED_ORIGINS` extras, deduped) and origin-less requests (native mobile); unknown origins get `cb(null, false)`. Tested in `server-security.test.ts` (allowed/extra reflected, unknown rejected) + `env.test.ts` (allowlist builder, dedup, whitespace). Original concern below, kept for audit:
+
 **[ ]** `services/api/src/server.ts` registers `@fastify/cors` with `origin: isDev ? true : (origin, cb) => cb(null, true)`. The prod branch accepts every origin — that's NOT a real allowlist.
 
 **Why deferred:** intentional placeholder until Q-02 wires the real allowlist (`https://wandolo.com` + staging + mobile origin-less requests).

@@ -91,7 +91,7 @@ describe.skipIf(!integrationTestsEnabled)('buildProgressStats', () => {
   it('aggregates challenge_results average + total time', async () => {
     const { buildProgressStats } = await import('./progressStats.js');
     const u = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     await testDb()
       .insert(challengeResults)
       .values([

@@ -108,7 +108,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /progress/journal', () => {
 
   it('rejects when no user_progress row exists for the country', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     const res = await authed('POST', user.id, '/progress/journal', {
       countryId: country.id,
     });
@@ -119,7 +119,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /progress/journal', () => {
 
   it('first save → +3 XP, savedToJournal=true, note stored, savedAt set', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     await testDb().insert(userProgress).values({ userId: user.id, countryId: country.id });
 
     const res = await authed('POST', user.id, '/progress/journal', {
@@ -140,7 +140,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /progress/journal', () => {
 
   it('re-saving without removing yields 0 XP (idempotent, savedAt preserved)', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     await testDb().insert(userProgress).values({ userId: user.id, countryId: country.id });
 
     const first = await authed('POST', user.id, '/progress/journal', { countryId: country.id });
@@ -158,7 +158,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /progress/journal', () => {
 
   it('remove=true clears savedToJournal + note + savedAt', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     await testDb().insert(userProgress).values({
       userId: user.id,
       countryId: country.id,
@@ -179,7 +179,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /progress/journal', () => {
 
   it('save-after-remove awards +3 again', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     await testDb().insert(userProgress).values({ userId: user.id, countryId: country.id });
 
     await authed('POST', user.id, '/progress/journal', { countryId: country.id });
@@ -193,7 +193,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /progress/journal', () => {
 
   it('rejects when remove=true is combined with a note', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     await testDb().insert(userProgress).values({ userId: user.id, countryId: country.id });
     const res = await authed('POST', user.id, '/progress/journal', {
       countryId: country.id,
@@ -205,7 +205,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /progress/journal', () => {
 
   it('rejects notes over 100 chars', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     await testDb().insert(userProgress).values({ userId: user.id, countryId: country.id });
     const res = await authed('POST', user.id, '/progress/journal', {
       countryId: country.id,
@@ -218,9 +218,9 @@ describe.skipIf(!integrationTestsEnabled)('POST /progress/journal', () => {
 describe.skipIf(!integrationTestsEnabled)('GET /progress/journal', () => {
   it('returns saved-only countries newest-first', async () => {
     const user = await createUser();
-    const a = await createCountry({ name: 'Argentina', continent: 'Americas' });
-    const b = await createCountry({ name: 'Brazil', continent: 'Americas' });
-    const c = await createCountry({ name: 'Chile', continent: 'Americas' });
+    const a = await createCountry({ name: 'Argentina', continent: 'South America' });
+    const b = await createCountry({ name: 'Brazil', continent: 'South America' });
+    const c = await createCountry({ name: 'Chile', continent: 'South America' });
 
     const t0 = new Date('2026-05-01T00:00:00Z');
     const t1 = new Date('2026-05-02T00:00:00Z');
@@ -283,7 +283,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /progress/journal', () => {
   it('does not leak saves from other users', async () => {
     const me = await createUser();
     const other = await createUser();
-    const c = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const c = await createCountry({ name: 'Brazil', continent: 'South America' });
     await testDb().insert(userProgress).values({
       userId: other.id,
       countryId: c.id,

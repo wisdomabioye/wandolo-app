@@ -49,7 +49,7 @@ describe('getRecentChallengeResults', () => {
           id: '22222222-2222-2222-2222-222222222222',
           code: 'BR',
           name: 'Brazil',
-          continent: 'Americas',
+          continent: 'South America',
           flagUrl: null,
           heroImageUrl: null,
         },

@@ -106,7 +106,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /countries/:id/challenge/submit'
 
   it('scores a perfect 5/5 → 30 XP, bumps perfectScoresCount + challengesCompletedCount', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     const qs = await seedFiveQuestions(country.id);
 
     const body = {
@@ -139,7 +139,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /countries/:id/challenge/submit'
 
   it('scores a 3/5 → 20 XP, no perfect-score bump', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     const qs = await seedFiveQuestions(country.id);
 
     const body = {
@@ -161,7 +161,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /countries/:id/challenge/submit'
 
   it('rejects with VALIDATION_ERROR when a questionId belongs to a different country', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     const otherCountry = await createCountry({ name: 'Japan', continent: 'Asia' });
     const localQs = await seedFiveQuestions(country.id);
     // Swap the last question with one from another country.
@@ -182,7 +182,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /countries/:id/challenge/submit'
 
   it('rejects with VALIDATION_ERROR when a questionId is unknown', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     const qs = await seedFiveQuestions(country.id);
     const answers = qs.slice(0, 4).map((q) => ({ questionId: q.id, answer: q.correctIndex }))
       .concat([{ questionId: '00000000-0000-4000-8000-000000000000', answer: 0 }]);
@@ -195,7 +195,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /countries/:id/challenge/submit'
 
   it('rejects with VALIDATION_ERROR when answer count != 5', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     const qs = await seedFiveQuestions(country.id);
     const res = await authedPost(user.id, `/countries/${country.id}/challenge/submit`, {
       timeSeconds: 30,
@@ -206,7 +206,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /countries/:id/challenge/submit'
 
   it('unlocks an achievement (challenges_completed=1) and adds its XP reward', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     const qs = await seedFiveQuestions(country.id);
     const a5 = await createAchievement({
       slug: 'challenge-accepted',
@@ -251,7 +251,7 @@ describe.skipIf(!integrationTestsEnabled)('anti-cheat (REDIS_URL set)', () => {
     const cache = await import('../../cache.js');
     const spy = vi.spyOn(cache, 'cacheGet').mockResolvedValueOnce(null);
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     const qs = await seedFiveQuestions(country.id);
     const res = await authedPost(user.id, `/countries/${country.id}/challenge/submit`, {
       timeSeconds: 30,
@@ -267,7 +267,7 @@ describe.skipIf(!integrationTestsEnabled)('anti-cheat (REDIS_URL set)', () => {
   it('rejects submission when a questionId is not in the active set', async () => {
     const cache = await import('../../cache.js');
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     const qs = await seedFiveQuestions(country.id);
     // Active set is the first 4 questions + an unrelated id (excludes qs[4]).
     const activeIds = qs.slice(0, 4).map((q) => q.id).concat('decoy-id');
@@ -285,7 +285,7 @@ describe.skipIf(!integrationTestsEnabled)('anti-cheat (REDIS_URL set)', () => {
   it('accepts submission when the active set matches', async () => {
     const cache = await import('../../cache.js');
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     const qs = await seedFiveQuestions(country.id);
     const spy = vi
       .spyOn(cache, 'cacheGet')

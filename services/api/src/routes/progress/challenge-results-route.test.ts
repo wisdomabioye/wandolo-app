@@ -102,7 +102,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /progress/challenge-results', () 
 
   it('returns attempts newest-first with the country summary + ISO date', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
 
     const older = new Date('2026-05-20T10:00:00Z');
     const newer = new Date('2026-05-24T10:00:00Z');
@@ -128,7 +128,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /progress/challenge-results', () 
     expect(body.data.results[1]!.score).toBe(2);
     expect(body.data.results[0]!.completedAt).toBe(newer.toISOString());
     expect(body.data.results[0]!.country.name).toBe('Brazil');
-    expect(body.data.results[0]!.country.continent).toBe('Americas');
+    expect(body.data.results[0]!.country.continent).toBe('South America');
     expect(body.data.results[0]!.country.code).toBe(country.code);
   });
 

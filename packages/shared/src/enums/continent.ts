@@ -1,9 +1,14 @@
-// Per 07-GAMIFICATION.md §4 A10 — exactly 6 continents (Antarctica excluded).
+// Continent model — 7 total, with North & South America as SEPARATE continents
+// (decided 2026-05-31, OI-16). The 6 inhabited ("touchable") continents drive
+// the A10 `continental` achievement (threshold 6); Antarctica has no V1 content.
+// REST Countries' single "Americas" region is split by subregion in the content
+// pipeline (see `content/fetch/sources.ts → resolveContinent`).
 export const CONTINENTS = [
   'Africa',
   'Asia',
   'Europe',
-  'Americas',
+  'North America',
+  'South America',
   'Oceania',
   'Antarctica',
 ] as const;
@@ -15,7 +20,8 @@ export const TOUCHABLE_CONTINENTS = [
   'Africa',
   'Asia',
   'Europe',
-  'Americas',
+  'North America',
+  'South America',
   'Oceania',
 ] as const satisfies readonly Continent[];
 

@@ -170,7 +170,7 @@ describe.skipIf(!integrationTestsEnabled)('PATCH /users/me', () => {
 describe.skipIf(!integrationTestsEnabled)('DELETE /users/me', () => {
   it('soft-deletes the user and cascades downstream rows', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     const ach = await createAchievement({ slug: 'a1' });
 
     const [progress] = await testDb()
@@ -279,7 +279,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /users/me/export', () => {
 
   it('returns the user payload + progress + challenges + achievements', async () => {
     const user = await createUser({ displayName: 'Exporter' });
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     const ach = await createAchievement({ slug: 'first-steps' });
     await testDb().insert(userProgress).values({
       userId: user.id,

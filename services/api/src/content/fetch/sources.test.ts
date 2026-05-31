@@ -50,6 +50,24 @@ describe('mapRestCountries', () => {
     expect(mapRestCountries(restEntry({ region: 'Antarctic' })).continent).toBe('Antarctica');
   });
 
+  it('splits the Americas region by subregion (N/S America)', () => {
+    const continentFor = (subregion: string) =>
+      mapRestCountries(restEntry({ region: 'Americas', subregion })).continent;
+    expect(continentFor('North America')).toBe('North America');
+    expect(continentFor('Central America')).toBe('North America'); // CR
+    expect(continentFor('Caribbean')).toBe('North America'); // JM
+    expect(continentFor('South America')).toBe('South America'); // BR/AR/CL
+  });
+
+  it('throws for an Americas country with a missing/unknown subregion', () => {
+    expect(() =>
+      mapRestCountries(restEntry({ region: 'Americas', subregion: undefined })),
+    ).toThrow(/subregion/i);
+    expect(() =>
+      mapRestCountries(restEntry({ region: 'Americas', subregion: 'Narnia' })),
+    ).toThrow(/subregion/i);
+  });
+
   it('throws (does not silently default) when region is missing/unmapped', () => {
     expect(() => mapRestCountries(restEntry({ region: undefined }))).toThrow(/region/i);
     expect(() => mapRestCountries(restEntry({ region: 'Middle-earth' }))).toThrow(/region/i);

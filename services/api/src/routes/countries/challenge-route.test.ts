@@ -94,7 +94,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /countries/:id/challenge', () => 
 
   it('returns 5 questions with the correct difficulty split and no correctIndex', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     await seedDifficulties(country.id);
 
     const res = await authedGet(user.id, `/countries/${country.id}/challenge`);
@@ -118,7 +118,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /countries/:id/challenge', () => 
       code: 'BR',
       code3: 'BRA',
       name: 'Brazil',
-      continent: 'Americas',
+      continent: 'South America',
     });
     await seedDifficulties(country.id);
     const res = await authedGet(user.id, '/countries/BR/challenge');
@@ -134,7 +134,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /countries/:id/challenge', () => 
 
   it('deprioritizes questions seen in recent attempts', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     await seedDifficulties(country.id);
 
     // Record a fake attempt seeding 5 IDs into history.
@@ -164,7 +164,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /countries/:id/challenge', () => 
 
   it('skips inactive questions', async () => {
     const user = await createUser();
-    const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
+    const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     await seedDifficulties(country.id);
     // Deactivate all difficulty-3 questions; route should 404 (can't satisfy
     // CHALLENGE_QUESTION_COUNT once we lose 3 questions from the pool of 11

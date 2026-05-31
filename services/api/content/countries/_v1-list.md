@@ -47,19 +47,19 @@ high-recognition and under-represented countries, per `05-FEATURES-V1 §F3`.
 | TR | Türkiye | Asia | ☐ |
 | IL | Israel | Asia | ☐ |
 | NP | Nepal | Asia | ☐ |
-| US | United States | Americas | ☐ |
-| CA | Canada | Americas | ☐ |
-| MX | Mexico | Americas | ☐ |
-| BR | Brazil | Americas | ✶ |
-| AR | Argentina | Americas | ☐ |
-| CO | Colombia | Americas | ☐ |
-| PE | Peru | Americas | ☐ |
-| CL | Chile | Americas | ☐ |
-| JM | Jamaica | Americas | ☐ |
-| CR | Costa Rica | Americas | ☐ |
+| US | United States | North America | ☐ |
+| CA | Canada | North America | ☐ |
+| MX | Mexico | North America | ☐ |
+| JM | Jamaica | North America | ☐ |
+| CR | Costa Rica | North America | ☐ |
+| BR | Brazil | South America | ✶ |
+| AR | Argentina | South America | ☐ |
+| CO | Colombia | South America | ☐ |
+| PE | Peru | South America | ☐ |
+| CL | Chile | South America | ☐ |
 | AU | Australia | Oceania | ✶ |
 | NZ | New Zealand | Oceania | ☐ |
 | FJ | Fiji | Oceania | ☐ |
 | PG | Papua New Guinea | Oceania | ☐ |
 
-**Total: 50** — Africa 11 · Europe 13 · Asia 12 · Americas 10 · Oceania 4.
+**Total: 50** — Africa 11 · Europe 13 · Asia 12 · North America 5 · South America 5 · Oceania 4.
