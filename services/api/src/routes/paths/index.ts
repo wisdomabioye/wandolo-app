@@ -17,7 +17,7 @@ import {
   type PathDetailResponse,
   type PathWithProgress,
   type PathsListResponse,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { cacheGet, cacheSet } from '../../cache.js';
 import { db } from '../../db/client.js';
 import { countries } from '../../db/schema/countries.js';

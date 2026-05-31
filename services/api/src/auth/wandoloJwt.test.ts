@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { resetEnvCache } from '../config/env.js';
 import {
   JWT_EXPIRES_IN,
-  signRoamerToken,
-  verifyRoamerToken,
-} from './roamerJwt.js';
+  signWandoloToken,
+  verifyWandoloToken,
+} from './wandoloJwt.js';
 
 // Tests use a deterministic JWT_SECRET so signed tokens are reproducible.
 const TEST_SECRET = 'test-jwt-secret-must-be-at-least-32-chars';
@@ -19,14 +19,14 @@ afterEach(() => {
   resetEnvCache();
 });
 
-describe('signRoamerToken / verifyRoamerToken round-trip', () => {
+describe('signWandoloToken / verifyWandoloToken round-trip', () => {
   it('signs and verifies a valid payload', () => {
-    const token = signRoamerToken({
+    const token = signWandoloToken({
       id: '11111111-2222-3333-4444-555555555555',
       email: 'a@b.com',
       authProvider: 'google',
     });
-    const result = verifyRoamerToken(token);
+    const result = verifyWandoloToken(token);
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.payload.id).toBe('11111111-2222-3333-4444-555555555555');
@@ -38,20 +38,20 @@ describe('signRoamerToken / verifyRoamerToken round-trip', () => {
   });
 
   it('accepts null email (anonymous user)', () => {
-    const token = signRoamerToken({
+    const token = signWandoloToken({
       id: '11111111-2222-3333-4444-555555555555',
       email: null,
       authProvider: 'anonymous',
     });
-    const result = verifyRoamerToken(token);
+    const result = verifyWandoloToken(token);
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.payload.email).toBeNull();
   });
 
   it('uses the configured 30d expiry', () => {
     expect(JWT_EXPIRES_IN).toBe('30d');
-    const token = signRoamerToken({ id: 'x', email: null, authProvider: 'anonymous' });
-    const result = verifyRoamerToken(token);
+    const token = signWandoloToken({ id: 'x', email: null, authProvider: 'anonymous' });
+    const result = verifyWandoloToken(token);
     expect(result.ok).toBe(true);
     if (result.ok) {
       const lifetime = result.payload.exp - result.payload.iat;
@@ -62,9 +62,9 @@ describe('signRoamerToken / verifyRoamerToken round-trip', () => {
   });
 });
 
-describe('verifyRoamerToken rejections', () => {
+describe('verifyWandoloToken rejections', () => {
   it('returns { ok: false, reason: "invalid" } for a malformed token', () => {
-    const result = verifyRoamerToken('not-a-token');
+    const result = verifyWandoloToken('not-a-token');
     expect(result).toEqual({ ok: false, reason: 'invalid' });
   });
 
@@ -73,7 +73,7 @@ describe('verifyRoamerToken rejections', () => {
       algorithm: 'HS256',
       expiresIn: '30d',
     });
-    expect(verifyRoamerToken(foreign)).toEqual({ ok: false, reason: 'invalid' });
+    expect(verifyWandoloToken(foreign)).toEqual({ ok: false, reason: 'invalid' });
   });
 
   it('returns "expired" for an expired token', () => {
@@ -83,7 +83,7 @@ describe('verifyRoamerToken rejections', () => {
       TEST_SECRET,
       { algorithm: 'HS256', expiresIn: -1 },
     );
-    expect(verifyRoamerToken(expired)).toEqual({ ok: false, reason: 'expired' });
+    expect(verifyWandoloToken(expired)).toEqual({ ok: false, reason: 'expired' });
   });
 
   it('returns "invalid" for a token with the wrong algorithm', () => {
@@ -91,6 +91,6 @@ describe('verifyRoamerToken rejections', () => {
     const noneAlg = jwt.sign({ id: 'x', email: null, authProvider: 'anonymous' }, '', {
       algorithm: 'none',
     });
-    expect(verifyRoamerToken(noneAlg)).toEqual({ ok: false, reason: 'invalid' });
+    expect(verifyWandoloToken(noneAlg)).toEqual({ ok: false, reason: 'invalid' });
   });
 });

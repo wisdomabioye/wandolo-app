@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHALLENGE_TIME_LIMIT_SECONDS } from '@roamer/shared';
+import { CHALLENGE_TIME_LIMIT_SECONDS } from '@wandolo/shared';
 import {
   TIMER_DANGER_AT_SECONDS,
   TIMER_WARNING_AT_SECONDS,

@@ -10,7 +10,7 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import { useQueryClient } from '@tanstack/react-query';
-import { formatNumber } from '@roamer/shared';
+import { formatNumber } from '@wandolo/shared';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Confetti } from '@/components/confetti';

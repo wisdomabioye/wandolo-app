@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { ChallengeQuestionPublic } from '@roamer/shared';
+import type { ChallengeQuestionPublic } from '@wandolo/shared';
 import {
   UNANSWERED,
   sanitizeAnswersForSubmit,

@@ -23,7 +23,7 @@ import {
   XP_RULES,
   calculateLevel,
   levelUpResult,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { cacheDelete } from '../../cache.js';
 import { db } from '../../db/client.js';
 import { countries } from '../../db/schema/countries.js';

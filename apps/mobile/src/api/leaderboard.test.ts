@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { LEADERBOARD_PATHS } from '@roamer/shared';
+import { LEADERBOARD_PATHS } from '@wandolo/shared';
 import { getLeaderboard } from './leaderboard';
 
 const BASE = 'http://t';

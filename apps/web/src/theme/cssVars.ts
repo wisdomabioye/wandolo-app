@@ -1,4 +1,4 @@
-// Bridges the shared `@roamer/tokens` palette into CSS custom properties so
+// Bridges the shared `@wandolo/tokens` palette into CSS custom properties so
 // the web app's Tailwind theme reads the SAME hex values as mobile — the only
 // place raw colors live is the tokens package (no hardcoding/drift on web).
 //
@@ -6,7 +6,7 @@
 // `--app-*` variables via `@theme inline`; `installThemeSync` sets them on
 // :root and flips light/dark with the OS preference.
 
-import { colors } from '@roamer/tokens';
+import { colors } from '@wandolo/tokens';
 
 type Scheme = (typeof colors)['light'];
 

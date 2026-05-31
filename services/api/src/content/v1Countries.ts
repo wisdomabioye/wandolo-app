@@ -7,7 +7,7 @@
 // (the spec's editorial "Other" bucket — IS, MG — is folded into the real
 // continent each belongs to).
 
-import { CONTINENTS, type Continent } from '@roamer/shared';
+import { CONTINENTS, type Continent } from '@wandolo/shared';
 
 export interface V1Country {
   /** ISO 3166-1 alpha-2, uppercase. */

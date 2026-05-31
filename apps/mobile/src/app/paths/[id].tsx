@@ -7,7 +7,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useUnistyles } from 'react-native-unistyles';
 import { Image } from 'expo-image';
 import { Check, Circle, Lock } from 'lucide-react-native';
-import type { PathCountry } from '@roamer/shared';
+import type { PathCountry } from '@wandolo/shared';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { ErrorState } from '@/components/error-state';

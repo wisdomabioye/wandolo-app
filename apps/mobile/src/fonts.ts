@@ -1,6 +1,6 @@
 // Custom font loading. Per D-02 spec — Instrument Serif (display), Geist
 // (body), Geist Mono (code/numerics). Font family strings live in
-// `@roamer/tokens` (typography.fonts.{display,body,mono}); this module is
+// `@wandolo/tokens` (typography.fonts.{display,body,mono}); this module is
 // responsible only for telling Expo where the .ttf files are on disk.
 //
 // ─── Placeholder state ────────────────────────────────────────────────────
@@ -8,7 +8,7 @@
 // content assets, not code). When you have them:
 //
 //   1. Drop the files into `assets/fonts/` with the EXACT filenames listed
-//      in `FONT_MAP` below — they must match `@roamer/tokens` fontFamily
+//      in `FONT_MAP` below — they must match `@wandolo/tokens` fontFamily
 //      strings.
 //   2. Uncomment the FONT_MAP entries so `useFonts` actually loads them.
 //
@@ -20,7 +20,7 @@ import { useFonts as useExpoFonts } from 'expo-font';
 
 /**
  * Font filename → require() pair. Filenames intentionally match the
- * `fontFamily` strings in `@roamer/tokens/typography.fonts.*`.
+ * `fontFamily` strings in `@wandolo/tokens/typography.fonts.*`.
  *
  * Uncomment the entries when the .ttf files land in `assets/fonts/`.
  */

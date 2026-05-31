@@ -4,8 +4,8 @@
 
 import type { FastifyPluginAsync } from 'fastify';
 import { and, eq } from 'drizzle-orm';
-import { OAuthLoginRequestSchema, AUTH_PATHS } from '@roamer/shared';
-import { signRoamerToken } from '../../auth/roamerJwt.js';
+import { OAuthLoginRequestSchema, AUTH_PATHS } from '@wandolo/shared';
+import { signWandoloToken } from '../../auth/wandoloJwt.js';
 import { db } from '../../db/client.js';
 import { users } from '../../db/schema/users.js';
 import { AppError } from '../../plugins/errorHandler.js';
@@ -54,7 +54,7 @@ const loginRoute: FastifyPluginAsync<LoginRouteOptions> = async (fastify, opts) 
     }
     // Existing row: don't overwrite name/avatar — user may have customized.
 
-    const token = signRoamerToken({
+    const token = signWandoloToken({
       id: row.id,
       email: row.email,
       authProvider: row.authProvider,

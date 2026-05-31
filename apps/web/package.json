@@ -1,5 +1,5 @@
 {
-  "name": "@roamer/web",
+  "name": "@wandolo/web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -14,16 +14,16 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@roamer/config": "workspace:*",
-    "@roamer/shared": "workspace:*",
-    "@roamer/tokens": "workspace:*",
+    "@wandolo/config": "workspace:*",
+    "@wandolo/shared": "workspace:*",
+    "@wandolo/tokens": "workspace:*",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.15.1"
   },
   "devDependencies": {
-    "@roamer/eslint-config": "workspace:*",
-    "@roamer/typescript-config": "workspace:*",
+    "@wandolo/eslint-config": "workspace:*",
+    "@wandolo/typescript-config": "workspace:*",
     "@tailwindcss/vite": "^4.3.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",

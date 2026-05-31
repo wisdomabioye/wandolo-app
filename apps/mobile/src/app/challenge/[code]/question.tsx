@@ -18,7 +18,7 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import * as Haptics from 'expo-haptics';
-import { CHALLENGE_QUESTION_COUNT } from '@roamer/shared';
+import { CHALLENGE_QUESTION_COUNT } from '@wandolo/shared';
 import { AnswerCard } from '@/components/answer-card';
 import { ChallengeTimer } from '@/components/challenge-timer';
 import { ErrorState } from '@/components/error-state';

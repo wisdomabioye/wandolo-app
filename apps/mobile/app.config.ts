@@ -12,9 +12,9 @@ import type { ExpoConfig, ConfigContext } from 'expo/config';
 
 // Synced from packages/config/src/brand.ts — DO NOT edit independently.
 const BRAND_LOCAL = {
-  appName: 'Roamer',
-  appId: 'app.roamer.mobile',
-  deepLinkScheme: 'roamer',
+  appName: 'Wandolo',
+  appId: 'app.wandolo.mobile',
+  deepLinkScheme: 'wandolo',
 } as const;
 
 // Saffron & Slate palette — Persimmon is the brand-primary used for splash bg.
@@ -23,7 +23,7 @@ const SPLASH_BACKGROUND = '#E15A1F';
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: BRAND_LOCAL.appName,
-  slug: 'roamer',
+  slug: 'wandolo',
   version: '1.0.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',

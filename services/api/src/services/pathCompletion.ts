@@ -7,7 +7,7 @@
 // only one row + one XP grant lands.
 
 import { and, eq, inArray, sql } from 'drizzle-orm';
-import { XP_RULES, calculateLevel } from '@roamer/shared';
+import { XP_RULES, calculateLevel } from '@wandolo/shared';
 import { db } from '../db/client.js';
 import { learningPaths } from '../db/schema/learningPaths.js';
 import { pathCompletions } from '../db/schema/pathCompletions.js';

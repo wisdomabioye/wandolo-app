@@ -5,7 +5,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { diffEnvKeys, formatEnvDiff } from '@roamer/shared/env';
+import { diffEnvKeys, formatEnvDiff } from '@wandolo/shared/env';
 
 const ROOT = process.cwd();
 const ENV_PATH = path.join(ROOT, '.env');

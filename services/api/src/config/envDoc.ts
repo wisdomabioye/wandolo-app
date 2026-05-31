@@ -4,7 +4,7 @@
 // `EnvDoc<Env>` type forces every key to be present), and drift between this
 // map and `.env.example` is caught by `envExample.test.ts`.
 
-import type { EnvDoc } from '@roamer/shared/env';
+import type { EnvDoc } from '@wandolo/shared/env';
 import type { Env } from './env';
 
 export const ENV_SECTIONS: EnvDoc<Env> = {
@@ -28,7 +28,7 @@ export const ENV_SECTIONS: EnvDoc<Env> = {
   DATABASE_URL_TEST: {
     section: 'Database',
     comment:
-      'Integration tests use this (loaded by vitest.config.ts). Local convention:\n`roamer_test` database on the same Postgres instance as DATABASE_URL.',
+      'Integration tests use this (loaded by vitest.config.ts). Local convention:\n`wandolo_test` database on the same Postgres instance as DATABASE_URL.',
   },
 
   REDIS_URL: {
@@ -40,7 +40,7 @@ export const ENV_SECTIONS: EnvDoc<Env> = {
   JWT_SECRET: {
     section: 'Auth (Phase C — per ADR-0002: Google + Apple OAuth + self-issued JWT)',
     comment:
-      'Roamer issues its own JWT. Generate per env: `openssl rand -base64 32`.\nRequired for the API to issue or verify tokens.',
+      'Wandolo issues its own JWT. Generate per env: `openssl rand -base64 32`.\nRequired for the API to issue or verify tokens.',
   },
   GOOGLE_IOS_CLIENT_ID: {
     section: 'Auth (Phase C — per ADR-0002: Google + Apple OAuth + self-issued JWT)',

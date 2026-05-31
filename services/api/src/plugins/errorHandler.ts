@@ -11,7 +11,7 @@ import {
   type ErrorBody,
   type ErrorCode,
   HTTP_STATUS_FOR_ERROR,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { reportError } from '../observability/errorReporter.js';
 
 const isDev = process.env.NODE_ENV !== 'production';

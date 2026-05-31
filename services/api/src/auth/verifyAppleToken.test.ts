@@ -9,8 +9,8 @@ import {
 
 // Apple's documented issuer.
 const APPLE_ISSUER = 'https://appleid.apple.com';
-// Roamer's Apple Service ID (configured for tests).
-const TEST_SERVICE_ID = 'app.roamer.signin';
+// Wandolo's Apple Service ID (configured for tests).
+const TEST_SERVICE_ID = 'app.wandolo.signin';
 
 // Fake PEM private key for the env loader to accept the config block.
 // `verifyAppleToken` reads APPLE_SERVICE_ID; the private key is unused at

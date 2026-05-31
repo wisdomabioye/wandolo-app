@@ -10,7 +10,7 @@ import type {
   ChallengeResponse,
   ChallengeSubmitRequest,
   ChallengeSubmitResponse,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { getChallenge, submitChallenge } from '../../api/challenge';
 import { readToken } from '../../auth/token';
 import { useToastStore } from '../../stores/toast';

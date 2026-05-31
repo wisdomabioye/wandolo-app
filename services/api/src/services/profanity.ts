@@ -2,7 +2,7 @@
 // future: usernames, journal notes if surfaced socially).
 //
 // V1 stub: accepts everything. A real implementation (Z-phase) will likely
-// wrap `bad-words` + a small Roamer-curated denylist. Keeping the call
+// wrap `bad-words` + a small Wandolo-curated denylist. Keeping the call
 // site contract intact today lets the future wiring drop in without a
 // route-handler change.
 

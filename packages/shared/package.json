@@ -1,5 +1,5 @@
 {
-  "name": "@roamer/shared",
+  "name": "@wandolo/shared",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -23,7 +23,7 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
-    "@roamer/typescript-config": "workspace:*",
+    "@wandolo/typescript-config": "workspace:*",
     "@vitest/coverage-v8": "^4.1.7",
     "typescript": "5.9.2",
     "vitest": "^4.1.7"

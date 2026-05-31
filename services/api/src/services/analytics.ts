@@ -2,10 +2,10 @@
 // request logger so events are visible in pino output; a future stage
 // swaps in a real PostHog server-side adapter without changing call sites.
 //
-// Strict typing per `@roamer/shared/analytics/events.ts`.
+// Strict typing per `@wandolo/shared/analytics/events.ts`.
 
 import type { FastifyRequest } from 'fastify';
-import type { AnalyticsEventProps } from '@roamer/shared';
+import type { AnalyticsEventProps } from '@wandolo/shared';
 
 export interface ApiAnalyticsAdapter {
   <K extends keyof AnalyticsEventProps>(

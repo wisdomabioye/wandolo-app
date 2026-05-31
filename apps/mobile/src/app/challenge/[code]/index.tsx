@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
-import { CHALLENGE_QUESTION_COUNT, CHALLENGE_TIME_LIMIT_SECONDS } from '@roamer/shared';
+import { CHALLENGE_QUESTION_COUNT, CHALLENGE_TIME_LIMIT_SECONDS } from '@wandolo/shared';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { ErrorState } from '@/components/error-state';

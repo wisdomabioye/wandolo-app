@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { PATHS_PATHS } from '@roamer/shared';
+import { PATHS_PATHS } from '@wandolo/shared';
 import { getPathDetail, getPathsList } from './paths';
 
 const BASE = 'http://t';

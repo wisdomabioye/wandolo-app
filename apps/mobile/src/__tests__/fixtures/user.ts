@@ -1,7 +1,7 @@
 // Shared `User` fixture for tests. Single source so adding/removing fields
 // on `UserSchema` only requires updating this file once.
 
-import type { User } from '@roamer/shared';
+import type { User } from '@wandolo/shared';
 
 export const fakeUser = (overrides: Partial<User> = {}): User => ({
   id: 'u1',

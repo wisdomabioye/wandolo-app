@@ -13,7 +13,7 @@ import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import { Clock } from 'lucide-react-native';
-import { CONTINENTS, type Continent } from '@roamer/shared';
+import { CONTINENTS, type Continent } from '@wandolo/shared';
 import { CountryListCard } from '@/components/cards/country-list-card';
 import { Chip } from '@/components/chip';
 import { EmptyState } from '@/components/empty-state';

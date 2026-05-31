@@ -1,4 +1,4 @@
-// Roamer JWT lives in expo-secure-store. Per Q-03 — never in MMKV, never
+// Wandolo JWT lives in expo-secure-store. Per Q-03 — never in MMKV, never
 // in plain AsyncStorage.
 
 import * as SecureStore from 'expo-secure-store';

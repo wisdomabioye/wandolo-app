@@ -161,7 +161,7 @@ export function SignInPromptModal({
 function messageFromError(err: unknown): string {
   if (err instanceof ApiError) {
     if (err.code === 'ACCOUNT_ALREADY_LINKED') {
-      return 'This account is already linked to another Roamer user.';
+      return 'This account is already linked to another Wandolo user.';
     }
     return err.message;
   }

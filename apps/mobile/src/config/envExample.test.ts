@@ -4,7 +4,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { serializeEnvExample, diffEnvKeys } from '@roamer/shared/env';
+import { serializeEnvExample, diffEnvKeys } from '@wandolo/shared/env';
 import { EnvSchema } from './env';
 import { ENV_EXAMPLE_HEADER, ENV_SECTIONS } from './envDoc';
 

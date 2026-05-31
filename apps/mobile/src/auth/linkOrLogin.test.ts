@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AUTH_PATHS } from '@roamer/shared';
+import { AUTH_PATHS } from '@wandolo/shared';
 import { fakeUser } from '../__tests__/fixtures/user';
 
 const mmkvStorage = new Map<string, string | boolean>();

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CONTINENTS } from '@roamer/shared';
+import { CONTINENTS } from '@wandolo/shared';
 import { V1_COUNTRIES, V1_COUNTRY_COUNT, v1CountByContinent } from './v1Countries.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));

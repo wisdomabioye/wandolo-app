@@ -4,7 +4,7 @@
 import { Image } from 'expo-image';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
-import type { AchievementTier } from '@roamer/shared';
+import type { AchievementTier } from '@wandolo/shared';
 import { Card } from '../card';
 import { Title3, Caption } from '../typography';
 

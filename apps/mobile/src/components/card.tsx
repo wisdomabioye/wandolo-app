@@ -7,7 +7,7 @@
 //     with a subtle shadow.
 //   - `onPress` opt-in: when provided, the card becomes a Pressable with
 //     `accessibilityRole="button"` and pressed-opacity feedback.
-//   - All visual values come from `@roamer/tokens` — no inline literals.
+//   - All visual values come from `@wandolo/tokens` — no inline literals.
 
 import { forwardRef } from 'react';
 import {
@@ -18,7 +18,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
-import { shadows } from '@roamer/tokens';
+import { shadows } from '@wandolo/tokens';
 
 export type CardPadding = 'none' | 'sm' | 'base' | 'lg';
 export type CardElevation = 'flat' | 'raised';

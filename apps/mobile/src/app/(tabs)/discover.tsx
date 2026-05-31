@@ -16,7 +16,7 @@ import {
   Sailboat,
   Snowflake,
 } from 'lucide-react-native';
-import { CONTINENTS, type Continent } from '@roamer/shared';
+import { CONTINENTS, type Continent } from '@wandolo/shared';
 import { DiscoveryCard } from '@/components/cards/discovery-card';
 import { CountryListCard } from '@/components/cards/country-list-card';
 import { ContinentTile } from '@/components/continent-tile';

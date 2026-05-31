@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, TextInput, View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
-import { JOURNAL_NOTE_MAX } from '@roamer/shared';
+import { JOURNAL_NOTE_MAX } from '@wandolo/shared';
 import { Button } from './button';
 import { Card } from './card';
 import { Body, Caption, Title2 } from './typography';

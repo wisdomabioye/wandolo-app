@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AUTH_PATHS } from '@roamer/shared';
+import { AUTH_PATHS } from '@wandolo/shared';
 import { ApiError, getMe, patchUpgrade, postAnonymous, postLogin } from './api';
 
 const TEST_BASE = 'http://test.local';

@@ -10,7 +10,7 @@ import {
   breakpoints,
 } from './tokens';
 
-describe('Saffron & Slate palette (Roamer-wireframe/tokens.jsx)', () => {
+describe('Saffron & Slate palette (Wandolo-wireframe/tokens.jsx)', () => {
   it('persimmon brand primary is #E15A1F (light)', () => {
     expect(colors.light.brand.primary).toBe('#E15A1F');
   });

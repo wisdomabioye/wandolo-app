@@ -2,7 +2,7 @@ import Fastify from 'fastify';
 import jwt from 'jsonwebtoken';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { resetEnvCache } from '../config/env.js';
-import { signRoamerToken } from '../auth/roamerJwt.js';
+import { signWandoloToken } from '../auth/wandoloJwt.js';
 import authenticatePlugin, {
   _extractBearer,
   _optionalAuth,
@@ -100,7 +100,7 @@ describe('authenticate plugin (Fastify integration)', () => {
   });
 
   it('decorates request.user when token is valid', async () => {
-    const token = signRoamerToken({
+    const token = signWandoloToken({
       id: '11111111-2222-3333-4444-555555555555',
       email: 'alice@example.com',
       authProvider: 'google',
@@ -148,7 +148,7 @@ describe('authenticate plugin (Fastify integration)', () => {
   });
 
   it('authenticateOptional: valid token → request.user populated', async () => {
-    const token = signRoamerToken({
+    const token = signWandoloToken({
       id: '22222222-2222-3333-4444-555555555555',
       email: null,
       authProvider: 'anonymous',

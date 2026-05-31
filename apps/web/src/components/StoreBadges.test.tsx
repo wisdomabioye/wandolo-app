@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { BRAND } from '@roamer/config';
+import { BRAND } from '@wandolo/config';
 import { StoreBadges } from './StoreBadges';
 
 describe('StoreBadges', () => {

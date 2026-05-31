@@ -2,7 +2,7 @@
 // shared `CountrySummary` embed shape. One mapper so every list endpoint that
 // embeds a country emits an identical, schema-validated shape.
 
-import type { Continent, CountrySummary } from '@roamer/shared';
+import type { Continent, CountrySummary } from '@wandolo/shared';
 
 /** Minimal column set every caller already has on its joined country row. */
 export interface CountrySummarySource {

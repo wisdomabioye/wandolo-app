@@ -1,4 +1,4 @@
-// Integration tests for /countries routes. Real DB (roamer_test), Redis
+// Integration tests for /countries routes. Real DB (wandolo_test), Redis
 // cache mocked (cache stays opt-in via REDIS_URL — tests run without it).
 
 import type { FastifyInstance } from 'fastify';
@@ -229,7 +229,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /countries/:id', () => {
   });
 
   it('includes userProgress overlay when authenticated', async () => {
-    const { signRoamerToken } = await import('../../auth/roamerJwt.js');
+    const { signWandoloToken } = await import('../../auth/wandoloJwt.js');
     const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
     const user = await createUser();
     await testDb().insert(userProgress).values({
@@ -238,7 +238,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /countries/:id', () => {
       completed: true,
     });
 
-    const token = signRoamerToken({
+    const token = signWandoloToken({
       id: user.id,
       email: null,
       authProvider: 'anonymous',
@@ -256,11 +256,11 @@ describe.skipIf(!integrationTestsEnabled)('GET /countries/:id', () => {
   });
 
   it('authenticated user without progress → userProgress is null', async () => {
-    const { signRoamerToken } = await import('../../auth/roamerJwt.js');
+    const { signWandoloToken } = await import('../../auth/wandoloJwt.js');
     const country = await createCountry({ name: 'Brazil', continent: 'Americas' });
     const user = await createUser();
 
-    const token = signRoamerToken({
+    const token = signWandoloToken({
       id: user.id,
       email: null,
       authProvider: 'anonymous',

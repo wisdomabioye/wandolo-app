@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Achievement } from '@roamer/shared';
+import type { Achievement } from '@wandolo/shared';
 import { isCriteriaMet, newlyUnlocked, type UserStatsSnapshot } from './achievementCheck.js';
 
 function ach(partial: Partial<Achievement> & Pick<Achievement, 'criteria'>): Achievement {

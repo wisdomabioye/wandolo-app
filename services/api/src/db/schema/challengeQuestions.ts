@@ -32,8 +32,8 @@ import {
   uniqueIndex,
   check,
 } from 'drizzle-orm/pg-core';
-import { ALL_QUESTION_TYPES } from '@roamer/shared';
-import type { QuestionType } from '@roamer/shared';
+import { ALL_QUESTION_TYPES } from '@wandolo/shared';
+import type { QuestionType } from '@wandolo/shared';
 import { countries } from './countries.js';
 
 const questionTypeList = sql.raw(

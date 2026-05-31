@@ -9,7 +9,7 @@ import type {
   ProgressStatsResponse,
   UpdateUserMeRequest,
   UserResponse,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { getProgressStats } from '../../api/progressStats';
 import { deleteUserMe, patchUserMe } from '../../api/users';
 import { readToken } from '../../auth/token';

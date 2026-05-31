@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { USERS_PATHS } from '@roamer/shared';
+import { USERS_PATHS } from '@wandolo/shared';
 import { deleteUserMe, patchUserMe } from './users';
 
 const BASE = 'http://t';

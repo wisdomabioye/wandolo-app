@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { BRAND } from '@roamer/config';
+import { BRAND } from '@wandolo/config';
 import { Hero } from './Hero';
 
 describe('Hero', () => {

@@ -1,5 +1,5 @@
 {
-  "name": "@roamer/config",
+  "name": "@wandolo/config",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,7 +16,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
-    "@roamer/typescript-config": "workspace:*",
+    "@wandolo/typescript-config": "workspace:*",
     "@vitest/coverage-v8": "^4.1.7",
     "typescript": "5.9.2",
     "vitest": "^4.1.7"

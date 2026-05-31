@@ -4,7 +4,7 @@
 // overlay is included whenever a session exists.
 
 import { useQuery } from '@tanstack/react-query';
-import type { CountryDetailResponse } from '@roamer/shared';
+import type { CountryDetailResponse } from '@wandolo/shared';
 import { getCountryDetail } from '../../api/countries';
 import { readToken } from '../../auth/token';
 import { queryKeys } from '../keys';

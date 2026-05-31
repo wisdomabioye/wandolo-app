@@ -1,7 +1,7 @@
 // Cached user row + isAnonymous flag. MMKV-backed (encrypted), non-sensitive.
 // Re-validated against /auth/me on every cold start (F-16).
 
-import type { User } from '@roamer/shared';
+import type { User } from '@wandolo/shared';
 import { mmkv } from '../storage/mmkv';
 import { MMKV_KEYS } from '../storage/keys';
 

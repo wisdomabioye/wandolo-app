@@ -1,7 +1,7 @@
 // React Query hook for GET /achievements. Per I-07 + I-10.
 
 import { useQuery } from '@tanstack/react-query';
-import type { AchievementsListResponse } from '@roamer/shared';
+import type { AchievementsListResponse } from '@wandolo/shared';
 import { getAchievements } from '../../api/achievements';
 import { readToken } from '../../auth/token';
 import { queryKeys } from '../keys';

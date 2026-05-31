@@ -26,7 +26,7 @@ import {
   USERS_PATHS,
   UpdateUserMeRequestSchema,
   type UserResponse,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { db } from '../../db/client.js';
 import { achievements as achievementsTable } from '../../db/schema/achievements.js';
 import { challengeResults } from '../../db/schema/challengeResults.js';

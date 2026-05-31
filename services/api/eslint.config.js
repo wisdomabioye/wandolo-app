@@ -1,4 +1,4 @@
-import { config } from '@roamer/eslint-config/base';
+import { config } from '@wandolo/eslint-config/base';
 
 /** @type {import('eslint').Linter.Config[]} */
 export default [

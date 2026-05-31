@@ -14,7 +14,7 @@ import { redis } from '../db/client.js';
 import {
   ANONYMOUS_PROVIDER,
   type LeaderboardScope,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 
 export const LEADERBOARD_GLOBAL_KEY = 'leaderboard:global';
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { PROGRESS_PATHS } from '@roamer/shared';
+import { PROGRESS_PATHS } from '@wandolo/shared';
 import { getProgressStats } from './progressStats';
 
 const BASE = 'http://t';

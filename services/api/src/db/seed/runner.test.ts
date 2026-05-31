@@ -103,7 +103,7 @@ describe('resolveDatabaseUrl', () => {
 describe('loadContent', () => {
   let dir: string;
   beforeAll(() => {
-    dir = mkdtempSync(path.join(tmpdir(), 'roamer-seed-'));
+    dir = mkdtempSync(path.join(tmpdir(), 'wandolo-seed-'));
   });
   afterAll(() => {
     rmSync(dir, { recursive: true, force: true });
@@ -129,7 +129,7 @@ describe('loadContent', () => {
 describe('loadCountryYamls', () => {
   let cdir: string;
   beforeAll(() => {
-    cdir = mkdtempSync(path.join(tmpdir(), 'roamer-countries-'));
+    cdir = mkdtempSync(path.join(tmpdir(), 'wandolo-countries-'));
   });
   afterAll(() => {
     rmSync(cdir, { recursive: true, force: true });
@@ -149,7 +149,7 @@ describe('loadCountryYamls', () => {
   });
 
   it('throws with the filename on a malformed YAML', async () => {
-    const bad = mkdtempSync(path.join(tmpdir(), 'roamer-bad-'));
+    const bad = mkdtempSync(path.join(tmpdir(), 'wandolo-bad-'));
     writeFileSync(path.join(bad, 'broken.yaml'), ':\n  - [unclosed');
     await expect(loadCountryYamls(bad)).rejects.toThrow(/broken\.yaml/);
     rmSync(bad, { recursive: true, force: true });
@@ -171,7 +171,7 @@ describe.skipIf(!integrationTestsEnabled)('run', () => {
   });
 
   beforeEach(() => {
-    dir = mkdtempSync(path.join(tmpdir(), 'roamer-seed-run-'));
+    dir = mkdtempSync(path.join(tmpdir(), 'wandolo-seed-run-'));
     mkdirSync(dir, { recursive: true });
   });
 

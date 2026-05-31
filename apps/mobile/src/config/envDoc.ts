@@ -2,7 +2,7 @@
 // for section headers + onboarding comments in `apps/mobile/.env.example`.
 // TypeScript enforces completeness via `EnvDoc<Env>`.
 
-import type { EnvDoc } from '@roamer/shared/env';
+import type { EnvDoc } from '@wandolo/shared/env';
 import type { Env } from './env';
 
 const HEADER_LINES = [

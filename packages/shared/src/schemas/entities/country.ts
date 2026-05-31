@@ -5,7 +5,7 @@
 //   - `difficultyLevel` range 1-3 (DB has no CHECK, per B-03 design)
 //
 // jsonb shape schemas live alongside the row schemas so the contract is
-// readable in one place. Mirrors the type aliases in @roamer/shared/types/country.
+// readable in one place. Mirrors the type aliases in @wandolo/shared/types/country.
 
 import { z } from 'zod';
 import { CONTINENTS } from '../../enums/continent';

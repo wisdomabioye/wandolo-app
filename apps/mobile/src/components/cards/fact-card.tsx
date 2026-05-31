@@ -2,7 +2,7 @@
 // Category overline + content body, optional title.
 
 import { useUnistyles } from 'react-native-unistyles';
-import type { FactCategory } from '@roamer/shared';
+import type { FactCategory } from '@wandolo/shared';
 import { Card } from '../card';
 import { Body, Overline, Title3 } from '../typography';
 

@@ -16,7 +16,7 @@ import { userProgress } from '../../db/schema/userProgress.js';
 const TEST_JWT_SECRET = 'test-jwt-secret-must-be-at-least-32-chars';
 
 let app: FastifyInstance;
-let signRoamerToken!: (typeof import('../../auth/roamerJwt.js'))['signRoamerToken'];
+let signWandoloToken!: (typeof import('../../auth/wandoloJwt.js'))['signWandoloToken'];
 
 beforeAll(async () => {
   if (!integrationTestsEnabled) return;
@@ -29,7 +29,7 @@ beforeAll(async () => {
   const { default: errorHandler } = await import('../../plugins/errorHandler.js');
   const { default: authenticatePlugin } = await import('../../plugins/authenticate.js');
   const { default: progressRoutes } = await import('./index.js');
-  ({ signRoamerToken } = await import('../../auth/roamerJwt.js'));
+  ({ signWandoloToken } = await import('../../auth/wandoloJwt.js'));
 
   app = Fastify();
   await app.register(errorHandler);
@@ -80,7 +80,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /progress/stats', () => {
       .insert(userProgress)
       .values({ userId: user.id, countryId: country.id });
 
-    const token = signRoamerToken({
+    const token = signWandoloToken({
       id: user.id,
       email: null,
       authProvider: 'anonymous',
@@ -102,7 +102,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /progress/stats', () => {
   });
 
   it('returns AUTH_REQUIRED when the user no longer exists (token verifies, row missing)', async () => {
-    const token = signRoamerToken({
+    const token = signWandoloToken({
       id: '00000000-0000-4000-8000-000000000000',
       email: null,
       authProvider: 'anonymous',

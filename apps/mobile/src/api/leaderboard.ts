@@ -4,7 +4,7 @@ import {
   LEADERBOARD_PATHS,
   type LeaderboardListQuery,
   type LeaderboardListResponse,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { authHeaders, request, type ApiClientOptions } from './client';
 
 export async function getLeaderboard(

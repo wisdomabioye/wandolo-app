@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { deepLink } from '@roamer/config';
+import { deepLink } from '@wandolo/config';
 import { ShareFallback } from './ShareFallback';
 
 describe('ShareFallback', () => {
-  it('builds an "Open in Roamer" deep link from the country code', () => {
+  it('builds an "Open in Wandolo" deep link from the country code', () => {
     render(
       <MemoryRouter initialEntries={['/share/country/NG']}>
         <Routes>

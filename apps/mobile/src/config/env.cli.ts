@@ -8,7 +8,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { serializeEnvExample } from '@roamer/shared/env';
+import { serializeEnvExample } from '@wandolo/shared/env';
 import { EnvSchema } from './env';
 import { ENV_EXAMPLE_HEADER, ENV_SECTIONS } from './envDoc';
 

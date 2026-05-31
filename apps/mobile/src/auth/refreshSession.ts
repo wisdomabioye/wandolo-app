@@ -2,7 +2,7 @@
 // fire (typically on AppState 'active' transitions). On token failure the
 // caller surfaces the error to Sentry (O-03).
 
-import type { ErrorCode } from '@roamer/shared';
+import type { ErrorCode } from '@wandolo/shared';
 import { useAuthStore } from '../stores/auth';
 import { bootstrapSession } from './session';
 import { clearToken, readToken } from './token';

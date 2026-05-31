@@ -39,15 +39,15 @@ import {
   ACHIEVEMENT_CATEGORIES,
   ACHIEVEMENT_CRITERIA_TYPES,
   ACHIEVEMENT_TIERS,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import type {
   AchievementCategory,
   AchievementCriteria,
   AchievementTier,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 
 // SQL `IN (...)` fragments built from the canonical const tuples so a change
-// in @roamer/shared shows up in the next `db:generate` diff.
+// in @wandolo/shared shows up in the next `db:generate` diff.
 const categoryList = sql.raw(
   ACHIEVEMENT_CATEGORIES.map((c) => `'${c.replace(/'/g, "''")}'`).join(', '),
 );

@@ -1,7 +1,7 @@
 // GET /progress/stats — per I-05. 60s Redis cache per user.
 
 import type { FastifyPluginAsync } from 'fastify';
-import { PROGRESS_PATHS, type ProgressStatsResponse } from '@roamer/shared';
+import { PROGRESS_PATHS, type ProgressStatsResponse } from '@wandolo/shared';
 import { CACHE_TTL, cacheGet, cacheSet } from '../../cache.js';
 import { progressStatsCacheKey } from '../../services/cacheKeys.js';
 import { AppError } from '../../plugins/errorHandler.js';

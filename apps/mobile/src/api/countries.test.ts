@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { COUNTRIES_PATHS } from '@roamer/shared';
+import { COUNTRIES_PATHS } from '@wandolo/shared';
 import { getCountriesList, getCountryDetail } from './countries';
 
 function jsonOk(data: unknown): Response {

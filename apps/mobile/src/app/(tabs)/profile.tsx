@@ -10,8 +10,8 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import { useQueryClient } from '@tanstack/react-query';
-import { BRAND } from '@roamer/config';
-import { formatNumber } from '@roamer/shared';
+import { BRAND } from '@wandolo/config';
+import { formatNumber } from '@wandolo/shared';
 import { Card } from '@/components/card';
 import { ConfirmModal } from '@/components/confirm-modal';
 import { EditProfileModal } from '@/components/edit-profile-modal';
@@ -257,7 +257,7 @@ export default function ProfileScreen() {
                 kind="disclosure"
                 label="Privacy"
                 onPress={() => {
-                  /* Web link to roamer.app/privacy — wired with N-06. */
+                  /* Web link to wandolo.com/privacy — wired with N-06. */
                 }}
               />
             </View>
@@ -266,7 +266,7 @@ export default function ProfileScreen() {
                 kind="disclosure"
                 label="Terms"
                 onPress={() => {
-                  /* Web link to roamer.app/terms — wired with N-06. */
+                  /* Web link to wandolo.com/terms — wired with N-06. */
                 }}
               />
             </View>

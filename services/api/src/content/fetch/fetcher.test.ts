@@ -54,8 +54,8 @@ const WIKI_BODY = { extract: 'Nigeria is a country in West Africa.' };
 let cacheDir: string;
 let outDir: string;
 beforeEach(() => {
-  cacheDir = mkdtempSync(path.join(tmpdir(), 'roamer-fc-cache-'));
-  outDir = mkdtempSync(path.join(tmpdir(), 'roamer-fc-out-'));
+  cacheDir = mkdtempSync(path.join(tmpdir(), 'wandolo-fc-cache-'));
+  outDir = mkdtempSync(path.join(tmpdir(), 'wandolo-fc-out-'));
 });
 afterEach(() => {
   rmSync(cacheDir, { recursive: true, force: true });

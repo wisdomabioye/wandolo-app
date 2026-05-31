@@ -2,7 +2,7 @@
 
 import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
-import type { Country } from '@roamer/shared';
+import type { Country } from '@wandolo/shared';
 import { CultureCard } from '../cards/culture-card';
 import { Card } from '../card';
 import { Body, SerifMd, Title2, Title3 } from '../typography';

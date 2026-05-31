@@ -14,7 +14,7 @@ import { z } from 'zod';
 import {
   COUNTRIES_PATHS,
   type CountryDetailResponse,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { CACHE_TTL, cacheGet, cacheSet } from '../../cache.js';
 import { db } from '../../db/client.js';
 import { countries } from '../../db/schema/countries.js';

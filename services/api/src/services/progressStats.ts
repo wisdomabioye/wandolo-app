@@ -17,7 +17,7 @@ import {
   calculateLevel,
   LEVEL_TABLE,
   MAX_LEVEL,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { db } from '../db/client.js';
 import { challengeResults } from '../db/schema/challengeResults.js';
 import { countries } from '../db/schema/countries.js';

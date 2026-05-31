@@ -21,5 +21,5 @@ See `fonts/README.md` — 8 `.ttf` files for Instrument Serif + Geist + Geist Mo
 ## Where the values come from
 
 App name, bundle id, deep-link scheme, splash background: all read from
-`@roamer/config/brand` via `app.config.ts`. To change any of these,
+`@wandolo/config/brand` via `app.config.ts`. To change any of these,
 edit `packages/config/src/brand.ts` (single source of truth).

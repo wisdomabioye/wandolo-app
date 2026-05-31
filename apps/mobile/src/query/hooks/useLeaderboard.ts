@@ -1,7 +1,7 @@
 // React Query hook for GET /leaderboard. Per J-02.
 
 import { useQuery } from '@tanstack/react-query';
-import type { LeaderboardListResponse, LeaderboardScope } from '@roamer/shared';
+import type { LeaderboardListResponse, LeaderboardScope } from '@wandolo/shared';
 import { getLeaderboard } from '../../api/leaderboard';
 import { readToken } from '../../auth/token';
 import { queryKeys } from '../keys';

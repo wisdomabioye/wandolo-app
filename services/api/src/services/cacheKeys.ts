@@ -4,7 +4,7 @@
 // the version and naturally invalidate stale payloads (instead of risking
 // the type-cast in `cache.ts` returning a half-shape).
 
-import type { CountriesListQuery } from '@roamer/shared';
+import type { CountriesListQuery } from '@wandolo/shared';
 
 /** Bump when the on-the-wire shape of a cached payload changes. */
 export const CACHE_VERSION = 'v1';

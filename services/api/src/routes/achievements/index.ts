@@ -10,7 +10,7 @@ import {
   type Achievement,
   type AchievementWithStatus,
   type AchievementsListResponse,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { CACHE_TTL, cacheGet, cacheSet } from '../../cache.js';
 import { db } from '../../db/client.js';
 import { achievements } from '../../db/schema/achievements.js';

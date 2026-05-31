@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CHALLENGE_PATHS } from '@roamer/shared';
+import { CHALLENGE_PATHS } from '@wandolo/shared';
 import { getChallenge, submitChallenge } from './challenge';
 
 const BASE = 'http://t';

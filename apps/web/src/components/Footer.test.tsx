@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { BRAND } from '@roamer/config';
+import { BRAND } from '@wandolo/config';
 import { Footer } from './Footer';
 
 describe('Footer', () => {

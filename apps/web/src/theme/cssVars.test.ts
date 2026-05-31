@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { colors } from '@roamer/tokens';
+import { colors } from '@wandolo/tokens';
 import { darkVars, installThemeSync, lightVars, toVars } from './cssVars';
 
 describe('toVars', () => {

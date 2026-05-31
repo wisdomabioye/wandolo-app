@@ -8,14 +8,14 @@
 //   - MMKV_KEYS use `<namespace>:<entity>` so MMKV stays browsable when
 //     debugging via Flipper / MMKV dev tools (MMKV accepts any string).
 
-export const MMKV_INSTANCE_ID = 'roamer-mmkv';
+export const MMKV_INSTANCE_ID = 'wandolo-mmkv';
 
 /** SecureStore keys (encrypted, never persisted in MMKV per Q-03).
  *  Values must match `/^[A-Za-z0-9._-]+$/` — SecureStore rejects other chars. */
 export const SECURE_KEYS = {
   /** AES-256 encryption key for MMKV. Generated once on first launch. */
   mmkvEncryption: 'secure.mmkv-encryption-key',
-  /** Roamer JWT — populated by C-05 once `/auth/anonymous` returns a token. */
+  /** Wandolo JWT — populated by C-05 once `/auth/anonymous` returns a token. */
   authToken: 'secure.auth-token',
   /** Stable per-install device id used as the anonymous `authProviderUid`. */
   anonymousDeviceId: 'secure.anonymous-device-id',

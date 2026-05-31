@@ -4,7 +4,7 @@
 // `useSubmitChallenge` so a freshly recorded attempt appears at the top.
 
 import { useQuery } from '@tanstack/react-query';
-import type { ChallengeResultsResponse } from '@roamer/shared';
+import type { ChallengeResultsResponse } from '@wandolo/shared';
 import { getRecentChallengeResults } from '../../api/progress';
 import { readToken } from '../../auth/token';
 import { queryKeys } from '../keys';

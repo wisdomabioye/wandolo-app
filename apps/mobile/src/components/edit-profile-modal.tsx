@@ -1,7 +1,7 @@
 // D-15 — Edit-profile modal. Today: display-name editor.
 // Avatar upload lands with R2 wiring (M-* / N-* phase).
 //
-// Validation mirrors @roamer/shared's UpdateUserMeRequestSchema:
+// Validation mirrors @wandolo/shared's UpdateUserMeRequestSchema:
 //   - 1..50 chars after trim (DISPLAY_NAME_MIN/MAX)
 //   - server may also profanity-reject (V1 stub → always clean)
 // Errors from PATCH /users/me surface via the `error` prop the caller wires.
@@ -9,7 +9,7 @@
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, TextInput, View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
-import { DISPLAY_NAME_MAX, DISPLAY_NAME_MIN } from '@roamer/shared';
+import { DISPLAY_NAME_MAX, DISPLAY_NAME_MIN } from '@wandolo/shared';
 import { Button } from './button';
 import { Card } from './card';
 import { Body, Caption, Title2 } from './typography';

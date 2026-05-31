@@ -5,7 +5,7 @@ import {
   type ChallengeResultsResponse,
   type ExploreRequest,
   type ExploreResponse,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { authHeaders, jsonHeaders, request, type ApiClientOptions } from './client';
 
 export async function postExplore(

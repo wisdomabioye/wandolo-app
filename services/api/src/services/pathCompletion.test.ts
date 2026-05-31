@@ -2,7 +2,7 @@
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { and, eq } from 'drizzle-orm';
-import { XP_RULES } from '@roamer/shared';
+import { XP_RULES } from '@wandolo/shared';
 import {
   closeTestDb,
   createCountry,

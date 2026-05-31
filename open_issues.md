@@ -1,4 +1,4 @@
-# Roamer — Open Issues
+# Wandolo — Open Issues
 
 Tracking known concerns, deferrals, and design gaps surfaced during implementation. Each item carries: the concern, why we deferred it, the trigger that would make us revisit, and the plan stage(s) it relates to.
 
@@ -6,7 +6,7 @@ Tracking known concerns, deferrals, and design gaps surfaced during implementati
 - `[ ]` = unresolved
 - `[~]` = mitigated but watch
 - `[x]` = closed; preserved for audit
-- Each item links to a plan stage in `/home/abioye/roamer/roamer-doc/build-stages/` where it'll be properly addressed.
+- Each item links to a plan stage in `/home/abioye/wandolo/wandolo-doc/build-stages/` where it'll be properly addressed.
 
 ---
 
@@ -104,7 +104,7 @@ Tracking known concerns, deferrals, and design gaps surfaced during implementati
 ---
 
 ### OI-08 — No `lastActiveAt` for the WAE metric
-**[~]** Roamer's North Star is Weekly Active Explorers (`01-OVERVIEW.md §6 — 3 countries/week`). We rely on `streakLastDate` (ticks on any qualifying action) + PostHog for the real metric.
+**[~]** Wandolo's North Star is Weekly Active Explorers (`01-OVERVIEW.md §6 — 3 countries/week`). We rely on `streakLastDate` (ticks on any qualifying action) + PostHog for the real metric.
 
 **Why deferred:** `streakLastDate` is a reasonable proxy and PostHog owns analytics.
 
@@ -284,7 +284,7 @@ CREATE TRIGGER users_updated_at BEFORE UPDATE ON users
 
 **Current code:** `packages/shared/src/enums/continent.ts` follows §F3 (5 inhabited + Antarctica = 6 total). `TOUCHABLE_CONTINENTS` has 5 entries, so A10's `threshold` is effectively 5, not the 6 listed in `07-GAM`.
 
-**Why deferred:** product decision — does Roamer split Americas into N/S for V1, or stay merged? `05-FEATURES-V1` is the more recent and explicit list (it names the 10 V1 American countries collectively).
+**Why deferred:** product decision — does Wandolo split Americas into N/S for V1, or stay merged? `05-FEATURES-V1` is the more recent and explicit list (it names the 10 V1 American countries collectively).
 
 **Revisit:** before E-07 (authoring the 50 countries) so each country's `continent` field is stamped consistently, AND before I-06 (achievement evaluator) so A10's threshold matches the enum length.
 
@@ -299,7 +299,7 @@ CREATE TRIGGER users_updated_at BEFORE UPDATE ON users
 ### OI-15 — API CORS prod branch is permissive
 **[ ]** `services/api/src/server.ts` registers `@fastify/cors` with `origin: isDev ? true : (origin, cb) => cb(null, true)`. The prod branch accepts every origin — that's NOT a real allowlist.
 
-**Why deferred:** intentional placeholder until Q-02 wires the real allowlist (`https://roamer.app` + staging + mobile origin-less requests).
+**Why deferred:** intentional placeholder until Q-02 wires the real allowlist (`https://wandolo.com` + staging + mobile origin-less requests).
 
 **Risk in current state:** if we deploy api to production before Q-02 ships, any third-party site can hit the api via the user's browser. Mobile is unaffected (no `Origin` header from native fetch).
 

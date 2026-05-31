@@ -5,7 +5,7 @@ import {
   type CountriesListQuery,
   type CountriesListResponse,
   type CountryDetailResponse,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { authHeaders, request, type ApiClientOptions } from './client';
 
 function buildListQuery(q: Partial<CountriesListQuery>): string {

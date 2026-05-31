@@ -1,5 +1,5 @@
 {
-  "extends": "@roamer/typescript-config/react-library.json",
+  "extends": "@wandolo/typescript-config/react-library.json",
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "Bundler",

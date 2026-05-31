@@ -1,7 +1,7 @@
 // Site header: wordmark + nav + "Get the App" CTA. Per N-01.
 
 import { Link } from 'react-router-dom';
-import { BRAND } from '@roamer/config';
+import { BRAND } from '@wandolo/config';
 
 const NAV_LINKS: ReadonlyArray<{ label: string; to: string }> = [
   { label: 'Features', to: '/#features' },

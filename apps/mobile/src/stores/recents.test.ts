@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Continent } from '@roamer/shared';
+import type { Continent } from '@wandolo/shared';
 
 // Synchronous in-memory MMKV stand-in. Mirrors the v4 API we use
 // (`getString`, `set`, `remove`). The vitest.setup.ts mocks

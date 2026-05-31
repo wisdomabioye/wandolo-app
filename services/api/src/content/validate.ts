@@ -6,7 +6,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
-import { CountryContentSchema } from '@roamer/shared';
+import { CountryContentSchema } from '@wandolo/shared';
 
 export interface FileValidation {
   file: string;

@@ -5,7 +5,7 @@
 // authenticate.
 
 import type { FastifyPluginAsync } from 'fastify';
-import { AUTH_PATHS } from '@roamer/shared';
+import { AUTH_PATHS } from '@wandolo/shared';
 import { AppError } from '../../plugins/errorHandler.js';
 import { getLiveUser } from '../../services/userProgress.js';
 

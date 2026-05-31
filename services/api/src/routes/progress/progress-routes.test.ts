@@ -1,4 +1,4 @@
-// Integration tests for /progress routes. Real DB (roamer_test).
+// Integration tests for /progress routes. Real DB (wandolo_test).
 //
 // `dailyExploreLimit` is mocked at module level so we can flip the cap
 // result per test. The default re-exports the real helper which returns
@@ -37,7 +37,7 @@ import { users } from '../../db/schema/users.js';
 const TEST_JWT_SECRET = 'test-jwt-secret-must-be-at-least-32-chars';
 
 let app: FastifyInstance;
-let signRoamerToken!: (typeof import('../../auth/roamerJwt.js'))['signRoamerToken'];
+let signWandoloToken!: (typeof import('../../auth/wandoloJwt.js'))['signWandoloToken'];
 
 beforeAll(async () => {
   if (!integrationTestsEnabled) return;
@@ -51,7 +51,7 @@ beforeAll(async () => {
   const { default: errorHandler } = await import('../../plugins/errorHandler.js');
   const { default: authenticatePlugin } = await import('../../plugins/authenticate.js');
   const { default: progressRoutes } = await import('./index.js');
-  ({ signRoamerToken } = await import('../../auth/roamerJwt.js'));
+  ({ signWandoloToken } = await import('../../auth/wandoloJwt.js'));
 
   app = Fastify();
   await app.register(errorHandler);
@@ -99,7 +99,7 @@ async function authedPost(
   userId: string,
   body: Record<string, unknown>,
 ) {
-  const token = signRoamerToken({ id: userId, email: null, authProvider: 'anonymous' });
+  const token = signWandoloToken({ id: userId, email: null, authProvider: 'anonymous' });
   return app.inject({
     method: 'POST',
     url: '/progress/explore',

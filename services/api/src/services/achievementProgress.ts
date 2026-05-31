@@ -4,7 +4,7 @@
 // `continent_complete` + `custom` aren't progress-trackable in V1 — they
 // report 0% when locked, 100% when unlocked.
 
-import type { Achievement } from '@roamer/shared';
+import type { Achievement } from '@wandolo/shared';
 import type { UserStatsSnapshot } from './achievementCheck.js';
 
 export function progressForCriteria(

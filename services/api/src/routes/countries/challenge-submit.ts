@@ -28,7 +28,7 @@ import {
   calculateLevel,
   levelUpResult,
   challengeXp,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { cacheDelete, cacheGet } from '../../cache.js';
 import { db } from '../../db/client.js';
 import { achievements } from '../../db/schema/achievements.js';

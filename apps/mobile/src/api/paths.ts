@@ -4,7 +4,7 @@ import {
   PATHS_PATHS,
   type PathDetailResponse,
   type PathsListResponse,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { authHeaders, request, type ApiClientOptions } from './client';
 
 export async function getPathsList(

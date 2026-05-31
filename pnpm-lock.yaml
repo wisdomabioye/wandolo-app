@@ -32,15 +32,6 @@ importers:
       '@react-navigation/native':
         specifier: ^7.1.33
         version: 7.2.4(react-native@0.83.6(@babel/core@7.29.0)(@types/react@19.2.15)(react@19.2.0))(react@19.2.0)
-      '@roamer/config':
-        specifier: workspace:*
-        version: link:../../packages/config
-      '@roamer/shared':
-        specifier: workspace:*
-        version: link:../../packages/shared
-      '@roamer/tokens':
-        specifier: workspace:*
-        version: link:../../packages/tokens
       '@tanstack/query-sync-storage-persister':
         specifier: ^5.100.14
         version: 5.100.14
@@ -50,6 +41,15 @@ importers:
       '@tanstack/react-query-persist-client':
         specifier: ^5.100.14
         version: 5.100.14(@tanstack/react-query@5.100.14(react@19.2.0))(react@19.2.0)
+      '@wandolo/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@wandolo/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      '@wandolo/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
       expo:
         specifier: ~55.0.25
         version: 55.0.26(@babel/core@7.29.0)(@expo/dom-webview@55.0.6)(@expo/metro-runtime@55.0.11)(expo-router@55.0.16)(react-dom@19.2.0(react@19.2.0))(react-native-worklets@0.7.4(@babel/core@7.29.0)(react-native@0.83.6(@babel/core@7.29.0)(@types/react@19.2.15)(react@19.2.0))(react@19.2.0))(react-native@0.83.6(@babel/core@7.29.0)(@types/react@19.2.15)(react@19.2.0))(react@19.2.0)(typescript@5.9.2)
@@ -180,13 +180,13 @@ importers:
 
   apps/web:
     dependencies:
-      '@roamer/config':
+      '@wandolo/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@roamer/shared':
+      '@wandolo/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@roamer/tokens':
+      '@wandolo/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
       react:
@@ -199,12 +199,6 @@ importers:
         specifier: ^7.15.1
         version: 7.15.1(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
     devDependencies:
-      '@roamer/eslint-config':
-        specifier: workspace:*
-        version: link:../../tools/eslint-config
-      '@roamer/typescript-config':
-        specifier: workspace:*
-        version: link:../../tools/typescript-config
       '@tailwindcss/vite':
         specifier: ^4.3.0
         version: 4.3.0(vite@8.0.14(@types/node@22.19.19)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.47.1)(tsx@4.22.3)(yaml@2.9.0))
@@ -226,6 +220,12 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^4.1.7
         version: 4.1.7(vitest@4.1.7)
+      '@wandolo/eslint-config':
+        specifier: workspace:*
+        version: link:../../tools/eslint-config
+      '@wandolo/typescript-config':
+        specifier: workspace:*
+        version: link:../../tools/typescript-config
       eslint:
         specifier: ^9.39.1
         version: 9.39.4(jiti@2.7.0)
@@ -247,12 +247,12 @@ importers:
 
   packages/config:
     devDependencies:
-      '@roamer/typescript-config':
-        specifier: workspace:*
-        version: link:../../tools/typescript-config
       '@vitest/coverage-v8':
         specifier: ^4.1.7
         version: 4.1.7(vitest@4.1.7)
+      '@wandolo/typescript-config':
+        specifier: workspace:*
+        version: link:../../tools/typescript-config
       typescript:
         specifier: 5.9.2
         version: 5.9.2
@@ -266,12 +266,12 @@ importers:
         specifier: ^3.24.1
         version: 3.25.76
     devDependencies:
-      '@roamer/typescript-config':
-        specifier: workspace:*
-        version: link:../../tools/typescript-config
       '@vitest/coverage-v8':
         specifier: ^4.1.7
         version: 4.1.7(vitest@4.1.7)
+      '@wandolo/typescript-config':
+        specifier: workspace:*
+        version: link:../../tools/typescript-config
       typescript:
         specifier: 5.9.2
         version: 5.9.2
@@ -281,12 +281,12 @@ importers:
 
   packages/tokens:
     devDependencies:
-      '@roamer/typescript-config':
-        specifier: workspace:*
-        version: link:../../tools/typescript-config
       '@vitest/coverage-v8':
         specifier: ^4.1.7
         version: 4.1.7(vitest@4.1.7)
+      '@wandolo/typescript-config':
+        specifier: workspace:*
+        version: link:../../tools/typescript-config
       typescript:
         specifier: 5.9.2
         version: 5.9.2
@@ -308,13 +308,13 @@ importers:
       '@fastify/sensible':
         specifier: ^6.0.3
         version: 6.0.4
-      '@roamer/config':
+      '@wandolo/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@roamer/shared':
+      '@wandolo/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@roamer/tokens':
+      '@wandolo/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
       dotenv:
@@ -354,12 +354,6 @@ importers:
         specifier: ^3.25.2
         version: 3.25.2(zod@3.25.76)
     devDependencies:
-      '@roamer/eslint-config':
-        specifier: workspace:*
-        version: link:../../tools/eslint-config
-      '@roamer/typescript-config':
-        specifier: workspace:*
-        version: link:../../tools/typescript-config
       '@types/jsonwebtoken':
         specifier: ^9.0.10
         version: 9.0.10
@@ -369,6 +363,12 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^4.1.7
         version: 4.1.7(vitest@4.1.7)
+      '@wandolo/eslint-config':
+        specifier: workspace:*
+        version: link:../../tools/eslint-config
+      '@wandolo/typescript-config':
+        specifier: workspace:*
+        version: link:../../tools/typescript-config
       drizzle-kit:
         specifier: ^0.31.10
         version: 0.31.10

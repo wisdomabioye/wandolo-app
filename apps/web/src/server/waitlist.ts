@@ -6,7 +6,7 @@
 import {
   WaitlistSubmitRequestSchema,
   type WaitlistSubmitResponse,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 
 export type WaitlistStatus = WaitlistSubmitResponse['status'];
 

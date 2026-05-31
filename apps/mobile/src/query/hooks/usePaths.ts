@@ -1,7 +1,7 @@
 // React Query hooks for /paths. Per L-01 mobile wiring.
 
 import { useQuery } from '@tanstack/react-query';
-import type { PathDetailResponse, PathsListResponse } from '@roamer/shared';
+import type { PathDetailResponse, PathsListResponse } from '@wandolo/shared';
 import { getPathDetail, getPathsList } from '../../api/paths';
 import { readToken } from '../../auth/token';
 import { queryKeys } from '../keys';

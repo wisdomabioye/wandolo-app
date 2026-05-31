@@ -83,7 +83,7 @@ import type {
   NewDailyDiscovery as NewDailyDiscoverySchemaType,
   DailyDiscoverySchema,
   NewDailyDiscoverySchema,
-  // Sub-shape types from @roamer/shared/types vs their Zod schemas
+  // Sub-shape types from @wandolo/shared/types vs their Zod schemas
   CountryFact,
   CultureInfo,
   GalleryImage,
@@ -94,7 +94,7 @@ import type {
   GalleryImageSchema,
   CurrencySchema,
   LandmarkSchema,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 
 // Invariant TypeScript equality. The double-conditional trick exploits that
 // TS only considers two `<T>() => ...` types assignable if their return

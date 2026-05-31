@@ -17,7 +17,7 @@ import { and, desc, eq, gte, notInArray } from 'drizzle-orm';
 import {
   DAILY_PATHS,
   type DailyResponse,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { cacheGet, cacheSet, CACHE_TTL } from '../../cache.js';
 import { db } from '../../db/client.js';
 import { countries } from '../../db/schema/countries.js';

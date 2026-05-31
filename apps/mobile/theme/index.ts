@@ -1,11 +1,11 @@
-// Roamer mobile theme — Saffron & Slate via Unistyles v3.
+// Wandolo mobile theme — Saffron & Slate via Unistyles v3.
 // Import this file once at the top of `src/app/_layout.tsx` before any UI imports.
 //
 // Side effect: configures Unistyles' StyleSheet registry with our themes and
 // breakpoints. Importing more than once is a no-op (Unistyles guards against it).
 
 import { StyleSheet } from 'react-native-unistyles';
-import { breakpoints } from '@roamer/tokens';
+import { breakpoints } from '@wandolo/tokens';
 import { lightTheme, darkTheme, type AppTheme } from './themes';
 
 type AppBreakpoints = typeof breakpoints;
@@ -35,7 +35,7 @@ StyleSheet.configure({
 // Re-export the mobile-composed themes (`lightTheme | darkTheme | AppTheme`).
 // Raw token sub-objects (`colors`, `spacing`, `radius`, `typography`,
 // `shadows`, `motion`, `layers`, `breakpoints`) stay importable from
-// `@roamer/tokens` directly — we don't want to re-export them here and
+// `@wandolo/tokens` directly — we don't want to re-export them here and
 // shadow the local `breakpoints` import + duplicate the `lightTheme`
-// identity (`./themes` already re-exports from `@roamer/tokens`).
+// identity (`./themes` already re-exports from `@wandolo/tokens`).
 export * from './themes';

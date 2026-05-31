@@ -5,7 +5,7 @@ import type {
   JournalListResponse,
   JournalToggleRequest,
   JournalToggleResponse,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { getJournalList, postJournalToggle } from '../../api/journal';
 import { readToken } from '../../auth/token';
 import { useToastStore } from '../../stores/toast';

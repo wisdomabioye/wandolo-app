@@ -10,7 +10,7 @@
 // reads from this store.
 
 import { create } from 'zustand';
-import type { ChallengeQuestionPublic } from '@roamer/shared';
+import type { ChallengeQuestionPublic } from '@wandolo/shared';
 
 /** Sentinel for "not yet answered". The server rejects negative answers,
  *  so this value is never sent — the submit hook substitutes `0`. */

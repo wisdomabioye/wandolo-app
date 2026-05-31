@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useUnistyles } from 'react-native-unistyles';
 import { useQueryClient } from '@tanstack/react-query';
-import type { Continent } from '@roamer/shared';
+import type { Continent } from '@wandolo/shared';
 import { CountryListCard } from '@/components/cards/country-list-card';
 import { EmptyState } from '@/components/empty-state';
 import { EMPTY_STATE_PRESETS } from '@/components/empty-state-presets';

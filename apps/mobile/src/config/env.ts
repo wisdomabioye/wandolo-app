@@ -1,4 +1,4 @@
-// Centralized env-var contract for `@roamer/mobile`. Per the no-hardcoding
+// Centralized env-var contract for `@wandolo/mobile`. Per the no-hardcoding
 // workflow rule, every env var the mobile app reads MUST appear in this
 // schema — no `process.env.X` reads scattered across modules.
 //

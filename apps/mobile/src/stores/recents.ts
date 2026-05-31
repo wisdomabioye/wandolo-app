@@ -6,7 +6,7 @@
 // the rail react to additions from `app/country/[code].tsx` immediately.
 
 import { create } from 'zustand';
-import { CONTINENTS, type Continent } from '@roamer/shared';
+import { CONTINENTS, type Continent } from '@wandolo/shared';
 import { mmkv } from '../storage/mmkv';
 import { MMKV_KEYS } from '../storage/keys';
 

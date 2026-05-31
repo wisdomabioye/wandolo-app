@@ -23,7 +23,7 @@ export const SIGN_IN_PROMPT_COPY: Record<SignInPromptTrigger, SignInPromptCopy> 
   },
   'premium-attempt': {
     title: 'Sign in to upgrade',
-    description: "Sign in first so we can link Roamer Premium to your account.",
+    description: "Sign in first so we can link Wandolo Premium to your account.",
     primaryLabel: 'Sign in to upgrade',
   },
   'level-3': {

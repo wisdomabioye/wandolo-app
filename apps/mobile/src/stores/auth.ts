@@ -1,9 +1,9 @@
-// Auth store — current Roamer user + anonymous flag. Per Q-03: this store
+// Auth store — current Wandolo user + anonymous flag. Per Q-03: this store
 // is NOT persisted to MMKV. The JWT lives in expo-secure-store; the user
 // row is re-fetched from /auth/me on every cold start (F-16 will wire that).
 
 import { create } from 'zustand';
-import type { User } from '@roamer/shared';
+import type { User } from '@wandolo/shared';
 
 export interface AuthState {
   user: User | null;

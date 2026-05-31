@@ -8,7 +8,7 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { FlatList, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
-import { CONTINENTS, type Continent } from '@roamer/shared';
+import { CONTINENTS, type Continent } from '@wandolo/shared';
 import { CountryListCard } from '@/components/cards/country-list-card';
 import { EmptyState } from '@/components/empty-state';
 import { EMPTY_STATE_PRESETS } from '@/components/empty-state-presets';

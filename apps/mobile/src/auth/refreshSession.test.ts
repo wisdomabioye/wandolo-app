@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { User } from '@roamer/shared';
+import type { User } from '@wandolo/shared';
 
 vi.mock('./token', () => ({
   readToken: vi.fn(),

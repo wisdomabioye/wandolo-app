@@ -3,7 +3,7 @@
 // and a header comment with the §F3 minimums + Wikipedia/Unsplash suggestions.
 
 import { stringify as toYaml } from 'yaml';
-import { CONTENT_MINIMUMS } from '@roamer/shared';
+import { CONTENT_MINIMUMS } from '@wandolo/shared';
 import type { AutoFilledCountry } from './sources.js';
 
 export interface SkeletonInputs {

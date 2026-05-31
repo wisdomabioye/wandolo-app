@@ -13,7 +13,7 @@ function jsonResponse(body: unknown, status = 200): Response {
 
 let cacheDir: string;
 beforeEach(() => {
-  cacheDir = mkdtempSync(path.join(tmpdir(), 'roamer-cache-'));
+  cacheDir = mkdtempSync(path.join(tmpdir(), 'wandolo-cache-'));
 });
 afterEach(() => {
   rmSync(cacheDir, { recursive: true, force: true });

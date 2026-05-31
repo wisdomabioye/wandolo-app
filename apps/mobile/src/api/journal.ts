@@ -5,7 +5,7 @@ import {
   type JournalToggleRequest,
   type JournalToggleResponse,
   PROGRESS_PATHS,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { authHeaders, jsonHeaders, request, type ApiClientOptions } from './client';
 
 export async function postJournalToggle(

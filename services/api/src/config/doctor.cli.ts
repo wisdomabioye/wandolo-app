@@ -4,11 +4,11 @@
 // as a pre-dev / pre-commit check. Silently OK when `.env` doesn't exist
 // (just-cloned repo).
 //
-// Process shim; logic lives in @roamer/shared/env (excluded from coverage).
+// Process shim; logic lives in @wandolo/shared/env (excluded from coverage).
 
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { diffEnvKeys, formatEnvDiff } from '@roamer/shared/env';
+import { diffEnvKeys, formatEnvDiff } from '@wandolo/shared/env';
 import { runCli } from '../cli.js';
 
 const ROOT = process.cwd();

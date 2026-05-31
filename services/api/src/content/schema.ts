@@ -4,7 +4,7 @@
 // drift from the rules the CLI enforces.
 
 import { zodToJsonSchema } from 'zod-to-json-schema';
-import { CountryContentSchema } from '@roamer/shared';
+import { CountryContentSchema } from '@wandolo/shared';
 
 /** The JSON Schema for a country authoring file (refs inlined for editors). */
 export function buildCountryJsonSchema(): Record<string, unknown> {

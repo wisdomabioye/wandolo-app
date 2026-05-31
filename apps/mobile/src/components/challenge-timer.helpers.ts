@@ -1,7 +1,7 @@
 // Pure timing logic for the challenge timer (H-06). UI lives in
 // challenge-timer.tsx; the math here is testable in isolation.
 
-import { CHALLENGE_TIME_LIMIT_SECONDS } from '@roamer/shared';
+import { CHALLENGE_TIME_LIMIT_SECONDS } from '@wandolo/shared';
 
 /** Color-progression thresholds in remaining-seconds. */
 export const TIMER_WARNING_AT_SECONDS = 30;

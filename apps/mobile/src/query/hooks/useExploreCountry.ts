@@ -4,7 +4,7 @@
 // toasts (I-08/I-09) and an `achievement_unlocked` toast per unlocked badge.
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { ExploreRequest, ExploreResponse } from '@roamer/shared';
+import type { ExploreRequest, ExploreResponse } from '@wandolo/shared';
 import { postExplore } from '../../api/progress';
 import { readToken } from '../../auth/token';
 import { fireOutcomeTriggers } from '../../auth/signInPromptTriggers';

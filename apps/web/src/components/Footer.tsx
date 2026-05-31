@@ -1,7 +1,7 @@
 // Site footer: copyright, legal links, socials. Per N-01.
 
 import { Link } from 'react-router-dom';
-import { BRAND } from '@roamer/config';
+import { BRAND } from '@wandolo/config';
 
 const SOCIALS: ReadonlyArray<{ label: string; handle: string; href: string }> = [
   { label: 'X', handle: BRAND.social.twitter, href: `https://x.com/${BRAND.social.twitter.replace('@', '')}` },

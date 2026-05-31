@@ -5,7 +5,7 @@
 // its keys — consumers use it for `invalidateQueries` so a refactor of the
 // key shape stays a single-file change.
 
-import type { CountriesListQuery, LeaderboardScope } from '@roamer/shared';
+import type { CountriesListQuery, LeaderboardScope } from '@wandolo/shared';
 
 const COUNTRIES_LIST_PREFIX = ['countries', 'list'] as const;
 const COUNTRIES_DETAIL_PREFIX = ['countries', 'detail'] as const;

@@ -5,7 +5,7 @@
 // F-04 can call it directly today, and I-06 can wrap a richer evaluator
 // around the same predicate without forcing a route rewrite.
 
-import type { Achievement } from '@roamer/shared';
+import type { Achievement } from '@wandolo/shared';
 
 export interface UserStatsSnapshot {
   /** Distinct countries explored (denorm on users.countries_explored_count). */

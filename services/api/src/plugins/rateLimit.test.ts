@@ -21,7 +21,7 @@ vi.mock('../services/rateLimits.js', async () => {
 });
 
 import { limitFor } from '../services/rateLimits.js';
-import { signRoamerToken } from '../auth/roamerJwt.js';
+import { signWandoloToken } from '../auth/wandoloJwt.js';
 
 let app: FastifyInstance;
 
@@ -94,8 +94,8 @@ describe('rateLimitPlugin', () => {
 
   it('keys authenticated calls by user id (same IP shares with other authed callers)', async () => {
     setLimit(1);
-    const tokenA = signRoamerToken({ id: 'user-A', email: null, authProvider: 'google' });
-    const tokenB = signRoamerToken({ id: 'user-B', email: null, authProvider: 'google' });
+    const tokenA = signWandoloToken({ id: 'user-A', email: null, authProvider: 'google' });
+    const tokenB = signWandoloToken({ id: 'user-B', email: null, authProvider: 'google' });
     const a1 = await app.inject({
       method: 'GET',
       url: '/test-route',

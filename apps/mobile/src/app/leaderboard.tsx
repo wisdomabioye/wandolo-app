@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
-import { formatNumber } from '@roamer/shared';
+import { formatNumber } from '@wandolo/shared';
 import { Card } from '@/components/card';
 import { EmptyState } from '@/components/empty-state';
 import { EMPTY_STATE_PRESETS } from '@/components/empty-state-presets';

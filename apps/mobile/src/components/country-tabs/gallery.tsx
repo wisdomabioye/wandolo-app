@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 import { X } from 'lucide-react-native';
-import type { Country, GalleryImage } from '@roamer/shared';
+import type { Country, GalleryImage } from '@wandolo/shared';
 import { IconButton } from '../icon-button';
 import { Body, Caption } from '../typography';
 

@@ -1,7 +1,7 @@
-// Roamer design tokens — "Saffron & Slate"
+// Wandolo design tokens — "Saffron & Slate"
 // Structure follows the Tenda mobile theme pattern (semantic groupings,
 // tone() factory for paired colors). Raw palette values come from
-// Roamer-wireframe/tokens.jsx; semantic mapping is owned here.
+// Wandolo-wireframe/tokens.jsx; semantic mapping is owned here.
 
 type FontWeightToken = '400' | '500' | '600' | '700';
 
@@ -93,7 +93,7 @@ export interface ColorScheme {
   utility: {
     scrim: string;
   };
-  // Roamer-specific: XP / progression highlight (saffron) used by
+  // Wandolo-specific: XP / progression highlight (saffron) used by
   // XP toast, level-up modal, achievement badges, streak fire.
   xp: {
     base: string;
@@ -101,7 +101,7 @@ export interface ColorScheme {
     text: string;
     border: string;
   };
-  // Roamer-specific: jade used for explored-state markers + success.
+  // Wandolo-specific: jade used for explored-state markers + success.
   explored: {
     base: string;
     surface: string;
@@ -117,7 +117,7 @@ const tone = (base: string, surface: string, text: string, border: string): Tone
   border,
 });
 
-// Raw palette — Saffron & Slate (Roamer-wireframe/tokens.jsx)
+// Raw palette — Saffron & Slate (Wandolo-wireframe/tokens.jsx)
 // Persimmon = brand primary · Jade = explored/success · Saffron = XP · Slate = info
 const palette = {
   // surfaces (light: linen paper)

@@ -1,5 +1,5 @@
-// Brand constants for Roamer. Single source of truth — all consumers
-// (mobile / api / web / admin) MUST import from `@roamer/config/brand`
+// Brand constants for Wandolo. Single source of truth — all consumers
+// (mobile / api / web / admin) MUST import from `@wandolo/config/brand`
 // instead of hardcoding any of these strings.
 //
 // Adding a new brand-level static value? Add it here, not inline at the
@@ -7,13 +7,13 @@
 
 export const BRAND = {
   /** Human-readable app name. Shown in UI, store listings, emails. */
-  appName: 'Roamer',
+  appName: 'Wandolo',
 
   /** iOS bundle identifier and Android application id (must match). */
-  appId: 'app.roamer.mobile',
+  appId: 'app.wandolo.mobile',
 
   /** Apex web domain. The `apps/web` marketing + legal pages live here. */
-  webDomain: 'roamer.app',
+  webDomain: 'wandolo.com',
 
   /**
    * Public API host — for marketing copy, OpenAPI docs, share text.
@@ -23,26 +23,26 @@ export const BRAND = {
    * constant only where the production-public domain string is what you
    * want to *display*.
    */
-  apiDomain: 'api.roamer.app',
+  apiDomain: 'api.wandolo.com',
 
   /** Admin UI host. Per session-3 directive, admin lives in `apps/admin`, not under `apps/web`. */
-  adminDomain: 'admin.roamer.app',
+  adminDomain: 'admin.wandolo.com',
 
   /** Support inbox. Used in legal pages, error toasts, store listings. */
-  supportEmail: 'support@roamer.app',
+  supportEmail: 'support@wandolo.com',
 
   /** Store URLs — filled when listings exist (S-06). Placeholder safe to ship pre-launch. */
-  appStoreUrl: 'https://apps.apple.com/app/roamer/id0000000000',
-  playStoreUrl: 'https://play.google.com/store/apps/details?id=app.roamer.mobile',
+  appStoreUrl: 'https://apps.apple.com/app/wandolo/id0000000000',
+  playStoreUrl: 'https://play.google.com/store/apps/details?id=app.wandolo.mobile',
 
   /** Social handles — used in marketing + footer + share copy. */
   social: {
-    twitter: '@roamerapp',
-    instagram: '@roamerapp',
+    twitter: '@wandolo',
+    instagram: '@wandolo',
   },
 
   /** Deep-link URL scheme (matches mobile `app.json` "scheme"). */
-  deepLinkScheme: 'roamer',
+  deepLinkScheme: 'wandolo',
 } as const;
 
 export type BrandConfig = typeof BRAND;
@@ -68,7 +68,7 @@ export function apiUrl(path = ''): string {
   return `${url(BRAND.apiDomain)}${path === '' ? '' : trimmed}`;
 }
 
-/** Build a deep link, e.g. `deepLink('share/country/NG')` → `roamer://share/country/NG`. */
+/** Build a deep link, e.g. `deepLink('share/country/NG')` → `wandolo://share/country/NG`. */
 export function deepLink(path: string): string {
   const trimmed = path.startsWith('/') ? path.slice(1) : path;
   return `${BRAND.deepLinkScheme}://${trimmed}`;

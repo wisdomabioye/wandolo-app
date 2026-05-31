@@ -2,7 +2,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RECENT_CHALLENGE_RESULTS_LIMIT } from '@roamer/shared';
+import { RECENT_CHALLENGE_RESULTS_LIMIT } from '@wandolo/shared';
 import {
   closeTestDb,
   createCountry,
@@ -18,7 +18,7 @@ const TEST_JWT_SECRET = 'test-jwt-secret-must-be-at-least-32-chars';
 const FIVE_QIDS = ['q1', 'q2', 'q3', 'q4', 'q5'];
 
 let app: FastifyInstance;
-let signRoamerToken!: (typeof import('../../auth/roamerJwt.js'))['signRoamerToken'];
+let signWandoloToken!: (typeof import('../../auth/wandoloJwt.js'))['signWandoloToken'];
 
 beforeAll(async () => {
   if (!integrationTestsEnabled) return;
@@ -32,7 +32,7 @@ beforeAll(async () => {
   const { default: errorHandler } = await import('../../plugins/errorHandler.js');
   const { default: authenticatePlugin } = await import('../../plugins/authenticate.js');
   const { default: challengeResultsRoute } = await import('./challenge-results.js');
-  ({ signRoamerToken } = await import('../../auth/roamerJwt.js'));
+  ({ signWandoloToken } = await import('../../auth/wandoloJwt.js'));
 
   app = Fastify();
   await app.register(errorHandler);
@@ -56,7 +56,7 @@ beforeEach(async () => {
 });
 
 function token(userId: string): string {
-  return signRoamerToken({ id: userId, email: null, authProvider: 'anonymous' });
+  return signWandoloToken({ id: userId, email: null, authProvider: 'anonymous' });
 }
 
 function get(authToken?: string) {

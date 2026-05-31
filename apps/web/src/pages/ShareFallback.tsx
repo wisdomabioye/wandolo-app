@@ -2,19 +2,19 @@
 // serverless data fetch (country/challenge/achievement details) are blocked on
 // Vercel runtime + a server service token and land with N-07/N-08 proper.
 //
-// What ships now is the universally-useful FALLBACK: an "Open in Roamer" deep
+// What ships now is the universally-useful FALLBACK: an "Open in Wandolo" deep
 // link plus store buttons so a shared URL is never a dead end without the app.
 
 import { useParams } from 'react-router-dom';
-import { BRAND, deepLink } from '@roamer/config';
+import { BRAND, deepLink } from '@wandolo/config';
 import { StoreBadges } from '../components/StoreBadges';
 
 export type ShareKind = 'country' | 'challenge' | 'achievement';
 
 const COPY: Record<ShareKind, { title: string; param: 'code' | 'id' }> = {
-  country: { title: 'Explore this country on Roamer', param: 'code' },
-  challenge: { title: 'Beat this score on Roamer', param: 'id' },
-  achievement: { title: 'Unlock achievements on Roamer', param: 'id' },
+  country: { title: 'Explore this country on Wandolo', param: 'code' },
+  challenge: { title: 'Beat this score on Wandolo', param: 'id' },
+  achievement: { title: 'Unlock achievements on Wandolo', param: 'id' },
 };
 
 export function ShareFallback({ kind }: { kind: ShareKind }) {

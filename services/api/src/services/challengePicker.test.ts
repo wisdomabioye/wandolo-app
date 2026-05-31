@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CHALLENGE_QUESTION_COUNT } from '@roamer/shared';
+import { CHALLENGE_QUESTION_COUNT } from '@wandolo/shared';
 import {
   DIFFICULTY_SPLIT,
   pickChallengeQuestions,

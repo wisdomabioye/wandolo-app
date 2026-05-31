@@ -1,5 +1,5 @@
 {
-  "name": "@roamer/api",
+  "name": "@wandolo/api",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -33,10 +33,10 @@
     "@fastify/cors": "^10.0.2",
     "@fastify/helmet": "^13.0.2",
     "@fastify/rate-limit": "^10.3.0",
-    "@roamer/config": "workspace:*",
+    "@wandolo/config": "workspace:*",
     "@fastify/sensible": "^6.0.3",
-    "@roamer/shared": "workspace:*",
-    "@roamer/tokens": "workspace:*",
+    "@wandolo/shared": "workspace:*",
+    "@wandolo/tokens": "workspace:*",
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.2",
     "fastify": "^5.2.0",
@@ -51,8 +51,8 @@
     "zod-to-json-schema": "^3.25.2"
   },
   "devDependencies": {
-    "@roamer/eslint-config": "workspace:*",
-    "@roamer/typescript-config": "workspace:*",
+    "@wandolo/eslint-config": "workspace:*",
+    "@wandolo/typescript-config": "workspace:*",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^22.10.0",
     "@vitest/coverage-v8": "^4.1.7",

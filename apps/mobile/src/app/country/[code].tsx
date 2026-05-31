@@ -14,7 +14,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useUnistyles } from 'react-native-unistyles';
-import { formatNumber } from '@roamer/shared';
+import { formatNumber } from '@wandolo/shared';
 import { Heart } from 'lucide-react-native';
 import { ApiError } from '@/auth/api';
 import { Button } from '@/components/button';

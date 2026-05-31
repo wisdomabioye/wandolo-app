@@ -1,4 +1,4 @@
-// Integration tests for /daily. Real DB (roamer_test). REDIS_URL stubbed
+// Integration tests for /daily. Real DB (wandolo_test). REDIS_URL stubbed
 // empty so the per-request cache path is exercised end-to-end.
 
 import type { FastifyInstance } from 'fastify';
@@ -19,7 +19,7 @@ import { userProgress } from '../../db/schema/userProgress.js';
 const TEST_JWT_SECRET = 'test-jwt-secret-must-be-at-least-32-chars';
 
 let app: FastifyInstance;
-let signRoamerToken!: (typeof import('../../auth/roamerJwt.js'))['signRoamerToken'];
+let signWandoloToken!: (typeof import('../../auth/wandoloJwt.js'))['signWandoloToken'];
 
 beforeAll(async () => {
   if (!integrationTestsEnabled) return;
@@ -33,7 +33,7 @@ beforeAll(async () => {
   const { default: errorHandler } = await import('../../plugins/errorHandler.js');
   const { default: authenticatePlugin } = await import('../../plugins/authenticate.js');
   const { default: dailyRoutes } = await import('./index.js');
-  ({ signRoamerToken } = await import('../../auth/roamerJwt.js'));
+  ({ signWandoloToken } = await import('../../auth/wandoloJwt.js'));
 
   app = Fastify();
   await app.register(errorHandler);
@@ -107,7 +107,7 @@ describe.skipIf(!integrationTestsEnabled)('GET /daily', () => {
       .insert(userProgress)
       .values({ userId: user.id, countryId: country.id });
 
-    const token = signRoamerToken({
+    const token = signWandoloToken({
       id: user.id,
       email: null,
       authProvider: 'anonymous',

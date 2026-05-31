@@ -4,7 +4,7 @@
 // Base URL comes from the centralized env contract (see src/config/env.ts).
 // Tests inject `baseUrl` / `fetch` via `ApiClientOptions`.
 
-import type { ErrorCode } from '@roamer/shared';
+import type { ErrorCode } from '@wandolo/shared';
 import { getEnv } from '../config/env';
 
 export interface ApiClientOptions {

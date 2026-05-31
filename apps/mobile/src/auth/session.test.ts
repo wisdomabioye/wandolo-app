@@ -5,7 +5,7 @@
 //   3. Cached token expired → fall through to anonymous create.
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { User } from '@roamer/shared';
+import type { User } from '@wandolo/shared';
 
 const mmkvStorage = new Map<string, string | boolean>();
 vi.mock('../storage/mmkv', () => ({

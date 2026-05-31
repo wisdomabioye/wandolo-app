@@ -5,7 +5,7 @@
 // without serving yesterday's card after the cutover.
 
 import { useQuery } from '@tanstack/react-query';
-import type { DailyResponse } from '@roamer/shared';
+import type { DailyResponse } from '@wandolo/shared';
 import { getDailyDiscovery } from '../../api/daily';
 import { readToken } from '../../auth/token';
 import { queryKeys } from '../keys';

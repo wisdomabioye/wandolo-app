@@ -1,4 +1,4 @@
-// Integration tests for /users/me (F-13). Real DB (roamer_test).
+// Integration tests for /users/me (F-13). Real DB (wandolo_test).
 
 import type { FastifyInstance } from 'fastify';
 import { eq } from 'drizzle-orm';
@@ -23,7 +23,7 @@ import { usersDeletionLog } from '../../db/schema/usersDeletionLog.js';
 const TEST_JWT_SECRET = 'test-jwt-secret-must-be-at-least-32-chars';
 
 let app: FastifyInstance;
-let signRoamerToken!: (typeof import('../../auth/roamerJwt.js'))['signRoamerToken'];
+let signWandoloToken!: (typeof import('../../auth/wandoloJwt.js'))['signWandoloToken'];
 
 beforeAll(async () => {
   if (!integrationTestsEnabled) return;
@@ -37,7 +37,7 @@ beforeAll(async () => {
   const { default: errorHandler } = await import('../../plugins/errorHandler.js');
   const { default: authenticatePlugin } = await import('../../plugins/authenticate.js');
   const { default: usersRoutes } = await import('./index.js');
-  ({ signRoamerToken } = await import('../../auth/roamerJwt.js'));
+  ({ signWandoloToken } = await import('../../auth/wandoloJwt.js'));
 
   app = Fastify();
   await app.register(errorHandler);
@@ -61,7 +61,7 @@ beforeEach(async () => {
 });
 
 function freshToken(userId: string): string {
-  return signRoamerToken({ id: userId, email: null, authProvider: 'anonymous' });
+  return signWandoloToken({ id: userId, email: null, authProvider: 'anonymous' });
 }
 
 /** Mint a token whose `iat` is `agoSeconds` in the past — defeats the F-13
@@ -71,7 +71,7 @@ function staleToken(userId: string, agoSeconds: number): string {
   const offsetMs = agoSeconds * 1000;
   Date.now = () => realNow() - offsetMs;
   try {
-    return signRoamerToken({ id: userId, email: null, authProvider: 'anonymous' });
+    return signWandoloToken({ id: userId, email: null, authProvider: 'anonymous' });
   } finally {
     Date.now = realNow;
   }

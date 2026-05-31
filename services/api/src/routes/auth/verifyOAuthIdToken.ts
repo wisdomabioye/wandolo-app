@@ -2,7 +2,7 @@
 // One place where /auth/login + /auth/upgrade both delegate, so the
 // provider-handling logic lives in exactly one file.
 
-import type { OAuthProvider } from '@roamer/shared';
+import type { OAuthProvider } from '@wandolo/shared';
 import { verifyGoogleToken, type OAuth2VerifierLike } from '../../auth/verifyGoogleToken.js';
 import { verifyAppleToken } from '../../auth/verifyAppleToken.js';
 

@@ -8,7 +8,7 @@ import {
   type MeResponseData,
   type OAuthLoginRequest,
   type UpgradeRequest,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import {
   ApiError,
   authHeaders,

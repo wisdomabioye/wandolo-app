@@ -4,7 +4,7 @@
 import { Image } from 'expo-image';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
-import type { Continent } from '@roamer/shared';
+import type { Continent } from '@wandolo/shared';
 import { Card } from '../card';
 import { Title3, Caption } from '../typography';
 

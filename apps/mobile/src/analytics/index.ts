@@ -2,11 +2,11 @@
 // in the PostHog SDK without touching call sites.
 //
 // Strict typing: `track(EVENT, props)` requires the props shape declared in
-// `@roamer/shared/analytics/events.ts`. Adding a new event/property without
+// `@wandolo/shared/analytics/events.ts`. Adding a new event/property without
 // updating the shared map is a compile error — catches drift between
 // platforms.
 
-import type { AnalyticsEventProps } from '@roamer/shared';
+import type { AnalyticsEventProps } from '@wandolo/shared';
 
 export type AnalyticsAdapter = <K extends keyof AnalyticsEventProps>(
   event: K,

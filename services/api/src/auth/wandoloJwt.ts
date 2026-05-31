@@ -1,4 +1,4 @@
-// Roamer-issued JWT (HS256). Per ADR-0002.
+// Wandolo-issued JWT (HS256). Per ADR-0002.
 //
 // The api signs its own tokens after verifying an upstream OAuth ID token
 // (Google/Apple) OR creating an anonymous account. Mobile stores the
@@ -17,7 +17,7 @@ export const JWT_EXPIRES_IN = '30d';
 /** Algorithm — HS256 with a shared server-side secret. */
 const JWT_ALGORITHM = 'HS256' as const;
 
-export interface RoamerJwtPayload {
+export interface WandoloJwtPayload {
   /** users.id (uuid) — the subject of the token. */
   id: string;
   /** Verified email when authProvider is google/apple; null for anonymous. */
@@ -26,18 +26,18 @@ export interface RoamerJwtPayload {
   authProvider: string;
 }
 
-interface DecodedRoamerJwt extends RoamerJwtPayload {
+interface DecodedWandoloJwt extends WandoloJwtPayload {
   iat: number;
   exp: number;
 }
 
-/** Result of verifyRoamerToken — discriminated by `ok`. */
+/** Result of verifyWandoloToken — discriminated by `ok`. */
 export type VerifyResult =
-  | { ok: true; payload: DecodedRoamerJwt }
+  | { ok: true; payload: DecodedWandoloJwt }
   | { ok: false; reason: 'expired' | 'invalid' };
 
-/** Sign a Roamer JWT. Throws if JWT_SECRET is unset. */
-export function signRoamerToken(payload: RoamerJwtPayload): string {
+/** Sign a Wandolo JWT. Throws if JWT_SECRET is unset. */
+export function signWandoloToken(payload: WandoloJwtPayload): string {
   return jwt.sign(payload, requireJwtSecret(), {
     algorithm: JWT_ALGORITHM,
     expiresIn: JWT_EXPIRES_IN,
@@ -45,10 +45,10 @@ export function signRoamerToken(payload: RoamerJwtPayload): string {
 }
 
 /**
- * Verify a Roamer JWT. Returns a discriminated result rather than throwing,
+ * Verify a Wandolo JWT. Returns a discriminated result rather than throwing,
  * so callers can map cleanly to AUTH_EXPIRED vs AUTH_REQUIRED envelope codes.
  */
-export function verifyRoamerToken(token: string): VerifyResult {
+export function verifyWandoloToken(token: string): VerifyResult {
   try {
     const decoded = jwt.verify(token, requireJwtSecret(), {
       algorithms: [JWT_ALGORITHM],
@@ -56,7 +56,7 @@ export function verifyRoamerToken(token: string): VerifyResult {
     if (typeof decoded !== 'object' || decoded === null) {
       return { ok: false, reason: 'invalid' };
     }
-    return { ok: true, payload: decoded as DecodedRoamerJwt };
+    return { ok: true, payload: decoded as DecodedWandoloJwt };
   } catch (err) {
     if (err instanceof jwt.TokenExpiredError) {
       return { ok: false, reason: 'expired' };

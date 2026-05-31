@@ -1,11 +1,11 @@
 // App Store + Google Play CTAs (N-02 / N-04). Badge artwork is swapped for the
 // official assets once store listings exist (S-06); until then these are text
-// buttons pointing at the placeholder-safe URLs in @roamer/config.
+// buttons pointing at the placeholder-safe URLs in @wandolo/config.
 //
 // `onCta` lets callers fire PostHog `store_cta_clicked {platform}` (N-04)
 // without this presentational component owning analytics.
 
-import { BRAND } from '@roamer/config';
+import { BRAND } from '@wandolo/config';
 
 export type StorePlatform = 'ios' | 'android';
 

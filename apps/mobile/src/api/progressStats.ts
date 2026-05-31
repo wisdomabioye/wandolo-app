@@ -1,6 +1,6 @@
 // /progress/stats client wrapper. Per I-05 backend contract.
 
-import { PROGRESS_PATHS, type ProgressStatsResponse } from '@roamer/shared';
+import { PROGRESS_PATHS, type ProgressStatsResponse } from '@wandolo/shared';
 import { authHeaders, request, type ApiClientOptions } from './client';
 
 export async function getProgressStats(

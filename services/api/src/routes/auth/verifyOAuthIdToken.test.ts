@@ -10,7 +10,7 @@ import { _resetSharedKeySet } from '../../auth/verifyAppleToken.js';
 import { verifyOAuthIdToken, type VerifyDeps } from './verifyOAuthIdToken.js';
 
 const APPLE_ISSUER = 'https://appleid.apple.com';
-const TEST_SERVICE_ID = 'app.roamer.signin';
+const TEST_SERVICE_ID = 'app.wandolo.signin';
 const FAKE_PEM = '-----BEGIN PRIVATE KEY-----\nfake\n-----END PRIVATE KEY-----\n';
 
 beforeEach(() => {

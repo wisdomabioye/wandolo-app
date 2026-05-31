@@ -8,8 +8,8 @@
 
 import type { FastifyPluginAsync } from 'fastify';
 import { and, eq, ne } from 'drizzle-orm';
-import { UpgradeRequestSchema, AUTH_PATHS } from '@roamer/shared';
-import { signRoamerToken } from '../../auth/roamerJwt.js';
+import { UpgradeRequestSchema, AUTH_PATHS } from '@wandolo/shared';
+import { signWandoloToken } from '../../auth/wandoloJwt.js';
 import { db } from '../../db/client.js';
 import { users } from '../../db/schema/users.js';
 import { AppError } from '../../plugins/errorHandler.js';
@@ -52,7 +52,7 @@ const upgradeRoute: FastifyPluginAsync<UpgradeRouteOptions> = async (fastify, op
     if (conflict.length > 0) {
       throw new AppError(
         'ACCOUNT_ALREADY_LINKED',
-        `This ${provider} account is already linked to another Roamer user. Sign in instead.`,
+        `This ${provider} account is already linked to another Wandolo user. Sign in instead.`,
       );
     }
 
@@ -77,7 +77,7 @@ const upgradeRoute: FastifyPluginAsync<UpgradeRouteOptions> = async (fastify, op
       throw new AppError('NOT_FOUND', 'Authenticated user not found');
     }
 
-    const token = signRoamerToken({
+    const token = signWandoloToken({
       id: updated.id,
       email: updated.email,
       authProvider: updated.authProvider,

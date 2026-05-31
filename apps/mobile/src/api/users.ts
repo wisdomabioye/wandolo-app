@@ -5,7 +5,7 @@ import {
   type UpdateUserMeRequest,
   USERS_PATHS,
   type UserResponse,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { jsonHeaders, request, type ApiClientOptions } from './client';
 
 export async function patchUserMe(

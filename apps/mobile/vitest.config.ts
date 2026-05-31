@@ -21,7 +21,7 @@ export default defineConfig({
         'src/**/*.test.tsx',
         'src/**/index.ts',
         // CLI process shims (env:example / doctor:env). Logic lives in
-        // @roamer/shared/env which is tested there.
+        // @wandolo/shared/env which is tested there.
         'src/**/*.cli.ts',
         // Expo Router screens are pure JSX; covered at integration time by
         // Maestro (R-08) and manual device runs, not by unit tests.

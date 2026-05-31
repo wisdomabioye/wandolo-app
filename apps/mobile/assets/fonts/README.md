@@ -16,7 +16,7 @@ falls back to system fonts at runtime — visually wrong but app still runs.
 
 Font binaries are content assets (~50–200 KB each); they're managed
 alongside other brand assets rather than committed via `pnpm install`.
-The font family strings in `@roamer/tokens` (`typography.fonts.{display,
+The font family strings in `@wandolo/tokens` (`typography.fonts.{display,
 body,mono}`) match the filename stems above exactly, so RN's `<Text
 style={{ fontFamily: 'Geist-Regular' }}>` resolves correctly once the
 files are bundled.
@@ -25,7 +25,7 @@ files are bundled.
 
 After dropping files + uncommenting `FONT_MAP`:
 
-1. `pnpm -F @roamer/mobile start` — start Metro
+1. `pnpm -F @wandolo/mobile start` — start Metro
 2. Open on a real device per session-3 directive
 3. Visual check: display headings should be serif (Instrument), body text
    sans-serif (Geist), code/numerics monospaced (Geist Mono)

@@ -8,7 +8,7 @@
 // their API keys.
 
 import { z } from 'zod';
-import { CONTINENTS, type Continent } from '@roamer/shared';
+import { CONTINENTS, type Continent } from '@wandolo/shared';
 
 /** The subset of a country a fetch can fill automatically; editorial fields
  *  (facts, culture, tagline, …) are left for the author. */

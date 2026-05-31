@@ -2,7 +2,7 @@
 // Used by F-07 (continent grid → /continent/[name]) and F-08 (search).
 
 import { useQuery } from '@tanstack/react-query';
-import type { CountriesListQuery, CountriesListResponse } from '@roamer/shared';
+import type { CountriesListQuery, CountriesListResponse } from '@wandolo/shared';
 import { getCountriesList } from '../../api/countries';
 import { queryKeys } from '../keys';
 

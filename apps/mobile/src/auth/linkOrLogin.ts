@@ -1,4 +1,4 @@
-// Orchestrator: turn a provider's ID token into a Roamer session.
+// Orchestrator: turn a provider's ID token into a Wandolo session.
 // Provider-agnostic — Google (C-06) and Apple (C-07) both delegate here.
 //
 // Decision tree:
@@ -9,7 +9,7 @@
 // On ACCOUNT_ALREADY_LINKED, throws so the UI can render the "sign in
 // instead?" modal per `08-ONBOARDING §5`.
 
-import type { OAuthProvider } from '@roamer/shared';
+import type { OAuthProvider } from '@wandolo/shared';
 import { useAuthStore } from '../stores/auth';
 import { ApiError, patchUpgrade, postLogin, type ApiClientOptions } from './api';
 import { readToken, writeToken } from './token';

@@ -19,7 +19,7 @@ import { challengeResults } from '../../db/schema/challengeResults.js';
 const TEST_JWT_SECRET = 'test-jwt-secret-must-be-at-least-32-chars';
 
 let app: FastifyInstance;
-let signRoamerToken!: (typeof import('../../auth/roamerJwt.js'))['signRoamerToken'];
+let signWandoloToken!: (typeof import('../../auth/wandoloJwt.js'))['signWandoloToken'];
 
 beforeAll(async () => {
   if (!integrationTestsEnabled) return;
@@ -32,7 +32,7 @@ beforeAll(async () => {
   const { default: errorHandler } = await import('../../plugins/errorHandler.js');
   const { default: authenticatePlugin } = await import('../../plugins/authenticate.js');
   const { default: countriesRoutes } = await import('./index.js');
-  ({ signRoamerToken } = await import('../../auth/roamerJwt.js'));
+  ({ signWandoloToken } = await import('../../auth/wandoloJwt.js'));
 
   app = Fastify();
   await app.register(errorHandler);
@@ -82,7 +82,7 @@ async function seedDifficulties(countryId: string): Promise<void> {
 }
 
 function authedGet(userId: string, path: string) {
-  const token = signRoamerToken({ id: userId, email: null, authProvider: 'anonymous' });
+  const token = signWandoloToken({ id: userId, email: null, authProvider: 'anonymous' });
   return app.inject({ method: 'GET', url: path, headers: { authorization: `Bearer ${token}` } });
 }
 

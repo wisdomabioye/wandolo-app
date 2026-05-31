@@ -12,7 +12,7 @@ import {
   type ChallengeResultsResponse,
   PROGRESS_PATHS,
   RECENT_CHALLENGE_RESULTS_LIMIT,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { cacheGet, cacheSet } from '../../cache.js';
 import { db } from '../../db/client.js';
 import { challengeResults } from '../../db/schema/challengeResults.js';

@@ -6,8 +6,8 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { serializeEnvExample } from '@roamer/shared/env';
-import { diffEnvKeys } from '@roamer/shared/env';
+import { serializeEnvExample } from '@wandolo/shared/env';
+import { diffEnvKeys } from '@wandolo/shared/env';
 import { EnvSchema } from './env';
 import { ENV_SECTIONS } from './envDoc';
 

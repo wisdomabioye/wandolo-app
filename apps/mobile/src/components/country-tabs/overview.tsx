@@ -3,7 +3,7 @@
 
 import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
-import type { Country } from '@roamer/shared';
+import type { Country } from '@wandolo/shared';
 import { FactCard } from '../cards/fact-card';
 import { Body, Caption, SerifMd, Title2 } from '../typography';
 

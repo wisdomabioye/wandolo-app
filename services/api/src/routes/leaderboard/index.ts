@@ -8,7 +8,7 @@ import {
   type LeaderboardEntry,
   type LeaderboardListResponse,
   LeaderboardListQuerySchema,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { db } from '../../db/client.js';
 import { users } from '../../db/schema/users.js';
 import { validateQuery } from '../../plugins/validateBody.js';

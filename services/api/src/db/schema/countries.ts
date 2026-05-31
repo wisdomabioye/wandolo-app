@@ -2,7 +2,7 @@
 // in build-stages/B.md §B-03 doc patches:
 //   - `tagline`, `whyVisit`, `etiquetteTip` columns added (wireframe hero +
 //     onboarding strings)
-//   - `Continent` enum is the 6-value set from @roamer/shared/enums/continent
+//   - `Continent` enum is the 6-value set from @wandolo/shared/enums/continent
 //     (Antarctica is in CONTINENTS but excluded from the A10 achievement via
 //     TOUCHABLE_CONTINENTS — see open_issues.md OI-16 for the lingering doc
 //     drift between 07-GAMIFICATION §4 A10 and 05-FEATURES-V1 §F3)
@@ -28,17 +28,17 @@ import {
   index,
   check,
 } from 'drizzle-orm/pg-core';
-import { CONTINENTS } from '@roamer/shared';
+import { CONTINENTS } from '@wandolo/shared';
 import type {
   Continent,
   CountryFact,
   CultureInfo,
   GalleryImage,
   Currency,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 
 // Build the `IN (...)` list as a comma-separated SQL fragment. Keeping this
-// adjacent to the schema means a change to CONTINENTS in @roamer/shared shows
+// adjacent to the schema means a change to CONTINENTS in @wandolo/shared shows
 // up in the next `db:generate` diff, not at runtime.
 const continentList = sql.raw(
   CONTINENTS.map((c) => `'${c.replace(/'/g, "''")}'`).join(', '),

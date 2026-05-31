@@ -1,4 +1,4 @@
-// Integration tests for the auth routes. Real DB (roamer_test), stubbed
+// Integration tests for the auth routes. Real DB (wandolo_test), stubbed
 // OAuth verifiers. Per C-04 + ADR-0002.
 
 import type { FastifyInstance } from 'fastify';

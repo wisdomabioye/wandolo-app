@@ -1,6 +1,6 @@
 // /daily client wrapper. Per F-05 backend contract.
 
-import { DAILY_PATHS, type DailyResponse } from '@roamer/shared';
+import { DAILY_PATHS, type DailyResponse } from '@wandolo/shared';
 import { authHeaders, request, type ApiClientOptions } from './client';
 
 /**

@@ -24,7 +24,7 @@ import {
   XP_RULES,
   calculateLevel,
   levelUpResult,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { cacheDelete } from '../../cache.js';
 import { trackEvent } from '../../services/analytics.js';
 import {

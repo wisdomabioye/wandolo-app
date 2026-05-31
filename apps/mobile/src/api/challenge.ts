@@ -5,7 +5,7 @@ import {
   type ChallengeResponse,
   type ChallengeSubmitRequest,
   type ChallengeSubmitResponse,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { authHeaders, jsonHeaders, request, type ApiClientOptions } from './client';
 
 function buildPath(template: string, idOrCode: string): string {

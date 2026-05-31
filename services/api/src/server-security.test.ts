@@ -4,9 +4,9 @@
 
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { BRAND, url } from '@roamer/config';
+import { BRAND, url } from '@wandolo/config';
 
-const ALLOWED_EXTRA = 'https://preview.roamer.app';
+const ALLOWED_EXTRA = 'https://preview.wandolo.com';
 
 let app: FastifyInstance;
 

@@ -168,7 +168,7 @@ export default function OnboardingSignInScreen() {
 function messageFromError(err: unknown): string {
   if (err instanceof ApiError) {
     if (err.code === 'ACCOUNT_ALREADY_LINKED') {
-      return 'This account is already linked to another Roamer user. Try signing in instead.';
+      return 'This account is already linked to another Wandolo user. Try signing in instead.';
     }
     return err.message;
   }

@@ -35,8 +35,8 @@ import {
   index,
   check,
 } from 'drizzle-orm/pg-core';
-import { LEARNING_PATH_DIFFICULTIES } from '@roamer/shared';
-import type { LearningPathDifficulty } from '@roamer/shared';
+import { LEARNING_PATH_DIFFICULTIES } from '@wandolo/shared';
+import type { LearningPathDifficulty } from '@wandolo/shared';
 
 const difficultyList = sql.raw(
   LEARNING_PATH_DIFFICULTIES.map((d) => `'${d.replace(/'/g, "''")}'`).join(', '),

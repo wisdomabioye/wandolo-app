@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Achievement } from '@roamer/shared';
+import type { Achievement } from '@wandolo/shared';
 import { progressForCriteria } from './achievementProgress.js';
 import type { UserStatsSnapshot } from './achievementCheck.js';
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DAILY_PATHS } from '@roamer/shared';
+import { DAILY_PATHS } from '@wandolo/shared';
 import { getDailyDiscovery } from './daily';
 
 const BASE = 'http://t';

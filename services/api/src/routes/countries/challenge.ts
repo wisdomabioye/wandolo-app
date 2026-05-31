@@ -18,7 +18,7 @@ import {
   CHALLENGE_TIME_LIMIT_SECONDS,
   type ChallengeQuestionPublic,
   type ChallengeResponse,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { cacheSet } from '../../cache.js';
 import { db } from '../../db/client.js';
 import { challengeQuestions } from '../../db/schema/challengeQuestions.js';

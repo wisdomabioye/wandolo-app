@@ -1,4 +1,4 @@
-// Centralized env-var contract for `@roamer/api`. Per the no-hardcoding
+// Centralized env-var contract for `@wandolo/api`. Per the no-hardcoding
 // workflow rule, every env var the api reads MUST appear in this schema —
 // no `process.env.X` reads scattered across modules.
 //
@@ -12,7 +12,7 @@
 //     pre-loads `.env` so dev values are available in tests by default).
 
 import { z } from 'zod';
-import { BRAND, url } from '@roamer/config';
+import { BRAND, url } from '@wandolo/config';
 
 // ─── Schema ────────────────────────────────────────────────────────────────
 // Keep this list as the single source of truth for valid env vars. Exported
@@ -101,7 +101,7 @@ export function resetEnvCache(): void {
 
 /**
  * The CORS allowlist (Q-02): first-party web + admin origins (from
- * `@roamer/config`, never hardcoded here) plus any comma-separated extras in
+ * `@wandolo/config`, never hardcoded here) plus any comma-separated extras in
  * `CORS_ALLOWED_ORIGINS`. De-duplicated. Used by the prod CORS origin check.
  */
 export function corsAllowedOrigins(): readonly string[] {

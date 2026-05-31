@@ -1,5 +1,5 @@
 {
-  "name": "roamer-app",
+  "name": "wandolo-app",
   "private": true,
   "scripts": {
     "dev": "turbo run dev",

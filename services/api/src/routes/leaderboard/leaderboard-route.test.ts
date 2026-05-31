@@ -27,7 +27,7 @@ vi.mock('../../services/leaderboard.js', async () => {
 import { rankFor, topN } from '../../services/leaderboard.js';
 
 let app: FastifyInstance;
-let signRoamerToken!: (typeof import('../../auth/roamerJwt.js'))['signRoamerToken'];
+let signWandoloToken!: (typeof import('../../auth/wandoloJwt.js'))['signWandoloToken'];
 
 beforeAll(async () => {
   if (!integrationTestsEnabled) return;
@@ -40,7 +40,7 @@ beforeAll(async () => {
   const { default: errorHandler } = await import('../../plugins/errorHandler.js');
   const { default: authenticatePlugin } = await import('../../plugins/authenticate.js');
   const { default: leaderboardRoutes } = await import('./index.js');
-  ({ signRoamerToken } = await import('../../auth/roamerJwt.js'));
+  ({ signWandoloToken } = await import('../../auth/wandoloJwt.js'));
 
   app = Fastify();
   await app.register(errorHandler);
@@ -77,7 +77,7 @@ interface LeaderboardEnvelope {
 }
 
 function authedGet(userId: string, url: string) {
-  const token = signRoamerToken({ id: userId, email: null, authProvider: 'google' });
+  const token = signWandoloToken({ id: userId, email: null, authProvider: 'google' });
   return app.inject({ method: 'GET', url, headers: { authorization: `Bearer ${token}` } });
 }
 

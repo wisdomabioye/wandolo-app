@@ -27,7 +27,7 @@ import {
   NewAchievementSchema,
   NewLearningPathSchema,
   NewDailyDiscoverySchema,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { countries } from '../schema/countries.js';
 import { achievements } from '../schema/achievements.js';
 import { challengeQuestions } from '../schema/challengeQuestions.js';

@@ -7,7 +7,7 @@
 }
 
 /* Semantic color utilities resolve to the runtime `--app-*` variables that
-   `installThemeSync` sets from @roamer/tokens. `inline` makes Tailwind emit
+   `installThemeSync` sets from @wandolo/tokens. `inline` makes Tailwind emit
    the var() reference rather than baking a value, so OS light/dark flips work. */
 @theme inline {
   --color-bg: var(--app-bg);

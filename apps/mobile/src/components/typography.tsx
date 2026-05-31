@@ -1,6 +1,6 @@
 // Typography primitives. Per D-02 spec: Display / Title / Body / Caption +
 // supporting variants. Each variant maps 1:1 to a `typography.styles.*`
-// entry in `@roamer/tokens` — single source of truth for size / lineHeight /
+// entry in `@wandolo/tokens` — single source of truth for size / lineHeight /
 // fontFamily / letterSpacing.
 //
 // Implementation choices:
@@ -14,7 +14,7 @@
 import { forwardRef } from 'react';
 import { Text, type TextProps, type TextStyle } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
-import { typography } from '@roamer/tokens';
+import { typography } from '@wandolo/tokens';
 
 type Variant = keyof typeof typography.styles;
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BRAND, url } from '@roamer/config';
+import { BRAND, url } from '@wandolo/config';
 import {
   corsAllowedOrigins,
   loadEnv,
@@ -188,7 +188,7 @@ describe('requireAppleConfig', () => {
     withEnv(
       {
         APPLE_TEAM_ID: 'AAAA1234',
-        APPLE_SERVICE_ID: 'app.roamer.signin',
+        APPLE_SERVICE_ID: 'app.wandolo.signin',
         APPLE_KEY_ID: 'KEY1234567',
         // base64 of "not a real key"
         APPLE_PRIVATE_KEY_BASE64: Buffer.from('not a real key').toString('base64'),
@@ -204,7 +204,7 @@ describe('requireAppleConfig', () => {
     withEnv(
       {
         APPLE_TEAM_ID: 'AAAA1234',
-        APPLE_SERVICE_ID: 'app.roamer.signin',
+        APPLE_SERVICE_ID: 'app.wandolo.signin',
         APPLE_KEY_ID: 'KEY1234567',
         APPLE_PRIVATE_KEY_BASE64: Buffer.from(pem).toString('base64'),
       },
@@ -212,7 +212,7 @@ describe('requireAppleConfig', () => {
         const cfg = requireAppleConfig();
         expect(cfg).toEqual({
           teamId: 'AAAA1234',
-          serviceId: 'app.roamer.signin',
+          serviceId: 'app.wandolo.signin',
           keyId: 'KEY1234567',
           privateKey: pem,
         });
@@ -242,11 +242,11 @@ describe('corsAllowedOrigins', () => {
   });
 
   it('appends and trims comma-separated extras', () => {
-    vi.stubEnv('CORS_ALLOWED_ORIGINS', 'https://preview.roamer.app, https://staging.roamer.app');
+    vi.stubEnv('CORS_ALLOWED_ORIGINS', 'https://preview.wandolo.com, https://staging.wandolo.com');
     resetEnvCache();
     const origins = corsAllowedOrigins();
-    expect(origins).toContain('https://preview.roamer.app');
-    expect(origins).toContain('https://staging.roamer.app');
+    expect(origins).toContain('https://preview.wandolo.com');
+    expect(origins).toContain('https://staging.wandolo.com');
     expect(origins).toHaveLength(4);
   });
 

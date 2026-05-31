@@ -1,4 +1,4 @@
-// @roamer/shared — types, Zod schemas, pure logic shared across
+// @wandolo/shared — types, Zod schemas, pure logic shared across
 // mobile, web, and api. No RN, no Node-only, no browser-only imports.
 
 export * from './analytics';

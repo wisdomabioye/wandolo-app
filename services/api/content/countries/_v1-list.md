@@ -1,4 +1,4 @@
-# Roamer V1 — 50 Country Launch List
+# Wandolo V1 — 50 Country Launch List
 
 Source of truth: `services/api/src/content/v1Countries.ts` (`V1_COUNTRIES`). This
 table is the human-facing launch tracker and is kept in lock-step with that

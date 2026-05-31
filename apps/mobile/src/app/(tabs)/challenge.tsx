@@ -13,7 +13,7 @@ import {
   type ChallengeResultEntry,
   formatNumber,
   formatRelativeDay,
-} from '@roamer/shared';
+} from '@wandolo/shared';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { CountryPickerModal } from '@/components/country-picker-modal';

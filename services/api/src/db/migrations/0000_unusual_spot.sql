@@ -1,4 +1,4 @@
--- Postgres extensions used by Roamer (B-01).
+-- Postgres extensions used by Wandolo (B-01).
 -- `unaccent` is needed by F-12 accent-insensitive search; safe to enable here.
 -- `pgcrypto` is required for `gen_random_uuid()` on Postgres <13 (no-op on 13+
 -- where it's built into the `random()` family, but cheap insurance).

@@ -8,7 +8,7 @@
 // Returns either { selected } (5 questions, deterministic-via-shuffle) or
 // null when even the unfiltered pool can't satisfy the count.
 
-import { CHALLENGE_QUESTION_COUNT } from '@roamer/shared';
+import { CHALLENGE_QUESTION_COUNT } from '@wandolo/shared';
 
 /** 2/2/1 split per `05-FEATURES-V1 §F5`. Sum must equal CHALLENGE_QUESTION_COUNT. */
 export const DIFFICULTY_SPLIT: Readonly<Record<1 | 2 | 3, number>> = {
