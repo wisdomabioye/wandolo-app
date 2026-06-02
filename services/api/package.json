@@ -15,6 +15,7 @@
     "content:schema": "tsx src/content/schema.cli.ts",
     "content:images": "tsx --env-file-if-exists=.env src/content/images.cli.ts",
     "content:images:fetch": "tsx --env-file-if-exists=.env src/content/images-fetch.cli.ts",
+    "content:images:grab": "tsx --env-file-if-exists=.env src/content/images-grab.cli.ts",
     "env:example": "tsx src/config/env.cli.ts",
     "doctor:env": "tsx src/config/doctor.cli.ts",
     "test": "vitest run",

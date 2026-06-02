@@ -223,7 +223,9 @@ export async function mergeAnonymousInto(opts: {
       .select({
         countryId: userProgress.countryId,
         completed: userProgress.completed,
-        savedToJournal: userProgress.savedToJournal,
+        // journal XP is awarded once per EVER-saved country, so recompute counts
+        // `journalSavedAt` (immutable first-save marker), not the live flag.
+        journalSavedAt: userProgress.journalSavedAt,
         continent: countries.continent,
       })
       .from(userProgress)
@@ -307,7 +309,7 @@ export async function mergeAnonymousInto(opts: {
     const xpTotal = recomputeXpTotal({
       countriesExplored: mergedProgress.length,
       profilesCompleted: completedCountryIds.size,
-      journalSaves: mergedProgress.filter((p) => p.savedToJournal).length,
+      journalSaves: mergedProgress.filter((p) => p.journalSavedAt !== null).length,
       challengeScores: mergedResults.map((r) => r.score),
       pathCompletions: pathCompletionCount,
       achievementXp,

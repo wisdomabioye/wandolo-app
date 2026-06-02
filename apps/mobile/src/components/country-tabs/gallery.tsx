@@ -10,6 +10,7 @@ import {
   ScrollView,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import { X } from 'lucide-react-native';
 import type { Country, GalleryImage } from '@wandolo/shared';
@@ -82,6 +83,7 @@ interface FullscreenViewerProps {
 
 function FullscreenViewer({ images, startIndex, onClose }: FullscreenViewerProps) {
   const { theme } = useUnistyles();
+  const insets = useSafeAreaInsets();
   const visible = startIndex !== null;
   const { width, height } = Dimensions.get('window');
   // `contentOffset` is initial-mount only. By gating the ScrollView on
@@ -112,14 +114,17 @@ function FullscreenViewer({ images, startIndex, onClose }: FullscreenViewerProps
               <View
                 style={{
                   position: 'absolute',
-                  bottom: theme.spacing.xl,
+                  // Clear the Android nav bar / iOS home indicator.
+                  bottom: insets.bottom + theme.spacing.base,
                   left: theme.spacing.base,
                   right: theme.spacing.base,
                   gap: theme.spacing.xs,
                 }}
               >
                 <Body color="#FFFFFF">{img.caption}</Body>
-                <Caption color="rgba(255,255,255,0.7)">© {img.credit}</Caption>
+                {img.credit ? (
+                  <Caption color="rgba(255,255,255,0.7)">© {img.credit}</Caption>
+                ) : null}
               </View>
             </View>
           ))}
@@ -128,7 +133,7 @@ function FullscreenViewer({ images, startIndex, onClose }: FullscreenViewerProps
         <View
           style={{
             position: 'absolute',
-            top: theme.spacing.xl,
+            top: insets.top + theme.spacing.sm,
             right: theme.spacing.base,
           }}
         >

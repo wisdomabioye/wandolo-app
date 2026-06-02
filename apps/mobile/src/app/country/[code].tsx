@@ -332,9 +332,10 @@ function Hero({ tagline, heroImageUrl, explored }: HeroProps) {
       ) : (
         <View style={{ flex: 1, backgroundColor: theme.colors.surface.inset }} />
       )}
+      {/* Stronger bottom scrim so the tagline reads over any photo. */}
       <LinearGradient
-        colors={['transparent', 'rgba(0,0,0,0.6)']}
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '55%' }}
+        colors={['transparent', 'rgba(0,0,0,0.45)', 'rgba(0,0,0,0.85)']}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '65%' }}
       />
       {/* The country name lives in the header now; the hero carries the
           explored badge + the editorial tagline (kept compact so it reads). */}
@@ -348,7 +349,18 @@ function Hero({ tagline, heroImageUrl, explored }: HeroProps) {
         }}
       >
         {explored ? <ExploredBadge /> : null}
-        {tagline ? <SerifSm color="#FFFFFF">{tagline}</SerifSm> : null}
+        {tagline ? (
+          <SerifSm
+            color="#FFFFFF"
+            style={{
+              textShadowColor: 'rgba(0,0,0,0.65)',
+              textShadowOffset: { width: 0, height: 1 },
+              textShadowRadius: 4,
+            }}
+          >
+            {tagline}
+          </SerifSm>
+        ) : null}
       </View>
     </View>
   );

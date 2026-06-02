@@ -46,6 +46,10 @@ export default defineConfig({
         // Shared CLI plumbing — `isCliEntry` is unit-tested in cli.test.ts; the
         // process.exit branch in `runCli` is shim territory.
         'src/cli.ts',
+        // Real-world network/fs effects for the image CLIs (download retry, fetch
+        // deps) — extracted from the *.cli.ts shims for reuse; same shim category.
+        // The pure logic they drive (fetchBinaries/credits) is unit-tested.
+        'src/content/images/fetchDeps.ts',
         // Test infrastructure (helpers, the compile-time zod-drift assertion).
         // db.ts helpers are exercised transitively by integration tests;
         // zod-drift.ts has no runtime — it exists only for tsc.

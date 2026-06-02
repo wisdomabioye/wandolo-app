@@ -14,7 +14,13 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from '../schema/index.js';
 import { getEnv } from '../../config/env.js';
-import { resolveCountryImageUrls, resolvePathImageUrls } from '../../content/images/refs.js';
+import {
+  applyGalleryCredits,
+  resolveCountryImageUrls,
+  resolvePathImageUrls,
+} from '../../content/images/refs.js';
+import { loadAllCountryCredits } from '../../content/images/credits.js';
+import { loadImageVersions } from '../../content/images/versions.js';
 import { generateAllQuestions, type GenCountry } from '../../content/generateQuestions.js';
 import {
   runUpserts,
@@ -218,11 +224,22 @@ async function runSection(
       // single configured CDN base (R2_PUBLIC_URL) before persisting. No-op for
       // the external flag and when the base is unset (keys stay relative).
       const imageBase = getEnv().R2_PUBLIC_URL ?? '';
+      // Real photographer credits (from each country folder's `_credits.json`)
+      // override the authoring placeholders (e.g. gallery attribution).
+      const credits = await loadAllCountryCredits(path.join(contentDir, '_images'));
+      // Per-image content hashes → cache-busting `?v=` so a replaced image
+      // (same R2 key/URL) isn't masked by the client's URL-keyed image cache.
+      const versions = await loadImageVersions(path.join(contentDir, '_images'));
       return runUpserts(
         'countries',
         rows,
         (r) => (r as { code: string }).code ?? '(missing code)',
-        (r) => upsertCountry(db, resolveCountryImageUrls(r, imageBase), opts),
+        (r) =>
+          upsertCountry(
+            db,
+            resolveCountryImageUrls(applyGalleryCredits(r, credits), imageBase, versions),
+            opts,
+          ),
       );
     }
     case 'achievements': {
@@ -253,11 +270,12 @@ async function runSection(
     case 'paths': {
       const rows = await loadContent(contentDir, 'learning_paths');
       const imageBase = getEnv().R2_PUBLIC_URL ?? '';
+      const versions = await loadImageVersions(path.join(contentDir, '_images'));
       return runUpserts(
         'learning_paths',
         rows,
         (r) => (r as { slug: string }).slug ?? '(missing slug)',
-        (r) => upsertLearningPath(db, resolvePathImageUrls(r, imageBase), opts),
+        (r) => upsertLearningPath(db, resolvePathImageUrls(r, imageBase, versions), opts),
       );
     }
     case 'daily': {

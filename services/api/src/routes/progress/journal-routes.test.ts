@@ -156,7 +156,7 @@ describe.skipIf(!integrationTestsEnabled)('POST /progress/journal', () => {
     expect(secondBody.data.progress.journalSavedAt).toBe(firstBody.data.progress.journalSavedAt);
   });
 
-  it('remove=true clears savedToJournal + note + savedAt', async () => {
+  it('remove=true clears savedToJournal + note, but KEEPS savedAt (first-save marker)', async () => {
     const user = await createUser();
     const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     await testDb().insert(userProgress).values({
@@ -173,22 +173,22 @@ describe.skipIf(!integrationTestsEnabled)('POST /progress/journal', () => {
     const body = res.json() as ToggleEnvelope;
     expect(body.data.progress.savedToJournal).toBe(false);
     expect(body.data.progress.journalNote).toBeNull();
-    expect(body.data.progress.journalSavedAt).toBeNull();
+    expect(body.data.progress.journalSavedAt).not.toBeNull(); // marker preserved
     expect(body.data.xpEarned).toBe(0);
   });
 
-  it('save-after-remove awards +3 again', async () => {
+  it('save-after-remove awards 0 XP — the +3 is once per country EVER (no farming loop)', async () => {
     const user = await createUser();
     const country = await createCountry({ name: 'Brazil', continent: 'South America' });
     await testDb().insert(userProgress).values({ userId: user.id, countryId: country.id });
 
-    await authed('POST', user.id, '/progress/journal', { countryId: country.id });
+    await authed('POST', user.id, '/progress/journal', { countryId: country.id }); // +3
     await authed('POST', user.id, '/progress/journal', { countryId: country.id, remove: true });
-    const res = await authed('POST', user.id, '/progress/journal', { countryId: country.id });
+    const res = await authed('POST', user.id, '/progress/journal', { countryId: country.id }); // re-add
     const body = res.json() as ToggleEnvelope;
-    expect(body.data.xpEarned).toBe(3);
+    expect(body.data.xpEarned).toBe(0); // NOT re-awarded
     const [u] = await testDb().select().from(users).where(eq(users.id, user.id));
-    expect(u!.xpTotal).toBe(6);
+    expect(u!.xpTotal).toBe(3); // still just the first award
   });
 
   it('rejects when remove=true is combined with a note', async () => {

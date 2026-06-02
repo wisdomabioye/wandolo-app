@@ -1,18 +1,152 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { CountryContent } from '@wandolo/shared';
 import {
+  captionKeywords,
+  classifyGrabUrl,
   fetchEntry,
+  grabImage,
   mergeCredits,
   parseUnsplashImage,
   parseWikimediaImage,
   planCountryImages,
   planPathImages,
   unsplashImageSearchUrl,
+  unsplashPhotoApiUrl,
+  wikimediaFileInfoUrl,
   wikimediaSearchUrl,
   type BinaryFetchDeps,
   type Credit,
   type FetchEntry,
 } from './fetchBinaries.js';
+
+describe('classifyGrabUrl', () => {
+  it('extracts the 11-char id from an Unsplash photo page (slug or bare)', () => {
+    expect(classifyGrabUrl('https://unsplash.com/photos/a-lagos-view-AbC123XyZ_0')).toEqual({
+      kind: 'unsplash',
+      id: 'AbC123XyZ_0',
+    });
+    expect(classifyGrabUrl('https://unsplash.com/photos/AbC123XyZ_0?x=1')).toEqual({
+      kind: 'unsplash',
+      id: 'AbC123XyZ_0',
+    });
+  });
+  it('extracts the File: title from a Wikimedia Commons page', () => {
+    expect(classifyGrabUrl('https://commons.wikimedia.org/wiki/File:Zuma_Rock.jpg')).toEqual({
+      kind: 'wikimedia',
+      title: 'File:Zuma_Rock.jpg',
+    });
+  });
+  it('recognises a bare image URL, and rejects anything else', () => {
+    expect(classifyGrabUrl('https://example.com/photo.jpg')).toEqual({
+      kind: 'direct',
+      url: 'https://example.com/photo.jpg',
+    });
+    expect(classifyGrabUrl('https://example.com/some-article')).toBeNull();
+  });
+});
+
+describe('grab URL builders', () => {
+  it('target the single-item endpoints', () => {
+    expect(unsplashPhotoApiUrl('AbC123XyZ_0')).toBe('https://api.unsplash.com/photos/AbC123XyZ_0');
+    const w = wikimediaFileInfoUrl('File:Zuma Rock.jpg');
+    expect(w).toContain('titles=File%3AZuma%20Rock.jpg');
+    expect(w).toContain('prop=imageinfo');
+  });
+});
+
+describe('grabImage', () => {
+  function deps(over: Partial<BinaryFetchDeps> = {}): BinaryFetchDeps {
+    return {
+      searchJson: vi.fn(async () => ({})),
+      download: vi.fn(async () => new Uint8Array([1, 2, 3])),
+      exists: vi.fn(async () => false),
+      write: vi.fn(async () => {}),
+      ...over,
+    };
+  }
+  const KEY = 'countries/ng/gallery-7.jpg';
+
+  it('grabs an Unsplash photo by URL with auto-credit + download ping', async () => {
+    const trigger = vi.fn(async () => {});
+    const d = deps({
+      unsplashKey: 'KEY',
+      triggerDownload: trigger,
+      // /photos/{id} returns a SINGLE photo object (grabImage wraps it).
+      searchJson: vi.fn(async () => ({
+        urls: { regular: 'https://img/u.jpg' },
+        user: { name: 'Namnso Ukpanah' },
+        links: { html: 'https://p', download_location: 'https://dl' },
+      })),
+    });
+    const res = await grabImage(KEY, 'https://unsplash.com/photos/AbC123XyZ_0', d);
+    expect(res.status).toBe('fetched');
+    expect(res.credit).toMatchObject({ source: 'unsplash', author: 'Namnso Ukpanah', key: KEY });
+    expect(d.write).toHaveBeenCalledWith(KEY, expect.any(Uint8Array));
+    expect(trigger).toHaveBeenCalled();
+  });
+
+  it('grabs a Wikimedia Commons file by URL with author + license', async () => {
+    const d = deps({
+      searchJson: vi.fn(async () => ({
+        query: {
+          pages: {
+            '1': {
+              imageinfo: [
+                {
+                  url: 'https://upload/x.jpg',
+                  descriptionurl: 'https://page',
+                  extmetadata: { LicenseShortName: { value: 'CC0' }, Artist: { value: 'Bob' } },
+                },
+              ],
+            },
+          },
+        },
+      })),
+    });
+    const res = await grabImage(KEY, 'https://commons.wikimedia.org/wiki/File:X.jpg', d);
+    expect(res.status).toBe('fetched');
+    expect(res.credit).toMatchObject({ source: 'wikimedia', author: 'Bob', license: 'CC0' });
+  });
+
+  it('grabs a bare image URL with an empty (direct) credit — no metadata fetch', async () => {
+    const d = deps();
+    const res = await grabImage(KEY, 'https://example.com/photo.jpg', d);
+    expect(res.status).toBe('fetched');
+    expect(res.credit).toMatchObject({ source: 'direct', author: '' });
+    expect(d.searchJson).not.toHaveBeenCalled();
+    expect(d.download).toHaveBeenCalledWith('https://example.com/photo.jpg');
+  });
+
+  it('reports no-key for an Unsplash URL with no key, and unsupported for junk', async () => {
+    expect((await grabImage(KEY, 'https://unsplash.com/photos/AbC123XyZ_0', deps())).status).toBe(
+      'no-key',
+    );
+    expect(
+      (await grabImage(KEY, 'https://example.com/article', deps({ unsplashKey: 'KEY' }))).status,
+    ).toBe('unsupported');
+  });
+});
+
+describe('captionKeywords', () => {
+  it('keeps the first N content words, dropping articles/stopwords/punctuation', () => {
+    expect(captionKeywords('The Lagos skyline glowing across the lagoon at dusk.', 3)).toBe(
+      'Lagos skyline glowing',
+    );
+    expect(captionKeywords('A plate of smoky, deep-orange party jollof rice.', 2)).toBe(
+      'plate smoky',
+    );
+    expect(captionKeywords('Elephants gathering at a waterhole in Yankari National Park.', 3)).toBe(
+      'Elephants gathering waterhole',
+    );
+  });
+
+  it('produces DISTINCT keywords for distinct captions (so gallery slots differ)', () => {
+    expect(captionKeywords('Zuma Rock looming over the road into Abuja.', 2)).toBe('Zuma Rock');
+    expect(captionKeywords('Olumo Rock rising above the rooftops of Abeokuta.', 2)).toBe(
+      'Olumo Rock',
+    );
+  });
+});
 
 function country(overrides: Partial<CountryContent> = {}): CountryContent {
   return {
@@ -68,9 +202,13 @@ describe('planCountryImages', () => {
       key: 'countries/ng/hero.jpg',
       query: 'Nigeria landscape',
       source: 'unsplash',
+      fallbackQuery: 'Nigeria',
     });
     // gallery uses the caption when present, falls back to a country query
-    expect(byKey.get('countries/ng/gallery-1.jpg')?.query).toBe('Lagos skyline at dusk');
+    // gallery query is the caption's first content words (drops "at"), not the
+    // full sentence — distinct per slot + matchable; empty caption → country.
+    expect(byKey.get('countries/ng/gallery-1.jpg')?.query).toBe('Lagos skyline dusk');
+    expect(byKey.get('countries/ng/gallery-1.jpg')?.fallbackQuery).toBe('Lagos skyline');
     expect(byKey.get('countries/ng/gallery-2.jpg')?.query).toBe('Nigeria scenery');
     // landmark/fact queries name the exact subject + country for an accurate match
     expect(byKey.get('countries/ng/landmark-zuma.jpg')).toEqual({
@@ -98,7 +236,12 @@ describe('planCountryImages', () => {
 describe('planPathImages', () => {
   it('plans the cover on Unsplash when it is a key', () => {
     expect(planPathImages({ coverImageUrl: 'paths/world-tour/cover.jpg' })).toEqual([
-      { key: 'paths/world-tour/cover.jpg', query: 'world travel map collage', source: 'unsplash' },
+      {
+        key: 'paths/world-tour/cover.jpg',
+        query: 'world travel map collage',
+        source: 'unsplash',
+        fallbackQuery: 'travel',
+      },
     ]);
   });
   it('plans nothing for an absent or external cover', () => {
@@ -315,5 +458,40 @@ describe('fetchEntry', () => {
     const res = await fetchEntry(wikiEntry, d);
     expect(res.status).toBe('empty');
     expect(d.write).not.toHaveBeenCalled();
+  });
+
+  it('falls back to the broader query when the specific Unsplash query finds nothing', async () => {
+    const searchJson = vi
+      .fn()
+      .mockResolvedValueOnce({ results: [] }) // specific caption → no match
+      .mockResolvedValueOnce({
+        results: [{ urls: { regular: 'https://img/u.jpg' }, user: { name: 'Ada' } }],
+      }); // fallback → a hit
+    const d = deps({ unsplashKey: 'KEY', searchJson });
+    const entry: FetchEntry = {
+      key: 'countries/ng/gallery-1.jpg',
+      query: 'The Lagos skyline glowing across the lagoon at dusk.',
+      source: 'unsplash',
+      fallbackQuery: 'Nigeria',
+    };
+    const res = await fetchEntry(entry, d);
+    expect(res.status).toBe('fetched');
+    expect(searchJson).toHaveBeenCalledTimes(2);
+    expect(String(searchJson.mock.calls[1]![0])).toContain('Nigeria'); // 2nd call used the fallback
+    expect(d.write).toHaveBeenCalledWith(entry.key, expect.any(Uint8Array));
+  });
+
+  it('reports no-result only when BOTH the primary and fallback queries find nothing', async () => {
+    const searchJson = vi.fn(async () => ({ results: [] }));
+    const d = deps({ unsplashKey: 'KEY', searchJson });
+    const entry: FetchEntry = {
+      key: 'countries/ng/gallery-1.jpg',
+      query: 'x',
+      source: 'unsplash',
+      fallbackQuery: 'Nigeria',
+    };
+    const res = await fetchEntry(entry, d);
+    expect(res.status).toBe('no-result');
+    expect(searchJson).toHaveBeenCalledTimes(2); // tried primary then fallback
   });
 });

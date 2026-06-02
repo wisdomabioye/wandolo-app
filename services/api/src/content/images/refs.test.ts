@@ -1,14 +1,49 @@
 import { describe, expect, it } from 'vitest';
 import type { CountryContent } from '@wandolo/shared';
 import {
+  applyGalleryCredits,
   collectImageKeys,
   collectPathImageKeys,
   contentTypeForKey,
+  formatImageCredit,
   isExternalUrl,
   resolveCountryImageUrls,
   resolveImageUrl,
   resolvePathImageUrls,
 } from './refs.js';
+
+describe('formatImageCredit', () => {
+  it('formats Unsplash + Wikimedia per their attribution requirements', () => {
+    expect(formatImageCredit({ source: 'unsplash', author: 'Ada Lovelace' })).toBe(
+      'Photo by Ada Lovelace on Unsplash',
+    );
+    expect(
+      formatImageCredit({ source: 'wikimedia', author: 'Jeff Attaway', license: 'CC BY 2.0' }),
+    ).toBe('Jeff Attaway / Wikimedia Commons (CC BY 2.0)');
+  });
+});
+
+describe('applyGalleryCredits', () => {
+  const credits = {
+    'countries/ng/gallery-1.jpg': { source: 'unsplash', author: 'Namnso Ukpanah' },
+  };
+  it('replaces the gallery credit (matched by url=key) with the real attribution', () => {
+    const row = {
+      gallery: [
+        { url: 'countries/ng/gallery-1.jpg', caption: 'Lagos', credit: 'Placeholder — replace' },
+        { url: 'countries/ng/gallery-2.jpg', caption: 'Abuja', credit: 'Placeholder — replace' },
+      ],
+    };
+    const out = applyGalleryCredits(row, credits) as typeof row;
+    expect(out.gallery[0]!.credit).toBe('Photo by Namnso Ukpanah on Unsplash');
+    // gallery-2 has no fetched credit → keeps its authored value
+    expect(out.gallery[1]!.credit).toBe('Placeholder — replace');
+  });
+  it('returns non-object input unchanged and tolerates a missing gallery', () => {
+    expect(applyGalleryCredits(null, credits)).toBeNull();
+    expect(applyGalleryCredits({ name: 'X' }, credits)).toEqual({ name: 'X' });
+  });
+});
 
 const BASE = 'https://cdn.wandolo.com';
 
@@ -93,6 +128,17 @@ describe('resolveImageUrl', () => {
   it('passes an empty value through rather than synthesising a bare `${base}/`', () => {
     expect(resolveImageUrl('', BASE)).toBe('');
   });
+  it('appends a cache-busting `?v=` to a resolved key when a version is given', () => {
+    expect(resolveImageUrl('countries/ng/hero.jpg', BASE, 'abc123')).toBe(
+      `${BASE}/countries/ng/hero.jpg?v=abc123`,
+    );
+  });
+  it('does NOT version the external flag or an unresolved (no-base) key', () => {
+    expect(resolveImageUrl('https://flagcdn.com/ng.svg', BASE, 'abc123')).toBe(
+      'https://flagcdn.com/ng.svg',
+    );
+    expect(resolveImageUrl('countries/ng/hero.jpg', '', 'abc123')).toBe('countries/ng/hero.jpg');
+  });
 });
 
 describe('collectImageKeys', () => {
@@ -138,6 +184,18 @@ describe('resolveCountryImageUrls', () => {
   it('returns non-object input unchanged', () => {
     expect(resolveCountryImageUrls(null, BASE)).toBeNull();
     expect(resolveCountryImageUrls('x', BASE)).toBe('x');
+  });
+  it('cache-busts only the keys present in the versions map, never the flag', () => {
+    const versions = {
+      'countries/ng/hero.jpg': 'h1',
+      'countries/ng/gallery-1.jpg': 'g1',
+    };
+    const resolved = resolveCountryImageUrls(country(), BASE, versions) as CountryContent;
+    expect(resolved.heroImageUrl).toBe(`${BASE}/countries/ng/hero.jpg?v=h1`);
+    expect(resolved.gallery[0]!.url).toBe(`${BASE}/countries/ng/gallery-1.jpg?v=g1`);
+    // a key absent from the map stays un-versioned (still cached, no waste)
+    expect(resolved.gallery[1]!.url).toBe(`${BASE}/countries/ng/gallery-2.jpg`);
+    expect(resolved.flagUrl).toBe('https://flagcdn.com/ng.svg'); // never versioned
   });
 });
 

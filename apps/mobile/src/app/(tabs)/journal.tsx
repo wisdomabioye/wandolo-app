@@ -4,6 +4,7 @@ import { FlatList, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useUnistyles } from 'react-native-unistyles';
+import { Quote } from 'lucide-react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Continent } from '@wandolo/shared';
 import { CountryListCard } from '@/components/cards/country-list-card';
@@ -71,7 +72,7 @@ export default function JournalScreen() {
             </View>
           }
           renderItem={({ item }) => (
-            <View style={{ gap: theme.spacing.xs }}>
+            <View style={{ gap: 4 }}>
               <CountryListCard
                 countryName={item.country.name}
                 continent={item.country.continent as Continent}
@@ -79,12 +80,32 @@ export default function JournalScreen() {
                 onPress={() => router.push(`/country/${item.country.code}`)}
               />
               {item.progress.journalNote ? (
-                <Body
-                  color={theme.colors.content.secondary}
-                  style={{ paddingHorizontal: theme.spacing.base }}
+                // Indented, accent-barred note box tucked under the card so it
+                // unambiguously belongs to THIS country (separator gap > this gap).
+                <View
+                  style={{
+                    marginLeft: theme.spacing.base,
+                    marginRight: theme.spacing.sm,
+                    paddingVertical: theme.spacing.sm,
+                    paddingHorizontal: theme.spacing.base,
+                    borderRadius: theme.radius.sm,
+                    backgroundColor: theme.colors.surface.inset,
+                    borderLeftWidth: 3,
+                    borderLeftColor: theme.colors.brand.primary,
+                    flexDirection: 'row',
+                    gap: theme.spacing.xs,
+                    alignItems: 'flex-start',
+                  }}
                 >
-                  &ldquo;{item.progress.journalNote}&rdquo;
-                </Body>
+                  <Quote
+                    size={14}
+                    color={theme.colors.content.tertiary}
+                    style={{ marginTop: 3 }}
+                  />
+                  <Body color={theme.colors.content.secondary} style={{ flex: 1 }}>
+                    {item.progress.journalNote}
+                  </Body>
+                </View>
               ) : null}
             </View>
           )}

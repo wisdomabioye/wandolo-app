@@ -31,12 +31,19 @@ export function isExternalUrl(value: string): boolean {
 
 /** Resolve an image value to a full URL. Full URLs (the flag) pass through; a
  *  key becomes `${base}/${key}`. With no base set, a key is left relative
- *  (unresolved) so seeding still succeeds before R2 is wired up. */
-export function resolveImageUrl(value: string, base: string): string {
+ *  (unresolved) so seeding still succeeds before R2 is wired up.
+ *
+ *  `version` (a short content hash) is appended as a cache-busting `?v=` query.
+ *  R2 ignores the query for object lookup, but the client image cache keys by
+ *  full URL — so a replaced image (same key) gets a NEW URL and the stale,
+ *  URL-keyed on-disk cache is defeated. Only applied to resolved R2 URLs (never
+ *  the external flag or an unresolved relative key). */
+export function resolveImageUrl(value: string, base: string, version?: string): string {
   if (!value) return value; // nothing to resolve — never synthesise a bare `${base}/`
   if (isExternalUrl(value)) return value;
   if (!base) return value;
-  return `${base.replace(/\/+$/, '')}/${value.replace(/^\/+/, '')}`;
+  const url = `${base.replace(/\/+$/, '')}/${value.replace(/^\/+/, '')}`;
+  return version ? `${url}?v=${version}` : url;
 }
 
 /** Every image-bearing value in a country (flag, hero, map, gallery, landmarks,
@@ -70,10 +77,15 @@ export function collectImageKeys(country: CountryContent): string[] {
  *  `base` (R2_PUBLIC_URL). External URLs (flag) and absent fields pass through.
  *  Operates on the raw parsed object so it composes with the seed's existing
  *  unknown→Zod validation boundary; a no-op for already-full URLs. */
-export function resolveCountryImageUrls(row: unknown, base: string): unknown {
+export function resolveCountryImageUrls(
+  row: unknown,
+  base: string,
+  versions: Record<string, string> = {},
+): unknown {
   if (!row || typeof row !== 'object') return row;
   const r = { ...(row as Record<string, unknown>) };
-  const res = (v: unknown): unknown => (typeof v === 'string' ? resolveImageUrl(v, base) : v);
+  const res = (v: unknown): unknown =>
+    typeof v === 'string' ? resolveImageUrl(v, base, versions[v]) : v;
 
   r.flagUrl = res(r.flagUrl);
   r.heroImageUrl = res(r.heroImageUrl);
@@ -119,9 +131,54 @@ export function collectPathImageKeys(path: { coverImageUrl?: string | null }): s
 /** Resolve a learning path's key-based `coverImageUrl` to a full URL against
  *  `base` (R2_PUBLIC_URL) — same key model as countries, so the CDN domain
  *  lives in one place. No-op for external URLs and an absent/empty base. */
-export function resolvePathImageUrls(row: unknown, base: string): unknown {
+export function resolvePathImageUrls(
+  row: unknown,
+  base: string,
+  versions: Record<string, string> = {},
+): unknown {
   if (!row || typeof row !== 'object') return row;
   const r = { ...(row as Record<string, unknown>) };
-  if (typeof r.coverImageUrl === 'string') r.coverImageUrl = resolveImageUrl(r.coverImageUrl, base);
+  if (typeof r.coverImageUrl === 'string') {
+    r.coverImageUrl = resolveImageUrl(r.coverImageUrl, base, versions[r.coverImageUrl]);
+  }
+  return r;
+}
+
+/** A fetched image's attribution — the subset of the fetcher's `_credits.json`
+ *  entries that the gallery displays. */
+export interface ImageCredit {
+  source: string; // 'unsplash' | 'wikimedia'
+  author: string;
+  license?: string;
+}
+
+/** A human attribution line that satisfies each source's terms. */
+export function formatImageCredit(c: ImageCredit): string {
+  if (c.source === 'unsplash') return `Photo by ${c.author} on Unsplash`;
+  if (c.source === 'wikimedia') {
+    return `${c.author} / Wikimedia Commons${c.license ? ` (${c.license})` : ''}`;
+  }
+  return c.author;
+}
+
+/** Replace a country's gallery `credit` fields with the REAL attribution from
+ *  the fetched credits map (keyed by R2 key = the gallery item's `url`), so the
+ *  app shows the photographer instead of the authoring placeholder. Items with
+ *  no fetched credit keep their authored value. Operates on the RAW row (gallery
+ *  `url` still a key — call BEFORE `resolveCountryImageUrls`). */
+export function applyGalleryCredits(
+  row: unknown,
+  credits: Record<string, ImageCredit>,
+): unknown {
+  if (!row || typeof row !== 'object') return row;
+  const r = { ...(row as Record<string, unknown>) };
+  if (Array.isArray(r.gallery)) {
+    r.gallery = r.gallery.map((g) => {
+      if (!g || typeof g !== 'object') return g;
+      const item = g as Record<string, unknown>;
+      const credit = typeof item.url === 'string' ? credits[item.url] : undefined;
+      return credit ? { ...item, credit: formatImageCredit(credit) } : item;
+    });
+  }
   return r;
 }

@@ -26,6 +26,10 @@ export interface FetchEntry {
   key: string;
   query: string;
   source: ImageSource;
+  /** Broader query tried when the primary returns nothing (Unsplash only) — e.g.
+   *  a gallery's sentence-caption matches no stock photo, so fall back to the
+   *  country name, which always has results. */
+  fallbackQuery?: string;
 }
 
 /** A resolved candidate image from a source, with attribution. */
@@ -40,10 +44,11 @@ export interface ImageHit {
   downloadLocation?: string;
 }
 
-/** A persisted attribution record (written to `_images/_credits.json`). */
+/** A persisted attribution record (written to `_images/_credits.json`). `source`
+ *  also allows `'direct'` for an image grabbed from a bare URL (no auto-credit). */
 export interface Credit {
   key: string;
-  source: ImageSource;
+  source: ImageSource | 'direct';
   query: string;
   sourceUrl: string;
   author: string;
@@ -79,16 +84,27 @@ export function planCountryImages(country: CountryContent): FetchEntry[] {
     key: string | null | undefined,
     queryFn: (k: string) => string,
     source: ImageSource,
+    fallbackFn?: (k: string) => string,
   ): void => {
     if (typeof key === 'string' && key.length > 0 && !isExternalUrl(key)) {
-      entries.push({ key, query: queryFn(key), source });
+      entries.push({
+        key,
+        query: queryFn(key),
+        source,
+        ...(fallbackFn ? { fallbackQuery: fallbackFn(key) } : {}),
+      });
     }
   };
 
-  add(country.heroImageUrl, () => `${country.name} landscape`, 'unsplash');
+  add(country.heroImageUrl, () => `${country.name} landscape`, 'unsplash', () => country.name);
   for (const g of country.gallery) {
-    const caption = g.caption?.trim();
-    add(g.url, () => (caption && caption.length > 0 ? caption : `${country.name} scenery`), 'unsplash');
+    // Use the caption's first content words (distinct per slot, matchable),
+    // NOT the whole sentence (no match) or the country name (every slot would
+    // get the same #1 photo → duplicates). Fall back to a 2-word form.
+    const caption = g.caption?.trim() ?? '';
+    const primary = (caption && captionKeywords(caption, 3)) || `${country.name} scenery`;
+    const fallback = (caption && captionKeywords(caption, 2)) || country.name;
+    add(g.url, () => primary, 'unsplash', () => fallback);
   }
   for (const l of country.culture.landmarks) {
     add(l.imageUrl, () => `${l.name}, ${country.name}`, 'wikimedia');
@@ -111,6 +127,24 @@ function subjectFromKey(key: string): string {
   return stem.replace(/^(fact|landmark|hero|gallery)-/, '').replace(/-/g, ' ').trim();
 }
 
+const CAPTION_STOPWORDS = new Set([
+  'the', 'a', 'an', 'of', 'at', 'in', 'on', 'with', 'and', 'or', 'to', 'into',
+  'across', 'over', 'under', 'above', 'below', 'for', 'from', 'by', 'its', 'their',
+]);
+
+/** Trim a descriptive sentence caption to its first `take` content words (drop
+ *  punctuation, articles + stopwords). Far better as a stock-photo query than the
+ *  whole sentence (which matches nothing), and DISTINCT per caption so two
+ *  gallery slots don't both collapse to the same fallback image. */
+export function captionKeywords(caption: string, take: number): string {
+  return caption
+    .replace(/[^\p{L}\p{N}\s-]/gu, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 0 && !CAPTION_STOPWORDS.has(w.toLowerCase()))
+    .slice(0, take)
+    .join(' ');
+}
+
 /** A learning path's cover (Unsplash). */
 export function planPathImages(path: {
   coverImageUrl?: string | null;
@@ -118,7 +152,7 @@ export function planPathImages(path: {
 }): FetchEntry[] {
   const key = path.coverImageUrl;
   if (typeof key !== 'string' || key.length === 0 || isExternalUrl(key)) return [];
-  return [{ key, query: 'world travel map collage', source: 'unsplash' }];
+  return [{ key, query: 'world travel map collage', source: 'unsplash', fallbackQuery: 'travel' }];
 }
 
 // ── Source URLs + parsers (pure) ─────────────────────────────────────────────
@@ -243,6 +277,13 @@ export async function fetchEntry(entry: FetchEntry, deps: BinaryFetchDeps): Prom
     if (!deps.unsplashKey) return { ...base, status: 'no-key' };
     const auth = UNSPLASH_AUTH(deps.unsplashKey);
     hit = parseUnsplashImage(await deps.searchJson(unsplashImageSearchUrl(entry.query), auth));
+    // The specific query (e.g. a sentence caption) found nothing — retry the
+    // broader fallback so the slot still gets a usable image.
+    if (!hit && entry.fallbackQuery) {
+      hit = parseUnsplashImage(
+        await deps.searchJson(unsplashImageSearchUrl(entry.fallbackQuery), auth),
+      );
+    }
   }
   if (!hit) return { ...base, status: 'no-result' };
 
@@ -263,4 +304,95 @@ export async function fetchEntry(entry: FetchEntry, deps: BinaryFetchDeps): Prom
     license: hit.license,
   };
   return { ...base, status: 'fetched', credit };
+}
+
+// ── Grab one image by URL (manual curation, auto-credit) ─────────────────────
+
+export type GrabSource =
+  | { kind: 'unsplash'; id: string }
+  | { kind: 'wikimedia'; title: string }
+  | { kind: 'direct'; url: string };
+
+/** Recognise a pasted image URL. Unsplash photo pages + Wikimedia Commons file
+ *  pages carry attribution we can auto-extract; a bare image URL can be grabbed
+ *  but has no derivable credit. Returns null for anything unrecognised. */
+export function classifyGrabUrl(raw: string): GrabSource | null {
+  const url = raw.trim();
+  if (/unsplash\.com\/photos\//i.test(url)) {
+    // …/photos/<id> or …/photos/<slug>-<id>; the id is the trailing 11 chars.
+    const last = (url.split(/[?#]/)[0] ?? '').replace(/\/+$/, '').split('/').pop() ?? '';
+    const id = last.slice(-11);
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? { kind: 'unsplash', id } : null;
+  }
+  const wiki = url.match(/\/wiki\/((?:File|Image):[^?#]+)/i);
+  if (wiki) return { kind: 'wikimedia', title: decodeURIComponent(wiki[1]!) };
+  if (/^https?:\/\/[^?#]+\.(jpe?g|png|webp|gif|avif)([?#]|$)/i.test(url)) {
+    return { kind: 'direct', url };
+  }
+  return null;
+}
+
+/** Unsplash single-photo endpoint (vs. search). */
+export function unsplashPhotoApiUrl(id: string): string {
+  return `https://api.unsplash.com/photos/${encodeURIComponent(id)}`;
+}
+
+/** Commons imageinfo for a specific `File:…` title (vs. search). */
+export function wikimediaFileInfoUrl(title: string): string {
+  return (
+    'https://commons.wikimedia.org/w/api.php?action=query&format=json' +
+    `&titles=${encodeURIComponent(title)}` +
+    '&prop=imageinfo&iiprop=url%7Cextmetadata%7Cmediatype&iiurlwidth=1600'
+  );
+}
+
+export type GrabStatus = 'fetched' | 'no-key' | 'unsupported' | 'no-result' | 'empty';
+
+export interface GrabResult {
+  status: GrabStatus;
+  credit?: Credit;
+}
+
+/** Download a SPECIFIC image (chosen by the author) into `key`, auto-extracting
+ *  the credit from its Unsplash/Wikimedia source. A bare image URL is grabbed
+ *  with an empty credit. Reuses the same injected effects as `fetchEntry`. */
+export async function grabImage(
+  key: string,
+  url: string,
+  deps: BinaryFetchDeps,
+): Promise<GrabResult> {
+  const grab = classifyGrabUrl(url);
+  if (!grab) return { status: 'unsupported' };
+
+  let hit: ImageHit | null;
+  if (grab.kind === 'unsplash') {
+    if (!deps.unsplashKey) return { status: 'no-key' };
+    const auth = UNSPLASH_AUTH(deps.unsplashKey);
+    const photo = await deps.searchJson(unsplashPhotoApiUrl(grab.id), auth);
+    // Reuse the search parser by wrapping the single photo as a 1-item result.
+    hit = parseUnsplashImage({ results: [photo] });
+  } else if (grab.kind === 'wikimedia') {
+    hit = parseWikimediaImage(await deps.searchJson(wikimediaFileInfoUrl(grab.title)));
+  } else {
+    hit = { url: grab.url, sourceUrl: grab.url, author: '', license: '' };
+  }
+  if (!hit) return { status: 'no-result' };
+
+  const bytes = await deps.download(hit.url);
+  if (bytes.length === 0) return { status: 'empty' };
+  await deps.write(key, bytes);
+
+  if (hit.downloadLocation && deps.unsplashKey && deps.triggerDownload) {
+    await deps.triggerDownload(hit.downloadLocation, UNSPLASH_AUTH(deps.unsplashKey));
+  }
+
+  const credit: Credit = {
+    key,
+    source: grab.kind,
+    query: url,
+    sourceUrl: hit.sourceUrl,
+    author: hit.author,
+    license: hit.license,
+  };
+  return { status: 'fetched', credit };
 }

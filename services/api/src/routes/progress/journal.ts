@@ -95,7 +95,10 @@ const journalRoutes: FastifyPluginAsync = async (fastify) => {
           throw new AppError('AUTH_REQUIRED', 'User no longer exists.');
         }
 
-        // Determine the patch + whether to award XP.
+        // Determine the patch + whether to award XP. XP is awarded only the
+        // FIRST time a country is ever saved (when `journalSavedAt` is still
+        // null) — re-saving after a remove must NOT re-award (XP-farming loop).
+        // `journalSavedAt` is therefore kept on removal as an immutable marker.
         const removing = body.remove === true;
         const becomingSaved = !removing && !existing.savedToJournal;
 
@@ -106,7 +109,7 @@ const journalRoutes: FastifyPluginAsync = async (fastify) => {
             .set({
               savedToJournal: false,
               journalNote: null,
-              journalSavedAt: null,
+              // journalSavedAt deliberately NOT cleared (first-ever-saved marker).
             })
             .where(eq(userProgress.id, existing.id))
             .returning();
@@ -126,7 +129,8 @@ const journalRoutes: FastifyPluginAsync = async (fastify) => {
           progressRow = updated!;
         }
 
-        const xpEarned = becomingSaved ? XP_RULES.saveToJournal : 0;
+        const xpEarned =
+          becomingSaved && existing.journalSavedAt === null ? XP_RULES.saveToJournal : 0;
         const xpBefore = user.xpTotal;
         const xpAfter = xpBefore + xpEarned;
         if (xpEarned > 0) {
