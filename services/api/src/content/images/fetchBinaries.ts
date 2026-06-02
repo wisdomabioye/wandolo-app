@@ -20,16 +20,24 @@ import { isExternalUrl } from './refs.js';
 
 export type ImageSource = 'wikimedia' | 'unsplash';
 
-/** One image to fetch: the R2 key (also the staging-relative path), the search
- *  query, and which source to search. */
+/** One search attempt — a source paired with the query to run against it.
+ *  Different sources want different queries (Commons wants the named subject;
+ *  Unsplash wants keyword vibes), so the query travels WITH the source. */
+export interface FetchAttempt {
+  source: ImageSource;
+  query: string;
+}
+
+/** One image to fetch: the R2 key (also the staging-relative path) and an
+ *  ordered list of attempts. `fetchEntry` runs them in order and the FIRST to
+ *  return a usable hit wins — so the ordering encodes the source PREFERENCE.
+ *  A gallery slot leads with Wikimedia (the real, named subject its caption
+ *  describes — what Commons documents and stock sites lack) and falls back to
+ *  Unsplash; a hero leads with Unsplash (a curated landscape) since Commons for
+ *  a bare country name tends to surface flags/maps. */
 export interface FetchEntry {
   key: string;
-  query: string;
-  source: ImageSource;
-  /** Broader query tried when the primary returns nothing (Unsplash only) — e.g.
-   *  a gallery's sentence-caption matches no stock photo, so fall back to the
-   *  country name, which always has results. */
-  fallbackQuery?: string;
+  attempts: FetchAttempt[];
 }
 
 /** A resolved candidate image from a source, with attribution. */
@@ -73,47 +81,63 @@ export interface EntryResult {
 
 // ── Planning (pure) ──────────────────────────────────────────────────────────
 
-/** What a country needs fetched. Skips external values (e.g. flag) and the
- *  static map. Gallery uses the authored caption as the query (it describes the
- *  exact photo wanted); landmarks/facts use their name/title for an exact match. */
+/** What a country needs fetched, as an ordered list of (source, query) attempts
+ *  per image. Skips external values (e.g. flag) and the static map. The ordering
+ *  is the source preference (see `FetchEntry`); Commons gets the named subject,
+ *  Unsplash gets the keyword form. */
 export function planCountryImages(country: CountryContent): FetchEntry[] {
   const entries: FetchEntry[] = [];
-  // queryFn receives the guard-confirmed key so it can derive a query from the
-  // slug without a non-null assertion.
-  const add = (
-    key: string | null | undefined,
-    queryFn: (k: string) => string,
-    source: ImageSource,
-    fallbackFn?: (k: string) => string,
-  ): void => {
+  // `build` receives the guard-confirmed key so a query can derive from the slug
+  // without a non-null assertion. Attempts with an empty query are dropped, so a
+  // missing subject simply removes that source rather than searching "".
+  const add = (key: string | null | undefined, build: (k: string) => FetchAttempt[]): void => {
     if (typeof key === 'string' && key.length > 0 && !isExternalUrl(key)) {
-      entries.push({
-        key,
-        query: queryFn(key),
-        source,
-        ...(fallbackFn ? { fallbackQuery: fallbackFn(key) } : {}),
-      });
+      const attempts = build(key).filter((a) => a.query.trim().length > 0);
+      if (attempts.length > 0) entries.push({ key, attempts });
     }
   };
 
-  add(country.heroImageUrl, () => `${country.name} landscape`, 'unsplash', () => country.name);
+  // Hero: a scenic banner — Unsplash's curated landscape is the right look.
+  // Commons for a bare country name skews to flags/maps, so it's a last resort.
+  add(country.heroImageUrl, () => [
+    { source: 'unsplash', query: `${country.name} landscape` },
+    { source: 'unsplash', query: country.name },
+    { source: 'wikimedia', query: `${country.name} landscape` },
+  ]);
+
+  // Gallery: the caption names a specific subject (a festival, a craft, a
+  // place) — exactly what Commons documents and stock sites lack. Lead with
+  // Wikimedia on the SUBJECT, fall back to Unsplash on the keyword form (then a
+  // broader 2-word form). Distinct per slot so two slots don't collapse to the
+  // same #1 photo.
   for (const g of country.gallery) {
-    // Use the caption's first content words (distinct per slot, matchable),
-    // NOT the whole sentence (no match) or the country name (every slot would
-    // get the same #1 photo → duplicates). Fall back to a 2-word form.
     const caption = g.caption?.trim() ?? '';
-    const primary = (caption && captionKeywords(caption, 3)) || `${country.name} scenery`;
-    const fallback = (caption && captionKeywords(caption, 2)) || country.name;
-    add(g.url, () => primary, 'unsplash', () => fallback);
+    const subject = caption ? captionGalleryQuery(caption) : '';
+    const kw3 = caption ? captionKeywords(caption, 3) : '';
+    const kw2 = caption ? captionKeywords(caption, 2) : '';
+    add(g.url, () => [
+      { source: 'wikimedia', query: subject ? `${subject} ${country.name}` : '' },
+      { source: 'unsplash', query: kw3 || `${country.name} scenery` },
+      { source: 'unsplash', query: kw2 || country.name },
+    ]);
   }
+
+  // Landmarks: named places — Commons first (precise), Unsplash as a backup for
+  // anything Commons doesn't have.
   for (const l of country.culture.landmarks) {
-    add(l.imageUrl, () => `${l.name}, ${country.name}`, 'wikimedia');
+    add(l.imageUrl, () => [
+      { source: 'wikimedia', query: `${l.name}, ${country.name}` },
+      { source: 'unsplash', query: `${l.name} ${country.name}` },
+    ]);
   }
+
+  // Facts: the key slug (`fact-benin-bronzes`) names the real subject far better
+  // than the editorial title; Commons documents these, Unsplash is the backup.
   for (const f of country.facts) {
-    // The fact title is editorial ("Mountains, not just heat") — a poor search
-    // term. The key slug (`fact-chappal-waddi`) names the real subject, which
-    // matches Commons far better.
-    add(f.imageUrl, (k) => `${subjectFromKey(k)}, ${country.name}`, 'wikimedia');
+    add(f.imageUrl, (k) => [
+      { source: 'wikimedia', query: `${subjectFromKey(k)}, ${country.name}` },
+      { source: 'unsplash', query: `${subjectFromKey(k)} ${country.name}` },
+    ]);
   }
   // mapImageUrl intentionally omitted — see file header.
   return entries;
@@ -145,27 +169,119 @@ export function captionKeywords(caption: string, take: number): string {
     .join(' ');
 }
 
-/** A learning path's cover (Unsplash). */
+const CAPITALISED = /^\p{Lu}/u;
+
+/** The named SUBJECT of a caption — the first run of proper-noun (capitalised)
+ *  words, which Commons indexes precisely. The opening word is always
+ *  capitalised (sentence start) so it only joins the run when the NEXT word is
+ *  also a proper noun (a multi-word name like "Zuma Rock", "Niger Delta") AND it
+ *  isn't a hyphenated compound adjective ("Hand-woven"). Falls back to the
+ *  keyword form when the caption names nothing (e.g. "A plate of jollof rice").
+ *
+ *  Examples: "Hand-woven Aso Oke cloth…" → "Aso Oke"; "Zuma Rock looming over…"
+ *  → "Zuma Rock"; "…in Yankari National Park." → "Yankari National Park";
+ *  "Horsemen … at a northern Durbar festival." → "Durbar". */
+export function captionSubject(caption: string): string {
+  const words = caption
+    .replace(/[^\p{L}\p{N}\s-]/gu, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 0);
+
+  const isProper = (w: string | undefined): boolean =>
+    !!w && CAPITALISED.test(w) && !CAPTION_STOPWORDS.has(w.toLowerCase());
+
+  const runs: string[][] = [];
+  let cur: string[] = [];
+  for (let i = 0; i < words.length; i += 1) {
+    // The sentence-initial word counts only as the head of a multi-word name —
+    // i.e. the following word is also a proper noun — and never when it's a
+    // hyphenated compound adjective ("Hand-woven", "Deep-orange").
+    const proper =
+      i === 0 ? isProper(words[0]) && !words[0]!.includes('-') && isProper(words[1]) : isProper(words[i]);
+    if (proper) {
+      cur.push(words[i]!);
+    } else if (cur.length > 0) {
+      runs.push(cur);
+      cur = [];
+    }
+  }
+  if (cur.length > 0) runs.push(cur);
+
+  return runs[0]?.join(' ') || captionKeywords(caption, 3);
+}
+
+const VERB_FORM = /(?:ing|ed)$/i;
+
+/** The DEPICTED subject of a caption: its first one or two leading content
+ *  nouns. The second word joins only when it is NOT a verb form — so "African
+ *  penguins" keeps both, but "lion surveying"/"Elephants gathering" keep only
+ *  the noun. This matters: a stray verb wrecks the Commons search ("lion
+ *  surveying Kruger" returns a carpenter bee; "lion Kruger" returns lions).
+ *  Hyphenated compound adjectives ("Hand-woven") are skipped as lead words. */
+function leadSubject(caption: string): string {
+  const words = caption
+    .replace(/[^\p{L}\p{N}\s-]/gu, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 1 && !CAPTION_STOPWORDS.has(w.toLowerCase()) && !w.includes('-'));
+  const [first, second] = words;
+  if (!first) return '';
+  return second && !VERB_FORM.test(second) ? `${first} ${second}` : first;
+}
+
+/** The gallery Wikimedia query: the depicted subject + the named place — e.g.
+ *  "African penguins gathered … at Boulders Beach" → "African penguins Boulders
+ *  Beach"; "lion surveying … Kruger National Park" → "lion Kruger National
+ *  Park". The place alone returns any of its photos (an elephant for a lion
+ *  caption), so the subject is essential. Subject + place words are merged and
+ *  de-duplicated in order, so a shared word ("Zuma Rock") isn't repeated. */
+export function captionGalleryQuery(caption: string): string {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const w of `${leadSubject(caption)} ${captionSubject(caption)}`.split(/\s+/)) {
+    const k = w.toLowerCase();
+    if (!w || seen.has(k)) continue;
+    seen.add(k);
+    out.push(w);
+  }
+  return out.join(' ');
+}
+
+/** A learning path's cover — a generic travel collage, where Unsplash's curated
+ *  stock is the right fit (no specific subject to find on Commons). */
 export function planPathImages(path: {
   coverImageUrl?: string | null;
   title?: string;
 }): FetchEntry[] {
   const key = path.coverImageUrl;
   if (typeof key !== 'string' || key.length === 0 || isExternalUrl(key)) return [];
-  return [{ key, query: 'world travel map collage', source: 'unsplash', fallbackQuery: 'travel' }];
+  return [
+    {
+      key,
+      attempts: [
+        { source: 'unsplash', query: 'world travel map collage' },
+        { source: 'unsplash', query: 'travel' },
+      ],
+    },
+  ];
 }
 
 // ── Source URLs + parsers (pure) ─────────────────────────────────────────────
 
-/** Wikimedia Commons file-search (namespace 6), one hit, scaled to ~1600px with
- *  license/author/mediatype metadata. `filetype:bitmap` keeps the result to real
- *  photos — without it Commons search can return PDFs/DjVu scans (e.g. a book
- *  cover) whose `.pdf.jpg` thumbnail is a useless, wrong "photo". */
+/** How many Commons hits to fetch per search. We take several (not one) so the
+ *  best can be chosen by title relevance — Commons' own #1 for a place query is
+ *  arbitrary among the place's photos (an elephant for "Kruger National Park"). */
+const WIKIMEDIA_SEARCH_LIMIT = 8;
+
+/** Wikimedia Commons file-search (namespace 6), top `WIKIMEDIA_SEARCH_LIMIT`
+ *  hits, scaled to ~1600px with license/author/mediatype metadata.
+ *  `filetype:bitmap` keeps results to real photos — without it Commons search
+ *  can return PDFs/DjVu scans (e.g. a book cover) whose `.pdf.jpg` thumbnail is
+ *  a useless, wrong "photo". */
 export function wikimediaSearchUrl(query: string): string {
   const q = encodeURIComponent(`${query} filetype:bitmap`);
   return (
     'https://commons.wikimedia.org/w/api.php?action=query&format=json' +
-    `&generator=search&gsrsearch=${q}&gsrnamespace=6&gsrlimit=1` +
+    `&generator=search&gsrsearch=${q}&gsrnamespace=6&gsrlimit=${WIKIMEDIA_SEARCH_LIMIT}` +
     '&prop=imageinfo&iiprop=url%7Cextmetadata%7Cmediatype&iiurlwidth=1600'
   );
 }
@@ -193,46 +309,125 @@ interface WikimediaImageInfo {
   };
 }
 
-/** First Commons file result → an `ImageHit`, or null when nothing usable.
- *  Non-bitmap results (PDF/DjVu/SVG scans that slipped past the query filter)
- *  are rejected so a wrong "photo" never gets staged. */
-export function parseWikimediaImage(json: unknown): ImageHit | null {
+interface WikimediaPage {
+  title?: string;
+  /** Commons' own search rank (1 = top); used to break ties in `pickWikimediaImage`. */
+  index?: number;
+  imageinfo?: WikimediaImageInfo[];
+}
+
+/** The `query.pages` of a Commons response, as an array, or null if shapeless. */
+function wikimediaPages(json: unknown): WikimediaPage[] | null {
   if (!json || typeof json !== 'object') return null;
   const pages = (json as { query?: { pages?: Record<string, unknown> } }).query?.pages;
   if (!pages || typeof pages !== 'object') return null;
-  for (const page of Object.values(pages)) {
-    const info = (page as { imageinfo?: WikimediaImageInfo[] }).imageinfo?.[0];
-    if (info?.mediatype && info.mediatype !== 'BITMAP') continue;
-    const url = info?.thumburl ?? info?.url;
-    if (!url) continue;
-    const meta = info?.extmetadata;
+  return Object.values(pages) as WikimediaPage[];
+}
+
+/** One Commons `imageinfo` → an `ImageHit`, or null when it's not a usable
+ *  bitmap (a PDF/DjVu/SVG scan that slipped past the `filetype:bitmap` filter,
+ *  or a result with no URL) so a wrong "photo" never gets staged. */
+function hitFromWikimediaInfo(info: WikimediaImageInfo | undefined): ImageHit | null {
+  if (!info) return null;
+  if (info.mediatype && info.mediatype !== 'BITMAP') return null;
+  const url = info.thumburl ?? info.url;
+  if (!url) return null;
+  const meta = info.extmetadata;
+  return {
+    url,
+    sourceUrl: info.descriptionurl ?? '',
+    author: meta?.Artist?.value ? stripHtml(meta.Artist.value) : 'Wikimedia Commons',
+    license: meta?.LicenseShortName?.value ?? 'See source',
+  };
+}
+
+/** First usable Commons result → an `ImageHit`. Used for a single-file lookup
+ *  (the grab path), where there's exactly one page and no ranking to do. */
+export function parseWikimediaImage(json: unknown): ImageHit | null {
+  const pages = wikimediaPages(json);
+  if (!pages) return null;
+  for (const page of pages) {
+    const hit = hitFromWikimediaInfo(page.imageinfo?.[0]);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+const QUERY_DROP = new Set([...CAPTION_STOPWORDS, 'filetype', 'bitmap']);
+
+/** A query's distinct content words (lowercased), for title matching. */
+function queryTerms(query: string): string[] {
+  const seen = new Set<string>();
+  for (const w of query.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, ' ').split(/\s+/)) {
+    if (w.length > 1 && !QUERY_DROP.has(w)) seen.add(w);
+  }
+  return [...seen];
+}
+
+/** Choose the BEST Commons result for `query`, not just the first: the bitmap
+ *  whose file TITLE shares the most content words with the query. Commons' own
+ *  #1 for a place query is arbitrary among that place's photos (an elephant for
+ *  "lion … Kruger National Park"); scoring titles prefers the file that actually
+ *  names the subject ("Lion at Kruger National Park"). Ties — including all-zero
+ *  opaque titles like "DSC_1234" — fall back to Commons' search rank. Candidates
+ *  in `exclude` (images already claimed by another slot) are skipped, so two
+ *  slots searching the same subject get DIFFERENT photos. */
+export function pickWikimediaImage(
+  json: unknown,
+  query: string,
+  exclude: ReadonlySet<string> = NO_EXCLUDE,
+): ImageHit | null {
+  const pages = wikimediaPages(json);
+  if (!pages) return null;
+  const terms = queryTerms(query);
+  let best: { hit: ImageHit; score: number; index: number } | null = null;
+  for (const page of pages) {
+    const hit = hitFromWikimediaInfo(page.imageinfo?.[0]);
+    if (!hit) continue;
+    if (hit.sourceUrl && exclude.has(hit.sourceUrl)) continue; // already claimed by another slot
+    const title = (page.title ?? '').toLowerCase();
+    const score = terms.filter((t) => title.includes(t)).length;
+    const index = page.index ?? Number.MAX_SAFE_INTEGER;
+    if (!best || score > best.score || (score === best.score && index < best.index)) {
+      best = { hit, score, index };
+    }
+  }
+  return best?.hit ?? null;
+}
+
+/** Unsplash photo search — a few landscape hits (not one) so a result already
+ *  claimed by another slot can be skipped for a distinct one. */
+export function unsplashImageSearchUrl(query: string): string {
+  const q = encodeURIComponent(query);
+  return `https://api.unsplash.com/search/photos?query=${q}&orientation=landscape&per_page=5&content_filter=high`;
+}
+
+/** Shared empty exclusion set — avoids allocating one per call. */
+const NO_EXCLUDE: ReadonlySet<string> = new Set();
+
+/** The first Unsplash result whose photo page isn't already claimed → an
+ *  `ImageHit`, so two slots in a run don't land the same photo. */
+export function pickUnsplashImage(
+  json: unknown,
+  exclude: ReadonlySet<string> = NO_EXCLUDE,
+): ImageHit | null {
+  for (const r of mapUnsplashResults(json)) {
+    if (r.pageUrl && exclude.has(r.pageUrl)) continue;
     return {
-      url,
-      sourceUrl: info?.descriptionurl ?? '',
-      author: meta?.Artist?.value ? stripHtml(meta.Artist.value) : 'Wikimedia Commons',
-      license: meta?.LicenseShortName?.value ?? 'See source',
+      url: r.url,
+      sourceUrl: r.pageUrl,
+      author: r.author || 'Unsplash',
+      license: 'Unsplash License',
+      downloadLocation: r.downloadLocation || undefined,
     };
   }
   return null;
 }
 
-/** Unsplash photo search (one landscape hit). */
-export function unsplashImageSearchUrl(query: string): string {
-  const q = encodeURIComponent(query);
-  return `https://api.unsplash.com/search/photos?query=${q}&orientation=landscape&per_page=1&content_filter=high`;
-}
-
-/** First Unsplash result → an `ImageHit`, or null when nothing matched. */
+/** First Unsplash result → an `ImageHit` (no de-dup). Used by the grab path,
+ *  which wraps a single chosen photo. */
 export function parseUnsplashImage(json: unknown): ImageHit | null {
-  const first = mapUnsplashResults(json)[0];
-  if (!first) return null;
-  return {
-    url: first.url,
-    sourceUrl: first.pageUrl,
-    author: first.author || 'Unsplash',
-    license: 'Unsplash License',
-    downloadLocation: first.downloadLocation || undefined,
-  };
+  return pickUnsplashImage(json);
 }
 
 // ── Credits (pure) ───────────────────────────────────────────────────────────
@@ -263,33 +458,69 @@ export interface BinaryFetchDeps {
 
 const UNSPLASH_AUTH = (key: string): Record<string, string> => ({ Authorization: `Client-ID ${key}` });
 
-/** Fetch one entry: skip if staged, search the right source, download + write,
- *  return a result (with a `credit` when fetched). Never throws on a missing
- *  match — only a hard I/O fault (e.g. download throwing) propagates. */
-export async function fetchEntry(entry: FetchEntry, deps: BinaryFetchDeps): Promise<EntryResult> {
-  const base = { key: entry.key, source: entry.source };
-  if (await deps.exists(entry.key)) return { ...base, status: 'skipped' };
+/** Fetch one entry: skip if staged, then run its attempts IN ORDER until one
+ *  returns a usable hit — download + write it and return a `credit`. The credit
+ *  + result `source` reflect the attempt that actually hit. Never throws on a
+ *  missing match — only a hard I/O fault (e.g. download throwing) propagates.
+ *
+ *  `used` accumulates the source URLs of images already claimed in this run, so
+ *  two slots whose queries resolve to the same subject (a "Kruger" landmark and
+ *  a "Kruger" fact) don't both grab Commons' identical #1 photo — the second
+ *  skips it for the next-best distinct candidate. The chosen image is added to
+ *  `used` on success. */
+export async function fetchEntry(
+  entry: FetchEntry,
+  deps: BinaryFetchDeps,
+  used: Set<string> = new Set(),
+): Promise<EntryResult> {
+  const nominalSource = entry.attempts[0]?.source ?? 'wikimedia';
+  if (await deps.exists(entry.key)) {
+    return { key: entry.key, source: nominalSource, status: 'skipped' };
+  }
 
-  let hit: ImageHit | null;
-  if (entry.source === 'wikimedia') {
-    hit = parseWikimediaImage(await deps.searchJson(wikimediaSearchUrl(entry.query)));
-  } else {
-    if (!deps.unsplashKey) return { ...base, status: 'no-key' };
-    const auth = UNSPLASH_AUTH(deps.unsplashKey);
-    hit = parseUnsplashImage(await deps.searchJson(unsplashImageSearchUrl(entry.query), auth));
-    // The specific query (e.g. a sentence caption) found nothing — retry the
-    // broader fallback so the slot still gets a usable image.
-    if (!hit && entry.fallbackQuery) {
-      hit = parseUnsplashImage(
-        await deps.searchJson(unsplashImageSearchUrl(entry.fallbackQuery), auth),
+  let hit: ImageHit | null = null;
+  let hitAttempt: FetchAttempt | null = null;
+  let searchedAny = false; // ran at least one real search
+  let skippedUnsplash = false; // an Unsplash attempt we couldn't run (no key)
+
+  for (const attempt of entry.attempts) {
+    if (attempt.source === 'unsplash') {
+      if (!deps.unsplashKey) {
+        skippedUnsplash = true;
+        continue;
+      }
+      const auth = UNSPLASH_AUTH(deps.unsplashKey);
+      searchedAny = true;
+      hit = pickUnsplashImage(
+        await deps.searchJson(unsplashImageSearchUrl(attempt.query), auth),
+        used,
+      );
+    } else {
+      searchedAny = true;
+      hit = pickWikimediaImage(
+        await deps.searchJson(wikimediaSearchUrl(attempt.query)),
+        attempt.query,
+        used,
       );
     }
+    if (hit) {
+      hitAttempt = attempt;
+      break;
+    }
   }
-  if (!hit) return { ...base, status: 'no-result' };
 
+  if (!hit || !hitAttempt) {
+    // Nothing searchable (every attempt was Unsplash with no key) → 'no-key';
+    // otherwise we genuinely searched and found nothing → 'no-result'.
+    const status: EntryStatus = !searchedAny && skippedUnsplash ? 'no-key' : 'no-result';
+    return { key: entry.key, source: nominalSource, status };
+  }
+
+  const source = hitAttempt.source;
   const bytes = await deps.download(hit.url);
-  if (bytes.length === 0) return { ...base, status: 'empty' };
+  if (bytes.length === 0) return { key: entry.key, source, status: 'empty' };
   await deps.write(entry.key, bytes);
+  if (hit.sourceUrl) used.add(hit.sourceUrl); // claim it so later slots don't dup
 
   if (hit.downloadLocation && deps.unsplashKey && deps.triggerDownload) {
     await deps.triggerDownload(hit.downloadLocation, UNSPLASH_AUTH(deps.unsplashKey));
@@ -297,13 +528,13 @@ export async function fetchEntry(entry: FetchEntry, deps: BinaryFetchDeps): Prom
 
   const credit: Credit = {
     key: entry.key,
-    source: entry.source,
-    query: entry.query,
+    source,
+    query: hitAttempt.query,
     sourceUrl: hit.sourceUrl,
     author: hit.author,
     license: hit.license,
   };
-  return { ...base, status: 'fetched', credit };
+  return { key: entry.key, source, status: 'fetched', credit };
 }
 
 // ── Grab one image by URL (manual curation, auto-credit) ─────────────────────

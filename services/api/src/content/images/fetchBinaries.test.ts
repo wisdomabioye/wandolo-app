@@ -1,13 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { CountryContent } from '@wandolo/shared';
 import {
+  captionGalleryQuery,
   captionKeywords,
+  captionSubject,
   classifyGrabUrl,
   fetchEntry,
   grabImage,
   mergeCredits,
   parseUnsplashImage,
   parseWikimediaImage,
+  pickUnsplashImage,
+  pickWikimediaImage,
   planCountryImages,
   planPathImages,
   unsplashImageSearchUrl,
@@ -192,39 +196,59 @@ function country(overrides: Partial<CountryContent> = {}): CountryContent {
 }
 
 describe('planCountryImages', () => {
-  it('plans hero + gallery on Unsplash, landmarks + image-facts on Wikimedia, skips map + the external flag + image-less facts', () => {
+  it('leads gallery with Wikimedia (the named subject) then Unsplash; hero with Unsplash then Wikimedia; landmarks/facts Wikimedia-then-Unsplash; skips map + external flag + image-less facts', () => {
     const plan = planCountryImages(country());
     const byKey = new Map(plan.map((e) => [e.key, e]));
 
-    // hero + 9 gallery → unsplash; 2 landmarks + 1 fact-with-image → wikimedia = 13
+    // hero + 9 gallery + 2 landmarks + 1 fact-with-image = 13
     expect(plan).toHaveLength(13);
-    expect(byKey.get('countries/ng/hero.jpg')).toEqual({
-      key: 'countries/ng/hero.jpg',
-      query: 'Nigeria landscape',
-      source: 'unsplash',
-      fallbackQuery: 'Nigeria',
-    });
-    // gallery uses the caption when present, falls back to a country query
-    // gallery query is the caption's first content words (drops "at"), not the
-    // full sentence — distinct per slot + matchable; empty caption → country.
-    expect(byKey.get('countries/ng/gallery-1.jpg')?.query).toBe('Lagos skyline dusk');
-    expect(byKey.get('countries/ng/gallery-1.jpg')?.fallbackQuery).toBe('Lagos skyline');
-    expect(byKey.get('countries/ng/gallery-2.jpg')?.query).toBe('Nigeria scenery');
-    // landmark/fact queries name the exact subject + country for an accurate match
-    expect(byKey.get('countries/ng/landmark-zuma.jpg')).toEqual({
-      key: 'countries/ng/landmark-zuma.jpg',
-      query: 'Zuma Rock, Nigeria',
-      source: 'wikimedia',
-    });
-    // fact query comes from the key slug (the real subject), not the editorial title
-    expect(byKey.get('countries/ng/fact-benin-bronzes.jpg')).toEqual({
-      key: 'countries/ng/fact-benin-bronzes.jpg',
-      query: 'benin bronzes, Nigeria',
-      source: 'wikimedia',
-    });
+
+    // hero: a curated Unsplash landscape first; Commons (flag/map-prone for a
+    // bare country name) only as a last resort.
+    expect(byKey.get('countries/ng/hero.jpg')?.attempts).toEqual([
+      { source: 'unsplash', query: 'Nigeria landscape' },
+      { source: 'unsplash', query: 'Nigeria' },
+      { source: 'wikimedia', query: 'Nigeria landscape' },
+    ]);
+
+    // gallery WITH a caption: Wikimedia on the SUBJECT first, then Unsplash
+    // keyword forms (distinct per slot).
+    expect(byKey.get('countries/ng/gallery-1.jpg')?.attempts).toEqual([
+      { source: 'wikimedia', query: 'Lagos skyline dusk Nigeria' },
+      { source: 'unsplash', query: 'Lagos skyline dusk' },
+      { source: 'unsplash', query: 'Lagos skyline' },
+    ]);
+
+    // gallery WITHOUT a caption: no subject → the Wikimedia attempt is dropped
+    // (no searching ""), leaving Unsplash on a country query.
+    expect(byKey.get('countries/ng/gallery-2.jpg')?.attempts).toEqual([
+      { source: 'unsplash', query: 'Nigeria scenery' },
+      { source: 'unsplash', query: 'Nigeria' },
+    ]);
+
+    // landmark: Commons (named place) first, Unsplash backup.
+    expect(byKey.get('countries/ng/landmark-zuma.jpg')?.attempts).toEqual([
+      { source: 'wikimedia', query: 'Zuma Rock, Nigeria' },
+      { source: 'unsplash', query: 'Zuma Rock Nigeria' },
+    ]);
+
+    // fact: subject from the key slug (not the editorial title), Commons first.
+    expect(byKey.get('countries/ng/fact-benin-bronzes.jpg')?.attempts).toEqual([
+      { source: 'wikimedia', query: 'benin bronzes, Nigeria' },
+      { source: 'unsplash', query: 'benin bronzes Nigeria' },
+    ]);
+
     // never planned: the static map, the external flag, the image-less fact
     expect(byKey.has('countries/ng/map.png')).toBe(false);
     expect(plan.some((e) => e.key.startsWith('http'))).toBe(false);
+  });
+
+  it('uses the proper-noun subject for the leading Wikimedia query when the caption names one', () => {
+    const c = country();
+    c.gallery[0]!.caption = 'Hand-woven Aso Oke cloth in vivid indigo and gold.';
+    const plan = planCountryImages(c);
+    const g1 = plan.find((e) => e.key === 'countries/ng/gallery-1.jpg');
+    expect(g1?.attempts[0]).toEqual({ source: 'wikimedia', query: 'Aso Oke Nigeria' });
   });
 
   it('skips a hero that is already an external URL', () => {
@@ -234,13 +258,14 @@ describe('planCountryImages', () => {
 });
 
 describe('planPathImages', () => {
-  it('plans the cover on Unsplash when it is a key', () => {
+  it('plans the cover on Unsplash (generic travel collage, then broader)', () => {
     expect(planPathImages({ coverImageUrl: 'paths/world-tour/cover.jpg' })).toEqual([
       {
         key: 'paths/world-tour/cover.jpg',
-        query: 'world travel map collage',
-        source: 'unsplash',
-        fallbackQuery: 'travel',
+        attempts: [
+          { source: 'unsplash', query: 'world travel map collage' },
+          { source: 'unsplash', query: 'travel' },
+        ],
       },
     ]);
   });
@@ -250,21 +275,84 @@ describe('planPathImages', () => {
   });
 });
 
+describe('captionSubject', () => {
+  it('pulls a mid-sentence proper-noun run, dropping a leading common/compound word', () => {
+    expect(captionSubject('Hand-woven Aso Oke cloth in vivid indigo and gold.')).toBe('Aso Oke');
+    expect(captionSubject('Horsemen in brilliant regalia at a northern Durbar festival.')).toBe(
+      'Durbar',
+    );
+    expect(captionSubject('Elephants gathering at a waterhole in Yankari National Park.')).toBe(
+      'Yankari National Park',
+    );
+  });
+  it('keeps a multi-word name that opens the sentence (next word also a proper noun)', () => {
+    expect(captionSubject('Zuma Rock looming over the road into Abuja.')).toBe('Zuma Rock');
+    expect(captionSubject('Niger Delta creeks at dawn.')).toBe('Niger Delta');
+  });
+  it('drops a stopword/article opener and takes the proper noun after it', () => {
+    expect(captionSubject('The Lekki Conservation Centre canopy walkway.')).toBe(
+      'Lekki Conservation Centre',
+    );
+  });
+  it('falls back to the keyword form when the caption names nothing', () => {
+    expect(captionSubject('A plate of smoky, deep-orange party jollof rice.')).toBe(
+      'plate smoky deep-orange',
+    );
+  });
+});
+
+describe('captionGalleryQuery', () => {
+  it('prefixes the DEPICTED subject so the search targets it, not just the place', () => {
+    // the whole point: "lion … Kruger" must search the lion, not return any park animal
+    expect(captionGalleryQuery('lion surveying the savannah in Kruger National Park')).toBe(
+      'lion Kruger National Park',
+    );
+    expect(captionGalleryQuery('Elephants gathering at a waterhole in Yankari National Park.')).toBe(
+      'Elephants Yankari National Park',
+    );
+  });
+  it('keeps an adjective+noun subject (the noun is not dropped as if "African" were the subject)', () => {
+    expect(
+      captionGalleryQuery('African penguins gathered on the sand at Boulders Beach'),
+    ).toBe('African penguins Boulders Beach');
+    expect(
+      captionGalleryQuery('Fishing canoes threading the mangrove creeks of the Niger Delta'),
+    ).toBe('Fishing canoes Niger Delta');
+  });
+  it('drops a verb form after the subject noun — a stray verb wrecks the search', () => {
+    // live: "lion surveying Kruger" returns a carpenter bee; "lion Kruger" returns lions
+    expect(captionGalleryQuery('lion surveying the savannah in Kruger National Park')).not.toContain(
+      'surveying',
+    );
+    expect(captionGalleryQuery('Elephants gathering at a waterhole in Yankari National Park.')).not.toContain(
+      'gathering',
+    );
+  });
+  it('does not duplicate a lead word already inside the subject', () => {
+    expect(captionGalleryQuery('Zuma Rock looming over the road into Abuja.')).toBe('Zuma Rock');
+  });
+  it('drops a hyphenated compound adjective opener (keeps the clean subject)', () => {
+    expect(captionGalleryQuery('Hand-woven Aso Oke cloth in vivid indigo and gold.')).toBe(
+      'Aso Oke',
+    );
+  });
+});
+
 describe('search URLs', () => {
-  it('wikimedia: file namespace, single hit, bitmap-only, encoded query, image+metadata', () => {
+  it('wikimedia: file namespace, several hits (for re-ranking), bitmap-only, encoded query, image+metadata', () => {
     const url = wikimediaSearchUrl('Zuma Rock, Nigeria');
     expect(url).toContain('commons.wikimedia.org');
     expect(url).toContain('gsrnamespace=6');
-    expect(url).toContain('gsrlimit=1');
+    expect(url).toContain('gsrlimit=8'); // top-N so the best can be chosen by title
     // query carries the bitmap filter so PDFs/DjVu scans never match
     expect(url).toContain('gsrsearch=Zuma%20Rock%2C%20Nigeria%20filetype%3Abitmap');
     expect(url).toContain('iiprop=url%7Cextmetadata%7Cmediatype');
   });
-  it('unsplash: landscape, single hit, encoded query', () => {
+  it('unsplash: landscape, several hits (for de-dup), encoded query', () => {
     const url = unsplashImageSearchUrl('Nigeria landscape');
     expect(url).toContain('api.unsplash.com/search/photos');
     expect(url).toContain('query=Nigeria%20landscape');
-    expect(url).toContain('per_page=1');
+    expect(url).toContain('per_page=5'); // a few, so a claimed photo can be skipped
     expect(url).toContain('orientation=landscape');
   });
 });
@@ -350,6 +438,115 @@ describe('parseWikimediaImage', () => {
   });
 });
 
+describe('pickWikimediaImage', () => {
+  // Commons ranks an elephant #1 for a Kruger query; the lion the caption wants
+  // is further down. Title scoring must promote it.
+  const krugerResults = {
+    query: {
+      pages: {
+        '10': {
+          index: 1,
+          title: 'File:Kruger National Park, Elephant 0649.jpg',
+          imageinfo: [{ url: 'https://upload/elephant.jpg' }],
+        },
+        '11': {
+          index: 2,
+          title: 'File:Male Lion and Cub Chitwa South Africa.jpg', // a lion, but not in Kruger
+          imageinfo: [{ url: 'https://upload/chitwa-lion.jpg' }],
+        },
+        '12': {
+          index: 3,
+          title: 'File:Lion at Kruger National Park, South Africa.jpg', // the one we want
+          imageinfo: [{ url: 'https://upload/kruger-lion.jpg' }],
+        },
+      },
+    },
+  };
+
+  it('picks the result whose title best matches the query, not Commons’ #1', () => {
+    const hit = pickWikimediaImage(krugerResults, 'lion Kruger National Park South Africa');
+    expect(hit?.url).toBe('https://upload/kruger-lion.jpg'); // 6 term hits, beats the Chitwa lion (3) + elephant (3)
+  });
+
+  it('falls back to search rank (index) when no title matches / all tie at zero', () => {
+    const opaque = {
+      query: {
+        pages: {
+          '2': { index: 2, title: 'File:DSC_0002.jpg', imageinfo: [{ url: 'https://upload/b.jpg' }] },
+          '1': { index: 1, title: 'File:DSC_0001.jpg', imageinfo: [{ url: 'https://upload/a.jpg' }] },
+        },
+      },
+    };
+    const hit = pickWikimediaImage(opaque, 'lion Kruger');
+    expect(hit?.url).toBe('https://upload/a.jpg'); // index 1 wins the all-zero tie
+  });
+
+  it('skips a non-bitmap top result and still scores the rest', () => {
+    const withPdf = {
+      query: {
+        pages: {
+          '1': {
+            index: 1,
+            title: 'File:Lion book scan.pdf',
+            imageinfo: [{ url: 'https://upload/scan.pdf.jpg', mediatype: 'OFFICE' }],
+          },
+          '2': {
+            index: 2,
+            title: 'File:Lion at Kruger.jpg',
+            imageinfo: [{ url: 'https://upload/lion.jpg' }],
+          },
+        },
+      },
+    };
+    expect(pickWikimediaImage(withPdf, 'lion Kruger')?.url).toBe('https://upload/lion.jpg');
+  });
+
+  it('skips an already-claimed image (by source URL) so two slots differ', () => {
+    const json = {
+      query: {
+        pages: {
+          '1': {
+            index: 1,
+            title: 'File:Kruger elephant.jpg',
+            imageinfo: [{ url: 'https://upload/elephant.jpg', descriptionurl: 'https://commons/elephant' }],
+          },
+          '2': {
+            index: 2,
+            title: 'File:Kruger giraffe.jpg',
+            imageinfo: [{ url: 'https://upload/giraffe.jpg', descriptionurl: 'https://commons/giraffe' }],
+          },
+        },
+      },
+    };
+    // with the elephant already used by another slot, the next-best distinct hit wins
+    const hit = pickWikimediaImage(json, 'Kruger', new Set(['https://commons/elephant']));
+    expect(hit?.url).toBe('https://upload/giraffe.jpg');
+  });
+
+  it('returns null for a shapeless response', () => {
+    expect(pickWikimediaImage(null, 'x')).toBeNull();
+    expect(pickWikimediaImage({ query: { pages: {} } }, 'x')).toBeNull();
+  });
+});
+
+describe('pickUnsplashImage', () => {
+  const json = {
+    results: [
+      { urls: { regular: 'https://img/1.jpg' }, user: { name: 'A' }, links: { html: 'https://p/1' } },
+      { urls: { regular: 'https://img/2.jpg' }, user: { name: 'B' }, links: { html: 'https://p/2' } },
+    ],
+  };
+  it('returns the first result by default', () => {
+    expect(pickUnsplashImage(json)?.url).toBe('https://img/1.jpg');
+  });
+  it('skips a result whose photo page is already claimed', () => {
+    expect(pickUnsplashImage(json, new Set(['https://p/1']))?.url).toBe('https://img/2.jpg');
+  });
+  it('returns null when every result is already claimed', () => {
+    expect(pickUnsplashImage(json, new Set(['https://p/1', 'https://p/2']))).toBeNull();
+  });
+});
+
 describe('parseUnsplashImage', () => {
   it('maps the first result to a hit with attribution + download trigger', () => {
     const hit = parseUnsplashImage({
@@ -397,8 +594,14 @@ describe('fetchEntry', () => {
       ...over,
     };
   }
-  const wikiEntry: FetchEntry = { key: 'countries/ng/landmark-zuma.jpg', query: 'Zuma Rock', source: 'wikimedia' };
-  const stockEntry: FetchEntry = { key: 'countries/ng/hero.jpg', query: 'Nigeria', source: 'unsplash' };
+  const wikiEntry: FetchEntry = {
+    key: 'countries/ng/landmark-zuma.jpg',
+    attempts: [{ source: 'wikimedia', query: 'Zuma Rock' }],
+  };
+  const stockEntry: FetchEntry = {
+    key: 'countries/ng/hero.jpg',
+    attempts: [{ source: 'unsplash', query: 'Nigeria' }],
+  };
 
   it('skips a key that is already staged (no search, no download)', async () => {
     const d = deps({ exists: vi.fn(async () => true) });
@@ -460,38 +663,92 @@ describe('fetchEntry', () => {
     expect(d.write).not.toHaveBeenCalled();
   });
 
-  it('falls back to the broader query when the specific Unsplash query finds nothing', async () => {
+  it('tries attempts IN ORDER: Wikimedia first, then Unsplash when Commons finds nothing', async () => {
     const searchJson = vi
       .fn()
-      .mockResolvedValueOnce({ results: [] }) // specific caption → no match
+      .mockResolvedValueOnce({ query: { pages: {} } }) // wikimedia → nothing
       .mockResolvedValueOnce({
         results: [{ urls: { regular: 'https://img/u.jpg' }, user: { name: 'Ada' } }],
-      }); // fallback → a hit
+      }); // unsplash → a hit
     const d = deps({ unsplashKey: 'KEY', searchJson });
     const entry: FetchEntry = {
       key: 'countries/ng/gallery-1.jpg',
-      query: 'The Lagos skyline glowing across the lagoon at dusk.',
-      source: 'unsplash',
-      fallbackQuery: 'Nigeria',
+      attempts: [
+        { source: 'wikimedia', query: 'Obscure Subject Nigeria' },
+        { source: 'unsplash', query: 'Nigeria' },
+      ],
     };
     const res = await fetchEntry(entry, d);
     expect(res.status).toBe('fetched');
+    expect(res.source).toBe('unsplash'); // result reflects the attempt that HIT
+    expect(res.credit?.source).toBe('unsplash');
     expect(searchJson).toHaveBeenCalledTimes(2);
-    expect(String(searchJson.mock.calls[1]![0])).toContain('Nigeria'); // 2nd call used the fallback
+    expect(String(searchJson.mock.calls[0]![0])).toContain('commons.wikimedia.org'); // Commons first
+    expect(String(searchJson.mock.calls[1]![0])).toContain('api.unsplash.com'); // then Unsplash
     expect(d.write).toHaveBeenCalledWith(entry.key, expect.any(Uint8Array));
   });
 
-  it('reports no-result only when BOTH the primary and fallback queries find nothing', async () => {
-    const searchJson = vi.fn(async () => ({ results: [] }));
+  it('skips an Unsplash attempt with no key but still tries Wikimedia (no-result, not no-key)', async () => {
+    const searchJson = vi.fn(async () => ({ query: { pages: {} } })); // wikimedia → nothing
+    const d = deps({ searchJson }); // no unsplashKey
+    const entry: FetchEntry = {
+      key: 'countries/ng/gallery-1.jpg',
+      attempts: [
+        { source: 'wikimedia', query: 'x Nigeria' },
+        { source: 'unsplash', query: 'x' },
+      ],
+    };
+    const res = await fetchEntry(entry, d);
+    expect(res.status).toBe('no-result'); // Commons was searched, just no hit
+    expect(searchJson).toHaveBeenCalledTimes(1); // the Unsplash attempt is skipped (no key)
+  });
+
+  it('reports no-result only when EVERY attempt finds nothing', async () => {
+    const searchJson = vi.fn(async () => ({ query: { pages: {} }, results: [] }));
     const d = deps({ unsplashKey: 'KEY', searchJson });
     const entry: FetchEntry = {
       key: 'countries/ng/gallery-1.jpg',
-      query: 'x',
-      source: 'unsplash',
-      fallbackQuery: 'Nigeria',
+      attempts: [
+        { source: 'wikimedia', query: 'x' },
+        { source: 'unsplash', query: 'y' },
+      ],
     };
     const res = await fetchEntry(entry, d);
     expect(res.status).toBe('no-result');
-    expect(searchJson).toHaveBeenCalledTimes(2); // tried primary then fallback
+    expect(searchJson).toHaveBeenCalledTimes(2); // tried both sources
+  });
+
+  it('de-duplicates across entries sharing a `used` set — two "Kruger" slots get DIFFERENT images', async () => {
+    // both slots see Commons' same two candidates (elephant #1, giraffe #2)
+    const twoKruger = {
+      query: {
+        pages: {
+          '1': {
+            index: 1,
+            title: 'File:Kruger elephant.jpg',
+            imageinfo: [{ url: 'https://upload/elephant.jpg', descriptionurl: 'https://commons/elephant' }],
+          },
+          '2': {
+            index: 2,
+            title: 'File:Kruger giraffe.jpg',
+            imageinfo: [{ url: 'https://upload/giraffe.jpg', descriptionurl: 'https://commons/giraffe' }],
+          },
+        },
+      },
+    };
+    const d = deps({ searchJson: vi.fn(async () => twoKruger) });
+    const used = new Set<string>();
+    const landmark: FetchEntry = {
+      key: 'countries/za/landmark-kruger.jpg',
+      attempts: [{ source: 'wikimedia', query: 'Kruger National Park' }],
+    };
+    const fact: FetchEntry = {
+      key: 'countries/za/fact-kruger.jpg',
+      attempts: [{ source: 'wikimedia', query: 'kruger' }],
+    };
+    const r1 = await fetchEntry(landmark, d, used);
+    const r2 = await fetchEntry(fact, d, used);
+    expect(r1.credit?.sourceUrl).toBe('https://commons/elephant'); // first claims #1
+    expect(r2.credit?.sourceUrl).toBe('https://commons/giraffe'); // second gets a DIFFERENT image
   });
 });

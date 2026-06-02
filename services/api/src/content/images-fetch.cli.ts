@@ -22,7 +22,7 @@ import {
   STAGING_DIR,
   wantPaths,
 } from './contentFiles.js';
-import { writeCreditsPerFolder } from './images/credits.js';
+import { loadAllCountryCredits, writeCreditsPerFolder } from './images/credits.js';
 import { buildFetchDeps } from './images/fetchDeps.js';
 import {
   fetchEntry,
@@ -75,13 +75,21 @@ async function main(): Promise<void> {
   const credits: Credit[] = [];
   const unresolved: EntryResult[] = [];
 
+  // Image identities already claimed — seeded from existing credits so a
+  // re-fetched slot avoids photos other (staged) slots already use, then grown
+  // as this run fetches. Shared across entries so duplicates are skipped.
+  const used = new Set<string>();
+  for (const c of Object.values(await loadAllCountryCredits(STAGING_DIR))) {
+    if (c.sourceUrl) used.add(c.sourceUrl);
+  }
+
   for (const entry of entries) {
     let result: EntryResult;
     try {
-      result = await fetchEntry(entry, deps);
+      result = await fetchEntry(entry, deps, used);
     } catch (err) {
       console.error(
-        `[content:images:fetch] ${entry.key} (${entry.source}) errored: ${
+        `[content:images:fetch] ${entry.key} (${entry.attempts.map((a) => a.source).join('→')}) errored: ${
           err instanceof Error ? err.message : String(err)
         }`,
       );
