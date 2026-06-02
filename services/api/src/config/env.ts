@@ -55,6 +55,12 @@ export const EnvSchema = z.object({
 
   // Content tooling (E-02 fetchers). Optional — fetch degrades without them.
   UNSPLASH_ACCESS_KEY: z.string().optional(),
+  // AI-assisted image curation (OpenRouter, OpenAI-compatible). Optional — the
+  // fetcher's heuristic query + title re-ranking run unchanged when unset. The
+  // model overrides default to sensible choices in content/images/ai.ts.
+  OPENROUTER_API_KEY: z.string().optional(),
+  OPENROUTER_MODEL: z.string().optional(),
+  OPENROUTER_VISION_MODEL: z.string().optional(),
 
   // Media — Cloudflare R2 (per session-3 directive)
   R2_ACCOUNT_ID: z.string().optional(),

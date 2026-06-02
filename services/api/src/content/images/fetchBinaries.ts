@@ -17,6 +17,7 @@
 import type { CountryContent } from '@wandolo/shared';
 import { mapUnsplashResults } from '../fetch/sources.js';
 import { isExternalUrl } from './refs.js';
+import { rankByVision, understandCaption, type AiClient, type CaptionQuery } from './ai.js';
 
 export type ImageSource = 'wikimedia' | 'unsplash';
 
@@ -38,6 +39,11 @@ export interface FetchAttempt {
 export interface FetchEntry {
   key: string;
   attempts: FetchAttempt[];
+  /** What the image should depict — the authored caption / subject. Used by the
+   *  AI path (query understanding + vision matching). Absent → AI skips it. */
+  caption?: string;
+  /** Country name, for the AI query-understanding prompt context. */
+  country?: string;
 }
 
 /** A resolved candidate image from a source, with attribution. */
@@ -77,6 +83,10 @@ export interface EntryResult {
   source: ImageSource;
   status: EntryStatus;
   credit?: Credit;
+  /** Vision pick confidence (0..1), when the AI path chose this image. */
+  confidence?: number;
+  /** True when the vision pick was below the review threshold — verify by hand. */
+  review?: boolean;
 }
 
 // ── Planning (pure) ──────────────────────────────────────────────────────────
@@ -90,20 +100,33 @@ export function planCountryImages(country: CountryContent): FetchEntry[] {
   // `build` receives the guard-confirmed key so a query can derive from the slug
   // without a non-null assertion. Attempts with an empty query are dropped, so a
   // missing subject simply removes that source rather than searching "".
-  const add = (key: string | null | undefined, build: (k: string) => FetchAttempt[]): void => {
+  const add = (
+    key: string | null | undefined,
+    build: (k: string) => FetchAttempt[],
+    caption: (k: string) => string,
+  ): void => {
     if (typeof key === 'string' && key.length > 0 && !isExternalUrl(key)) {
       const attempts = build(key).filter((a) => a.query.trim().length > 0);
-      if (attempts.length > 0) entries.push({ key, attempts });
+      if (attempts.length > 0) {
+        const cap = caption(key).trim();
+        // `country` + `caption` feed the optional AI path (query understanding +
+        // vision matching); the heuristic attempts run identically without them.
+        entries.push({ key, attempts, country: country.name, ...(cap ? { caption: cap } : {}) });
+      }
     }
   };
 
   // Hero: a scenic banner — Unsplash's curated landscape is the right look.
   // Commons for a bare country name skews to flags/maps, so it's a last resort.
-  add(country.heroImageUrl, () => [
-    { source: 'unsplash', query: `${country.name} landscape` },
-    { source: 'unsplash', query: country.name },
-    { source: 'wikimedia', query: `${country.name} landscape` },
-  ]);
+  add(
+    country.heroImageUrl,
+    () => [
+      { source: 'unsplash', query: `${country.name} landscape` },
+      { source: 'unsplash', query: country.name },
+      { source: 'wikimedia', query: `${country.name} landscape` },
+    ],
+    () => `Scenic landscape of ${country.name}`,
+  );
 
   // Gallery: the caption names a specific subject (a festival, a craft, a
   // place) — exactly what Commons documents and stock sites lack. Lead with
@@ -115,29 +138,41 @@ export function planCountryImages(country: CountryContent): FetchEntry[] {
     const subject = caption ? captionGalleryQuery(caption) : '';
     const kw3 = caption ? captionKeywords(caption, 3) : '';
     const kw2 = caption ? captionKeywords(caption, 2) : '';
-    add(g.url, () => [
-      { source: 'wikimedia', query: subject ? `${subject} ${country.name}` : '' },
-      { source: 'unsplash', query: kw3 || `${country.name} scenery` },
-      { source: 'unsplash', query: kw2 || country.name },
-    ]);
+    add(
+      g.url,
+      () => [
+        { source: 'wikimedia', query: subject ? `${subject} ${country.name}` : '' },
+        { source: 'unsplash', query: kw3 || `${country.name} scenery` },
+        { source: 'unsplash', query: kw2 || country.name },
+      ],
+      () => caption,
+    );
   }
 
   // Landmarks: named places — Commons first (precise), Unsplash as a backup for
   // anything Commons doesn't have.
   for (const l of country.culture.landmarks) {
-    add(l.imageUrl, () => [
-      { source: 'wikimedia', query: `${l.name}, ${country.name}` },
-      { source: 'unsplash', query: `${l.name} ${country.name}` },
-    ]);
+    add(
+      l.imageUrl,
+      () => [
+        { source: 'wikimedia', query: `${l.name}, ${country.name}` },
+        { source: 'unsplash', query: `${l.name} ${country.name}` },
+      ],
+      () => l.name,
+    );
   }
 
   // Facts: the key slug (`fact-benin-bronzes`) names the real subject far better
   // than the editorial title; Commons documents these, Unsplash is the backup.
   for (const f of country.facts) {
-    add(f.imageUrl, (k) => [
-      { source: 'wikimedia', query: `${subjectFromKey(k)}, ${country.name}` },
-      { source: 'unsplash', query: `${subjectFromKey(k)} ${country.name}` },
-    ]);
+    add(
+      f.imageUrl,
+      (k) => [
+        { source: 'wikimedia', query: `${subjectFromKey(k)}, ${country.name}` },
+        { source: 'unsplash', query: `${subjectFromKey(k)} ${country.name}` },
+      ],
+      (k) => subjectFromKey(k),
+    );
   }
   // mapImageUrl intentionally omitted — see file header.
   return entries;
@@ -377,22 +412,31 @@ export function pickWikimediaImage(
   query: string,
   exclude: ReadonlySet<string> = NO_EXCLUDE,
 ): ImageHit | null {
+  return wikimediaCandidates(json, query, exclude)[0] ?? null;
+}
+
+/** All usable Commons bitmaps for `query`, best-first (title-score desc, then
+ *  Commons rank), excluding already-claimed images. Backs both the title-only
+ *  pick (take `[0]`) and the vision path (show the top few thumbnails). */
+export function wikimediaCandidates(
+  json: unknown,
+  query: string,
+  exclude: ReadonlySet<string> = NO_EXCLUDE,
+): ImageHit[] {
   const pages = wikimediaPages(json);
-  if (!pages) return null;
+  if (!pages) return [];
   const terms = queryTerms(query);
-  let best: { hit: ImageHit; score: number; index: number } | null = null;
+  const scored: { hit: ImageHit; score: number; index: number }[] = [];
   for (const page of pages) {
     const hit = hitFromWikimediaInfo(page.imageinfo?.[0]);
     if (!hit) continue;
     if (hit.sourceUrl && exclude.has(hit.sourceUrl)) continue; // already claimed by another slot
     const title = (page.title ?? '').toLowerCase();
     const score = terms.filter((t) => title.includes(t)).length;
-    const index = page.index ?? Number.MAX_SAFE_INTEGER;
-    if (!best || score > best.score || (score === best.score && index < best.index)) {
-      best = { hit, score, index };
-    }
+    scored.push({ hit, score, index: page.index ?? Number.MAX_SAFE_INTEGER });
   }
-  return best?.hit ?? null;
+  scored.sort((a, b) => b.score - a.score || a.index - b.index);
+  return scored.map((s) => s.hit);
 }
 
 /** Unsplash photo search — a few landscape hits (not one) so a result already
@@ -411,17 +455,27 @@ export function pickUnsplashImage(
   json: unknown,
   exclude: ReadonlySet<string> = NO_EXCLUDE,
 ): ImageHit | null {
+  return unsplashCandidates(json, exclude)[0] ?? null;
+}
+
+/** Unsplash results (rank order) not already claimed → `ImageHit`s. Backs both
+ *  the first-pick (`[0]`) and the vision path. */
+export function unsplashCandidates(
+  json: unknown,
+  exclude: ReadonlySet<string> = NO_EXCLUDE,
+): ImageHit[] {
+  const out: ImageHit[] = [];
   for (const r of mapUnsplashResults(json)) {
     if (r.pageUrl && exclude.has(r.pageUrl)) continue;
-    return {
+    out.push({
       url: r.url,
       sourceUrl: r.pageUrl,
       author: r.author || 'Unsplash',
       license: 'Unsplash License',
       downloadLocation: r.downloadLocation || undefined,
-    };
+    });
   }
-  return null;
+  return out;
 }
 
 /** First Unsplash result → an `ImageHit` (no de-dup). Used by the grab path,
@@ -454,20 +508,46 @@ export interface BinaryFetchDeps {
   unsplashKey?: string;
   /** Best-effort ping of Unsplash's `download_location` (API terms). */
   triggerDownload?(url: string, headers: Record<string, string>): Promise<void>;
+  /** AI client, when an OpenRouter key is configured — enables LLM query
+   *  understanding + vision-based candidate picking. Absent → heuristic path. */
+  ai?: AiClient;
 }
+
+/** Cap on candidate thumbnails sent to the vision model per attempt (cost). */
+const VISION_MAX_CANDIDATES = 5;
+/** Vision confidence below this flags the slot for human review. */
+const REVIEW_CONFIDENCE = 0.6;
 
 const UNSPLASH_AUTH = (key: string): Record<string, string> => ({ Authorization: `Client-ID ${key}` });
 
+/** Lead a caption's attempts with the AI-derived query (on both sources), then
+ *  the heuristic attempts as fallback (de-duplicated). Pure — the LLM call lives
+ *  in `fetchEntry`. */
+export function mergeAiAttempts(ai: CaptionQuery, heuristic: FetchAttempt[]): FetchAttempt[] {
+  const lead: FetchAttempt[] = [
+    { source: 'wikimedia', query: ai.query },
+    { source: 'unsplash', query: ai.query },
+    ...ai.altQueries.slice(0, 1).map((q) => ({ source: 'wikimedia' as const, query: q })),
+  ];
+  const seen = new Set(lead.map((a) => `${a.source} ${a.query}`));
+  return [...lead, ...heuristic.filter((a) => !seen.has(`${a.source} ${a.query}`))];
+}
+
 /** Fetch one entry: skip if staged, then run its attempts IN ORDER until one
- *  returns a usable hit — download + write it and return a `credit`. The credit
+ *  yields a usable hit — download + write it and return a `credit`. The credit
  *  + result `source` reflect the attempt that actually hit. Never throws on a
  *  missing match — only a hard I/O fault (e.g. download throwing) propagates.
  *
  *  `used` accumulates the source URLs of images already claimed in this run, so
  *  two slots whose queries resolve to the same subject (a "Kruger" landmark and
- *  a "Kruger" fact) don't both grab Commons' identical #1 photo — the second
- *  skips it for the next-best distinct candidate. The chosen image is added to
- *  `used` on success. */
+ *  a "Kruger" fact) don't both grab the same photo — the second skips it for the
+ *  next-best distinct candidate. The chosen image is added to `used` on success.
+ *
+ *  When `deps.ai` is set AND the entry has a caption: (1) an LLM rewrites the
+ *  search query from the caption, and (2) per attempt, a vision model picks the
+ *  candidate that best depicts the caption (or rejects all → next attempt),
+ *  recording a `confidence` that flags low-confidence picks for review. Without
+ *  a client it's the unchanged heuristic + title-rank path. */
 export async function fetchEntry(
   entry: FetchEntry,
   deps: BinaryFetchDeps,
@@ -478,30 +558,64 @@ export async function fetchEntry(
     return { key: entry.key, source: nominalSource, status: 'skipped' };
   }
 
+  // (1) AI query understanding — rewrite the queries from the caption.
+  let attempts = entry.attempts;
+  if (deps.ai && entry.caption && entry.country) {
+    let understood: CaptionQuery | null = null;
+    try {
+      understood = await understandCaption(deps.ai, entry.caption, entry.country);
+    } catch {
+      understood = null; // network/parse failure → keep heuristic attempts
+    }
+    if (understood) attempts = mergeAiAttempts(understood, entry.attempts);
+  }
+
   let hit: ImageHit | null = null;
   let hitAttempt: FetchAttempt | null = null;
+  let confidence: number | undefined;
   let searchedAny = false; // ran at least one real search
   let skippedUnsplash = false; // an Unsplash attempt we couldn't run (no key)
 
-  for (const attempt of entry.attempts) {
+  for (const attempt of attempts) {
+    let candidates: ImageHit[];
     if (attempt.source === 'unsplash') {
       if (!deps.unsplashKey) {
         skippedUnsplash = true;
         continue;
       }
-      const auth = UNSPLASH_AUTH(deps.unsplashKey);
       searchedAny = true;
-      hit = pickUnsplashImage(
-        await deps.searchJson(unsplashImageSearchUrl(attempt.query), auth),
+      candidates = unsplashCandidates(
+        await deps.searchJson(unsplashImageSearchUrl(attempt.query), UNSPLASH_AUTH(deps.unsplashKey)),
         used,
       );
     } else {
       searchedAny = true;
-      hit = pickWikimediaImage(
+      candidates = wikimediaCandidates(
         await deps.searchJson(wikimediaSearchUrl(attempt.query)),
         attempt.query,
         used,
       );
+    }
+    if (candidates.length === 0) continue;
+
+    if (deps.ai && entry.caption) {
+      // (2) Vision pick — show the top few thumbnails, let the model choose.
+      const shortlist = candidates.slice(0, VISION_MAX_CANDIDATES);
+      let verdict: Awaited<ReturnType<typeof rankByVision>> = null;
+      try {
+        verdict = await rankByVision(deps.ai, entry.caption, shortlist.map((c) => c.url));
+      } catch {
+        verdict = null; // vision failure → don't waste the search; use title-best
+      }
+      if (verdict && verdict.bestIndex >= 0) {
+        hit = shortlist[verdict.bestIndex] ?? null;
+        confidence = verdict.confidence;
+      } else if (verdict === null) {
+        hit = candidates[0] ?? null; // couldn't reach the model — fall back to title-best
+      }
+      // verdict with bestIndex -1 (all rejected) → hit stays null → next attempt
+    } else {
+      hit = candidates[0] ?? null;
     }
     if (hit) {
       hitAttempt = attempt;
@@ -511,7 +625,7 @@ export async function fetchEntry(
 
   if (!hit || !hitAttempt) {
     // Nothing searchable (every attempt was Unsplash with no key) → 'no-key';
-    // otherwise we genuinely searched and found nothing → 'no-result'.
+    // otherwise we genuinely searched and found nothing acceptable → 'no-result'.
     const status: EntryStatus = !searchedAny && skippedUnsplash ? 'no-key' : 'no-result';
     return { key: entry.key, source: nominalSource, status };
   }
@@ -534,7 +648,8 @@ export async function fetchEntry(
     author: hit.author,
     license: hit.license,
   };
-  return { key: entry.key, source, status: 'fetched', credit };
+  const review = confidence !== undefined && confidence < REVIEW_CONFIDENCE;
+  return { key: entry.key, source, status: 'fetched', credit, confidence, review };
 }
 
 // ── Grab one image by URL (manual curation, auto-credit) ─────────────────────

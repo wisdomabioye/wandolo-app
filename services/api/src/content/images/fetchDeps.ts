@@ -9,6 +9,7 @@ import { getEnv } from '../../config/env.js';
 import { CONTENT_DIR, STAGING_DIR } from '../contentFiles.js';
 import { cachedFetchJson } from '../fetch/cache.js';
 import type { BinaryFetchDeps } from './fetchBinaries.js';
+import { DEFAULT_TEXT_MODEL, DEFAULT_VISION_MODEL, type AiClient, type ChatMessage } from './ai.js';
 
 export const CACHE_DIR = path.join(CONTENT_DIR, '.cache');
 
@@ -94,6 +95,40 @@ export function buildFetchDeps(): BinaryFetchDeps {
       } catch {
         // best-effort attribution ping; never fail over it
       }
+    },
+    ai: buildAiClient(),
+  };
+}
+
+const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+
+/** The real OpenRouter (OpenAI-compatible) chat client, or `undefined` when no
+ *  OPENROUTER_API_KEY is set — in which case the fetcher runs its heuristic
+ *  query + title-ranking path unchanged. */
+export function buildAiClient(): AiClient | undefined {
+  const env = getEnv();
+  const key = env.OPENROUTER_API_KEY;
+  if (!key) return undefined;
+  return {
+    textModel: env.OPENROUTER_MODEL ?? DEFAULT_TEXT_MODEL,
+    visionModel: env.OPENROUTER_VISION_MODEL ?? DEFAULT_VISION_MODEL,
+    chat: async (messages: ChatMessage[], model: string): Promise<string> => {
+      const res = await globalThis.fetch(OPENROUTER_URL, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${key}`,
+          'Content-Type': 'application/json',
+          // OpenRouter attribution headers (optional, recommended).
+          'HTTP-Referer': 'https://wandolo.com',
+          'X-Title': 'Wandolo content tooling',
+        },
+        body: JSON.stringify({ model, messages, max_tokens: 600, temperature: 0 }),
+      });
+      if (!res.ok) {
+        throw new Error(`OpenRouter ${res.status}: ${(await res.text()).slice(0, 300)}`);
+      }
+      const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+      return json.choices?.[0]?.message?.content ?? '';
     },
   };
 }

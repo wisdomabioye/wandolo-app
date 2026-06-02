@@ -76,6 +76,19 @@ export const ENV_SECTIONS: EnvDoc<Env> = {
     section: 'Content tooling (E-02)',
     comment: 'Optional — content:fetch degrades gracefully without it.',
   },
+  OPENROUTER_API_KEY: {
+    section: 'Content tooling (E-02)',
+    comment:
+      'Optional — AI-assisted image curation (OpenRouter, OpenAI-compatible).\nWith it, content:images:fetch derives smarter search queries and picks the\nbest candidate by VISION (rejecting wrong subjects). Without it, the\nheuristic query + title re-ranking run unchanged. Key: https://openrouter.ai/keys',
+  },
+  OPENROUTER_MODEL: {
+    section: 'Content tooling (E-02)',
+    comment: 'Optional text model override for caption understanding (default in ai.ts).',
+  },
+  OPENROUTER_VISION_MODEL: {
+    section: 'Content tooling (E-02)',
+    comment: 'Optional vision model override for image picking (default in ai.ts).',
+  },
 
   R2_ACCOUNT_ID: {
     section: 'Media (Phase E — per session-3 directive: Cloudflare R2, not Cloudinary)',

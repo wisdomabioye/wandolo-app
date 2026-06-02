@@ -64,6 +64,11 @@ async function main(): Promise<void> {
       '[content:images:fetch] UNSPLASH_ACCESS_KEY not set — hero/gallery/cover will report no-key (Wikimedia landmark/fact still run).',
     );
   }
+  console.log(
+    deps.ai
+      ? '[content:images:fetch] AI on — LLM query understanding + vision picking (low-confidence picks flagged for review).'
+      : '[content:images:fetch] AI off — set OPENROUTER_API_KEY for smarter queries + vision picking.',
+  );
 
   const tally: Record<EntryStatus, number> = {
     fetched: 0,
@@ -74,6 +79,7 @@ async function main(): Promise<void> {
   };
   const credits: Credit[] = [];
   const unresolved: EntryResult[] = [];
+  const review: EntryResult[] = [];
 
   // Image identities already claimed — seeded from existing credits so a
   // re-fetched slot avoids photos other (staged) slots already use, then grown
@@ -99,7 +105,11 @@ async function main(): Promise<void> {
     tally[result.status] += 1;
     if (result.credit) credits.push(result.credit);
     if (result.status === 'no-result' || result.status === 'empty') unresolved.push(result);
-    if (result.status === 'fetched') console.log(`[content:images:fetch] ✓ ${entry.key}`);
+    if (result.review) review.push(result);
+    if (result.status === 'fetched') {
+      const conf = result.confidence !== undefined ? ` (vision ${result.confidence.toFixed(2)})` : '';
+      console.log(`[content:images:fetch] ✓ ${entry.key}${conf}`);
+    }
     // Pace network calls; `skipped`/`no-key` did no I/O, so don't pause for them.
     if (result.status !== 'skipped' && result.status !== 'no-key') await sleep(REQUEST_DELAY_MS);
   }
@@ -115,6 +125,12 @@ async function main(): Promise<void> {
   if (unresolved.length > 0) {
     console.log('[content:images:fetch] NEEDS manual sourcing (no good auto-match):');
     for (const r of unresolved) console.log(`  - ${r.key} (${r.source})`);
+  }
+  if (review.length > 0) {
+    console.log('[content:images:fetch] REVIEW — vision was unsure, verify (or re-fetch/grab):');
+    for (const r of review) {
+      console.log(`  - ${r.key} (vision ${r.confidence?.toFixed(2) ?? '?'})`);
+    }
   }
   console.log(
     '[content:images:fetch] note: country map.png images are never auto-fetched — source those manually.',

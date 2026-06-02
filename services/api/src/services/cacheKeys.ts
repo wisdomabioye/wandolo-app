@@ -57,6 +57,16 @@ export function dailyCacheKey(dateString: string): string {
   return prefix(`daily:${dateString}`);
 }
 
+/** Cache-key prefix per content table → used to flush a whole content namespace
+ *  after a re-seed (the DB changed, so every cached payload under it is stale).
+ *  Keyed by the seed runner's table names. Tables absent here (e.g. per-user
+ *  achievements) are invalidated by their own mutation paths, not by re-seed. */
+export const CONTENT_CACHE_PREFIXES: Readonly<Record<string, string>> = {
+  countries: prefix('countries:'), // covers both list + detail
+  learning_paths: prefix('paths:'),
+  daily_discoveries: prefix('daily:'),
+};
+
 /** Per-user key for `GET /progress/stats` (I-05). */
 export function progressStatsCacheKey(userId: string): string {
   return prefix(`progress:stats:${userId}`);

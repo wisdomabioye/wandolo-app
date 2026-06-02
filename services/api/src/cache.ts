@@ -9,6 +9,7 @@
 // tests don't have to wire a logger.
 
 import { redis } from './db/client.js';
+import { CONTENT_CACHE_PREFIXES } from './services/cacheKeys.js';
 
 export type CacheLogger = (op: 'get' | 'set' | 'delete', key: string, err: unknown) => void;
 
@@ -59,6 +60,43 @@ export async function cacheDelete(key: string): Promise<void> {
   } catch (err) {
     logFailure('delete', key, err);
   }
+}
+
+/** Delete EVERY key under a prefix (cursor-paged SCAN, so it's safe on a large
+ *  keyspace — never `KEYS`). Used to invalidate a whole content namespace after
+ *  a re-seed. No-op without Redis; returns the number of keys removed. */
+export async function cacheDeleteByPrefix(prefix: string): Promise<number> {
+  if (!process.env.REDIS_URL) return 0;
+  try {
+    const client = redis();
+    let cursor = '0';
+    let removed = 0;
+    do {
+      const [next, keys] = await client.scan(cursor, 'MATCH', `${prefix}*`, 'COUNT', 200);
+      cursor = next;
+      if (keys.length > 0) removed += await client.del(...keys);
+    } while (cursor !== '0');
+    return removed;
+  } catch (err) {
+    logFailure('delete', `${prefix}*`, err);
+    return 0;
+  }
+}
+
+/** Flush the cached payloads for the content tables just seeded, so a re-seed is
+ *  visible immediately instead of after the (up to 24h) TTL. Best-effort — a
+ *  Redis failure is swallowed by `cacheDeleteByPrefix`. Returns the prefixes
+ *  actually flushed (for logging). */
+export async function flushContentCaches(tables: readonly string[]): Promise<string[]> {
+  if (!process.env.REDIS_URL) return [];
+  const flushed: string[] = [];
+  for (const table of new Set(tables)) {
+    const prefix = CONTENT_CACHE_PREFIXES[table];
+    if (!prefix) continue; // table isn't content-cached by re-seed
+    await cacheDeleteByPrefix(prefix);
+    flushed.push(prefix);
+  }
+  return flushed;
 }
 
 /** TTL constants — single source for cache lifetimes. */

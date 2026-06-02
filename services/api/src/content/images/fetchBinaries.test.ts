@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { CountryContent } from '@wandolo/shared';
+import type { AiClient } from './ai.js';
 import {
   captionGalleryQuery,
   captionKeywords,
@@ -7,6 +8,7 @@ import {
   classifyGrabUrl,
   fetchEntry,
   grabImage,
+  mergeAiAttempts,
   mergeCredits,
   parseUnsplashImage,
   parseWikimediaImage,
@@ -14,14 +16,30 @@ import {
   pickWikimediaImage,
   planCountryImages,
   planPathImages,
+  unsplashCandidates,
   unsplashImageSearchUrl,
   unsplashPhotoApiUrl,
+  wikimediaCandidates,
   wikimediaFileInfoUrl,
   wikimediaSearchUrl,
   type BinaryFetchDeps,
   type Credit,
   type FetchEntry,
 } from './fetchBinaries.js';
+
+/** Stub AiClient: replies with `vision` JSON for the vision model, `query` JSON
+ *  otherwise (caption understanding). */
+function aiStub(opts: { query?: string; vision?: string } = {}): AiClient {
+  return {
+    textModel: 'tm',
+    visionModel: 'vm',
+    chat: vi.fn(async (_msgs: unknown, model: string) =>
+      model === 'vm'
+        ? (opts.vision ?? '{"bestIndex":0,"confidence":0.9}')
+        : (opts.query ?? '{"query":"Q","altQueries":[]}'),
+    ),
+  };
+}
 
 describe('classifyGrabUrl', () => {
   it('extracts the 11-char id from an Unsplash photo page (slug or bare)', () => {
@@ -254,6 +272,17 @@ describe('planCountryImages', () => {
   it('skips a hero that is already an external URL', () => {
     const plan = planCountryImages(country({ heroImageUrl: 'https://cdn.example.com/h.jpg' }));
     expect(plan.some((e) => e.key === 'https://cdn.example.com/h.jpg')).toBe(false);
+  });
+
+  it('attaches caption + country to each entry (for the AI path)', () => {
+    const byKey = new Map(planCountryImages(country()).map((e) => [e.key, e]));
+    expect(byKey.get('countries/ng/gallery-1.jpg')).toMatchObject({
+      caption: 'Lagos skyline at dusk',
+      country: 'Nigeria',
+    });
+    expect(byKey.get('countries/ng/hero.jpg')?.caption).toBe('Scenic landscape of Nigeria');
+    expect(byKey.get('countries/ng/landmark-zuma.jpg')?.caption).toBe('Zuma Rock');
+    expect(byKey.get('countries/ng/fact-benin-bronzes.jpg')?.caption).toBe('benin bronzes');
   });
 });
 
@@ -547,6 +576,50 @@ describe('pickUnsplashImage', () => {
   });
 });
 
+describe('candidate lists', () => {
+  it('wikimediaCandidates returns all bitmaps best-first by title score', () => {
+    const json = {
+      query: {
+        pages: {
+          '1': { index: 1, title: 'File:random.jpg', imageinfo: [{ url: 'https://u/r.jpg' }] },
+          '2': { index: 2, title: 'File:lion king.jpg', imageinfo: [{ url: 'https://u/l.jpg' }] },
+        },
+      },
+    };
+    expect(wikimediaCandidates(json, 'lion').map((h) => h.url)).toEqual([
+      'https://u/l.jpg', // "lion" title scores higher despite lower rank
+      'https://u/r.jpg',
+    ]);
+  });
+  it('unsplashCandidates returns results in order, minus excluded', () => {
+    const json = {
+      results: [
+        { urls: { regular: 'https://i/1.jpg' }, user: { name: 'A' }, links: { html: 'https://p/1' } },
+        { urls: { regular: 'https://i/2.jpg' }, user: { name: 'B' }, links: { html: 'https://p/2' } },
+      ],
+    };
+    expect(unsplashCandidates(json).map((h) => h.url)).toEqual(['https://i/1.jpg', 'https://i/2.jpg']);
+    expect(unsplashCandidates(json, new Set(['https://p/1'])).map((h) => h.url)).toEqual([
+      'https://i/2.jpg',
+    ]);
+  });
+});
+
+describe('mergeAiAttempts', () => {
+  it('leads with the AI query on both sources, then deduped heuristic fallback', () => {
+    const out = mergeAiAttempts({ query: 'lion Mara', altQueries: ['Mara'] }, [
+      { source: 'wikimedia', query: 'heuristic' },
+      { source: 'unsplash', query: 'lion Mara' }, // exact dup of an AI attempt → dropped
+    ]);
+    expect(out).toEqual([
+      { source: 'wikimedia', query: 'lion Mara' },
+      { source: 'unsplash', query: 'lion Mara' },
+      { source: 'wikimedia', query: 'Mara' }, // first altQuery
+      { source: 'wikimedia', query: 'heuristic' },
+    ]);
+  });
+});
+
 describe('parseUnsplashImage', () => {
   it('maps the first result to a hit with attribution + download trigger', () => {
     const hit = parseUnsplashImage({
@@ -750,5 +823,77 @@ describe('fetchEntry', () => {
     const r2 = await fetchEntry(fact, d, used);
     expect(r1.credit?.sourceUrl).toBe('https://commons/elephant'); // first claims #1
     expect(r2.credit?.sourceUrl).toBe('https://commons/giraffe'); // second gets a DIFFERENT image
+  });
+
+  // ── AI path (query understanding + vision pick) ──
+  const twoCandidates = {
+    query: {
+      pages: {
+        '1': { index: 1, title: 'File:img a.jpg', imageinfo: [{ url: 'https://up/a.jpg', descriptionurl: 'https://c/a' }] },
+        '2': { index: 2, title: 'File:img b.jpg', imageinfo: [{ url: 'https://up/b.jpg', descriptionurl: 'https://c/b' }] },
+      },
+    },
+  };
+
+  it('AI path: rewrites the query from the caption, then vision-picks the candidate', async () => {
+    const ai = aiStub({ query: '{"query":"lion Maasai Mara","altQueries":[]}', vision: '{"bestIndex":1,"confidence":0.92}' });
+    const d = deps({ ai, searchJson: vi.fn(async () => twoCandidates) });
+    const entry: FetchEntry = {
+      key: 'countries/ke/gallery-1.jpg',
+      caption: 'A lion in the Maasai Mara',
+      country: 'Kenya',
+      attempts: [{ source: 'wikimedia', query: 'heuristic-query' }],
+    };
+    const res = await fetchEntry(entry, d);
+    expect(res.status).toBe('fetched');
+    expect(res.credit?.query).toBe('lion Maasai Mara'); // AI query led the attempts
+    expect(res.credit?.sourceUrl).toBe('https://c/b'); // vision chose index 1
+    expect(res.confidence).toBe(0.92);
+    expect(res.review).toBe(false);
+  });
+
+  it('flags a LOW-confidence vision pick for review', async () => {
+    const ai = aiStub({ vision: '{"bestIndex":0,"confidence":0.4}' });
+    const d = deps({ ai, searchJson: vi.fn(async () => twoCandidates) });
+    const entry: FetchEntry = {
+      key: 'countries/ke/gallery-1.jpg',
+      caption: 'x',
+      country: 'Kenya',
+      attempts: [{ source: 'wikimedia', query: 'q' }],
+    };
+    const res = await fetchEntry(entry, d);
+    expect(res.review).toBe(true);
+    expect(res.confidence).toBe(0.4);
+  });
+
+  it('falls back to the title-best when the vision reply is unparseable (model glitch)', async () => {
+    const ai = aiStub({ vision: 'not json at all' }); // parseVisionResponse → null
+    const d = deps({ ai, searchJson: vi.fn(async () => twoCandidates) });
+    const entry: FetchEntry = {
+      key: 'countries/ke/gallery-1.jpg',
+      caption: 'x',
+      country: 'Kenya',
+      attempts: [{ source: 'wikimedia', query: 'q' }],
+    };
+    const res = await fetchEntry(entry, d);
+    expect(res.status).toBe('fetched');
+    expect(res.credit?.sourceUrl).toBe('https://c/a'); // candidates[0] (title-best)
+    expect(res.confidence).toBeUndefined();
+    expect(res.review).toBe(false);
+  });
+
+  it('when vision REJECTS every candidate, reports no-result (better than a wrong image)', async () => {
+    const ai = aiStub({ vision: '{"bestIndex":-1,"confidence":0}' });
+    // no unsplashKey → the AI unsplash attempt is skipped; both wikimedia attempts reject
+    const d = deps({ ai, searchJson: vi.fn(async () => twoCandidates) });
+    const entry: FetchEntry = {
+      key: 'countries/ke/gallery-1.jpg',
+      caption: 'x',
+      country: 'Kenya',
+      attempts: [{ source: 'wikimedia', query: 'q' }],
+    };
+    const res = await fetchEntry(entry, d);
+    expect(res.status).toBe('no-result');
+    expect(d.write).not.toHaveBeenCalled();
   });
 });
