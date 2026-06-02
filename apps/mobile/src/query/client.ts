@@ -52,3 +52,17 @@ export function createMmkvPersister(throttleTime?: number): Persister {
     throttleTime,
   });
 }
+
+/**
+ * A Persister that does nothing — used in `__DEV__` so a content re-seed is
+ * visible on the next reload instead of being masked by a restored stale cache
+ * (which otherwise survives reloads and, within `staleTime`, isn't refetched).
+ * Production keeps MMKV persistence for offline + instant cold-start.
+ */
+export function createNoopPersister(): Persister {
+  return {
+    persistClient: async () => {},
+    restoreClient: async () => undefined,
+    removeClient: async () => {},
+  };
+}

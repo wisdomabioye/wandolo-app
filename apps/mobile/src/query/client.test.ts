@@ -19,6 +19,7 @@ import {
   QUERY_GC_TIME_MS,
   QUERY_STALE_TIME_MS,
   createMmkvPersister,
+  createNoopPersister,
   createQueryClient,
 } from './client';
 import { MMKV_KEYS } from '../storage/keys';
@@ -117,5 +118,19 @@ describe('createMmkvPersister', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('createNoopPersister', () => {
+  it('persists/removes nothing and restores undefined (dev reloads start fresh)', async () => {
+    const persister = createNoopPersister();
+    await persister.persistClient({
+      buster: 'v1',
+      timestamp: 1,
+      clientState: { mutations: [], queries: [] },
+    });
+    expect(storage.size).toBe(0); // never touched MMKV
+    expect(await persister.restoreClient()).toBeUndefined();
+    await expect(persister.removeClient()).resolves.toBeUndefined();
   });
 });

@@ -20,7 +20,7 @@ import { useAppForegroundRefresh } from '@/hooks/useAppForegroundRefresh';
 import { initMmkv } from '@/storage/mmkv';
 import { useRecentsStore } from '@/stores/recents';
 import { useUiStore } from '@/stores/ui';
-import { createMmkvPersister, createQueryClient } from '@/query/client';
+import { createMmkvPersister, createNoopPersister, createQueryClient } from '@/query/client';
 
 export default function RootLayout() {
   // Adaptive theme — Unistyles is configured with `adaptiveThemes: true` in
@@ -71,7 +71,10 @@ export default function RootLayout() {
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <PersistQueryClientProvider
         client={client}
-        persistOptions={{ persister: createMmkvPersister() }}
+        // Dev: no persistence, so a content re-seed shows on the next reload
+        // instead of being masked by a restored stale cache. Prod: MMKV-backed
+        // for offline + instant cold-start.
+        persistOptions={{ persister: __DEV__ ? createNoopPersister() : createMmkvPersister() }}
       >
         <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
           {/* Theme-aware system status-bar icons (edge-to-edge is on). Screens
