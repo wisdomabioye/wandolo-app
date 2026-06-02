@@ -44,6 +44,13 @@ export default function ChallengeReviewScreen() {
   // local `questions` array in display order.
   const resultById = new Map(result.results.map((r) => [r.questionId, r]));
 
+  // Defensive: a cached result whose question ids don't match this session's
+  // questions is stale (a different challenge) — it would render an empty review
+  // (every row nulls out) leaving just the Done button. Redirect instead.
+  if (!questions.some((q) => resultById.has(q.id))) {
+    return <Redirect href={code ? `/country/${code}` : '/(tabs)/challenge'} />;
+  }
+
   function finish(): void {
     clear();
     clearChallengeResultFromCache(qc, code);

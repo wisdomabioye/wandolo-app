@@ -6,6 +6,7 @@
 
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
@@ -16,7 +17,10 @@ import { ErrorState } from '@/components/error-state';
 import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
 import { BulletList } from '@/components/bullet-list';
 import { Body, Display3, SerifMd, Title1 } from '@/components/typography';
-import { useStartChallenge } from '@/query/hooks/useChallengeSession';
+import {
+  clearChallengeResultFromCache,
+  useStartChallenge,
+} from '@/query/hooks/useChallengeSession';
 import { useChallengeStore } from '@/stores/challenge';
 
 const BULLETS: readonly string[] = [
@@ -31,6 +35,7 @@ export default function ChallengeIntroScreen() {
   const code = decodeURIComponent(params.code ?? '');
   const startChallenge = useStartChallenge();
   const startSession = useChallengeStore((s) => s.start);
+  const qc = useQueryClient();
   const [error, setError] = useState<string | null>(null);
 
   function handleStart(): void {
@@ -39,6 +44,10 @@ export default function ChallengeIntroScreen() {
       { countryRef: code },
       {
         onSuccess: (data) => {
+          // Drop any cached result from a PRIOR challenge on this country —
+          // otherwise the result screen reuses it and skips submitting the new
+          // session (e.g. a previous 5/5 shown after a timed-out re-attempt).
+          clearChallengeResultFromCache(qc, code);
           startSession({
             countryRef: code,
             countryName: data.countryName,
