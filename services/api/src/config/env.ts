@@ -62,6 +62,13 @@ export const EnvSchema = z.object({
   OPENROUTER_MODEL: z.string().optional(),
   OPENROUTER_VISION_MODEL: z.string().optional(),
 
+  // Gameplay feature flags.
+  // F-15 free-tier daily exploration cap. Unset or 0 = OFF (unlimited) — the V1
+  // default (launches free, no cap). Set a positive value (e.g. 5) to enable the
+  // cap, e.g. once premium ships as the relief valve. Without this flag the cap
+  // would silently turn on wherever Redis is configured.
+  EXPLORE_DAILY_LIMIT: z.coerce.number().int().min(0).optional(),
+
   // Media — Cloudflare R2 (per session-3 directive)
   R2_ACCOUNT_ID: z.string().optional(),
   R2_ACCESS_KEY_ID: z.string().optional(),

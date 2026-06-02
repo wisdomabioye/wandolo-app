@@ -18,10 +18,17 @@
 // dev/test environments without Redis don't break F-04.
 
 import { redis } from '../db/client.js';
+import { getEnv } from '../config/env.js';
 import { utcDateString } from './dailyPicker.js';
 
-/** Per `03-ARCH §9`. */
+/** Suggested cap value when enabling F-15 (per `03-ARCH §9`). The ACTIVE limit
+ *  is `EXPLORE_DAILY_LIMIT`; this is just the recommended number to set. */
 export const DAILY_FREE_LIMIT = 5;
+
+/** The configured cap, or 0 when OFF. V1 default is unset → 0 → unlimited. */
+function configuredLimit(): number {
+  return getEnv().EXPLORE_DAILY_LIMIT ?? 0;
+}
 
 /** TTL covers the current UTC day plus a buffer for clock skew. */
 const SET_TTL_SECONDS = 48 * 60 * 60;
@@ -37,13 +44,16 @@ function exploredKey(userId: string, dateString: string): string {
   return `explored:${userId}:${dateString}`;
 }
 
-function clampRemaining(used: number): number {
-  return Math.max(0, DAILY_FREE_LIMIT - used);
+function clampRemaining(used: number, limit: number): number {
+  return Math.max(0, limit - used);
 }
 
 /**
  * Atomic check-and-charge against the daily explore cap.
  *
+ * - Cap disabled (`EXPLORE_DAILY_LIMIT` unset/0) → `{ allowed: true, remaining: null }`.
+ *   This is the V1 default — the app launches free with no cap, in EVERY
+ *   environment (not just where Redis happens to be absent).
  * - Premium users → `{ allowed: true, remaining: null }` (unlimited).
  * - Redis unavailable → `{ allowed: true, remaining: null }`.
  * - Free re-visit → no SADD; reports current `remaining` via SCARD.
@@ -57,6 +67,8 @@ export async function checkAndConsumeDailyExploration(args: {
   isPremium: boolean;
   now?: Date;
 }): Promise<DailyExploreResult> {
+  const limit = configuredLimit();
+  if (limit <= 0) return { allowed: true, remaining: null }; // cap OFF (V1 default)
   if (args.isPremium) return { allowed: true, remaining: null };
   if (!process.env.REDIS_URL) return { allowed: true, remaining: null };
 
@@ -67,7 +79,7 @@ export async function checkAndConsumeDailyExploration(args: {
   // Re-visits: only inspect, never charge.
   if (!args.isNewExploration) {
     const used = await client.scard(key);
-    return { allowed: true, remaining: clampRemaining(used) };
+    return { allowed: true, remaining: clampRemaining(used, limit) };
   }
 
   // New exploration: SADD + EXPIRE + SCARD atomically.
@@ -89,8 +101,8 @@ export async function checkAndConsumeDailyExploration(args: {
   const totalCount = readIntReply(scardRes);
   const wasJustAdded = addedCount === 1;
 
-  if (totalCount <= DAILY_FREE_LIMIT) {
-    return { allowed: true, remaining: clampRemaining(totalCount) };
+  if (totalCount <= limit) {
+    return { allowed: true, remaining: clampRemaining(totalCount, limit) };
   }
 
   // Over cap. Roll back only our SADD; leave any existing members alone.

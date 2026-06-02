@@ -79,6 +79,7 @@ vi.mock('../db/client.js', () => ({
   redis: () => fake,
 }));
 
+import { resetEnvCache } from '../config/env.js';
 import { DAILY_FREE_LIMIT, checkAndConsumeDailyExploration } from './dailyExploreLimit.js';
 
 const baseArgs = {
@@ -92,15 +93,43 @@ beforeEach(() => {
   fake.scard.mockClear();
   fake.srem.mockClear();
   fake.multi.mockClear();
-  // Default REDIS_URL on so the helper exercises the Redis path.
+  // Default REDIS_URL on so the helper exercises the Redis path, and ENABLE the
+  // cap (it's OFF by default now) so these cases test the active-cap behavior.
   vi.stubEnv('REDIS_URL', 'redis://test');
+  vi.stubEnv('EXPLORE_DAILY_LIMIT', String(DAILY_FREE_LIMIT));
+  resetEnvCache();
 });
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  resetEnvCache();
 });
 
 describe('checkAndConsumeDailyExploration', () => {
+  it('cap DISABLED by default (EXPLORE_DAILY_LIMIT unset) → unlimited even with Redis on', async () => {
+    vi.stubEnv('EXPLORE_DAILY_LIMIT', ''); // unset → cap OFF (the V1 default)
+    resetEnvCache();
+    const result = await checkAndConsumeDailyExploration({
+      ...baseArgs,
+      isNewExploration: true,
+      isPremium: false,
+    });
+    expect(result).toEqual({ allowed: true, remaining: null });
+    expect(fake.multi).not.toHaveBeenCalled(); // short-circuits before Redis
+  });
+
+  it('cap disabled when EXPLORE_DAILY_LIMIT=0', async () => {
+    vi.stubEnv('EXPLORE_DAILY_LIMIT', '0');
+    resetEnvCache();
+    const result = await checkAndConsumeDailyExploration({
+      ...baseArgs,
+      isNewExploration: true,
+      isPremium: false,
+    });
+    expect(result).toEqual({ allowed: true, remaining: null });
+    expect(fake.multi).not.toHaveBeenCalled();
+  });
+
   it('premium bypass — no Redis touched, remaining null', async () => {
     const result = await checkAndConsumeDailyExploration({
       ...baseArgs,

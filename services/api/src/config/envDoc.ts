@@ -90,6 +90,12 @@ export const ENV_SECTIONS: EnvDoc<Env> = {
     comment: 'Optional vision model override for image picking (default in ai.ts).',
   },
 
+  EXPLORE_DAILY_LIMIT: {
+    section: 'Gameplay feature flags',
+    comment:
+      'F-15 free-tier daily exploration cap. Unset or 0 = OFF (unlimited) — the V1\ndefault (free, no cap). Set a positive value (e.g. 5) to enable it later\n(e.g. when premium ships as the relief valve).',
+  },
+
   R2_ACCOUNT_ID: {
     section: 'Media (Phase E — per session-3 directive: Cloudflare R2, not Cloudinary)',
     comment:
