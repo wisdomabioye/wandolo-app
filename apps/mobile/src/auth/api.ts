@@ -6,6 +6,7 @@ import {
   type AnonymousLoginRequest,
   type AuthSuccessData,
   type MeResponseData,
+  type MergeRequest,
   type OAuthLoginRequest,
   type UpgradeRequest,
 } from '@wandolo/shared';
@@ -51,6 +52,21 @@ export async function patchUpgrade(
   return request<AuthSuccessData>(
     AUTH_PATHS.upgrade,
     { method: 'PATCH', headers: jsonHeaders(token), body: JSON.stringify(body) },
+    opts,
+  );
+}
+
+/** Merge an abandoned anonymous session into the signed-in account. `token`
+ *  authenticates the target (real) account; `body.anonymousToken` is the
+ *  source. Returns the updated target user (XP/counters recomputed). */
+export async function postMerge(
+  token: string,
+  body: MergeRequest,
+  opts: ApiClientOptions = {},
+): Promise<MeResponseData> {
+  return request<MeResponseData>(
+    AUTH_PATHS.merge,
+    { method: 'POST', headers: jsonHeaders(token), body: JSON.stringify(body) },
     opts,
   );
 }

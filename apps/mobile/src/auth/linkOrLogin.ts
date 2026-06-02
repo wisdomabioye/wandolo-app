@@ -17,7 +17,7 @@
 
 import type { OAuthProvider, User } from '@wandolo/shared';
 import { useAuthStore } from '../stores/auth';
-import { ApiError, patchUpgrade, postLogin, type ApiClientOptions } from './api';
+import { ApiError, patchUpgrade, postLogin, postMerge, type ApiClientOptions } from './api';
 import { readToken, writeToken } from './token';
 import { writeCachedUser } from './userCache';
 
@@ -57,6 +57,15 @@ export async function linkOrLogin(
       // dead-ending. Any other error propagates unchanged.
       if (err instanceof ApiError && err.code === 'ACCOUNT_ALREADY_LINKED') {
         ({ token, user } = await login());
+        // Fold the abandoned anon session's progress into the account we just
+        // logged into — otherwise those countries re-award XP on revisit.
+        // Best-effort: sign-in must still succeed if the merge fails.
+        try {
+          const merged = await postMerge(token, { anonymousToken: currentToken }, apiOpts);
+          user = merged.user;
+        } catch {
+          // swallow — the user is signed in; merge can be retried later
+        }
       } else {
         throw err;
       }

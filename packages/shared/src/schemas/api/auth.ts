@@ -33,6 +33,17 @@ export const UpgradeRequestSchema = z.object({
 });
 export type UpgradeRequest = z.infer<typeof UpgradeRequestSchema>;
 
+// ─── /auth/merge ───────────────────────────────────────────────────────────
+// Called (authenticated as the real account) after `linkOrLogin`'s
+// ACCOUNT_ALREADY_LINKED fallback: merge the abandoned anonymous session's
+// progress into the now-signed-in account. The body carries the anonymous JWT
+// whose owner is the merge SOURCE; the bearer token authenticates the TARGET.
+
+export const MergeRequestSchema = z.object({
+  anonymousToken: z.string().min(1),
+});
+export type MergeRequest = z.infer<typeof MergeRequestSchema>;
+
 // ─── Common response shape ─────────────────────────────────────────────────
 // All three auth-success endpoints return the same envelope: a fresh JWT +
 // the user row. Centralized so /auth/me, /auth/login, /auth/upgrade,
@@ -63,6 +74,7 @@ export const AUTH_PATHS = {
   anonymous: '/auth/anonymous',
   login: '/auth/login',
   upgrade: '/auth/upgrade',
+  merge: '/auth/merge',
   me: '/auth/me',
 } as const;
 

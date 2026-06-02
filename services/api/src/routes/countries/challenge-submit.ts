@@ -17,7 +17,7 @@
 //   - Invalidate progress/stats cache.
 
 import type { FastifyPluginAsync } from 'fastify';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   type Achievement,
@@ -156,7 +156,8 @@ const challengeSubmitRoute: FastifyPluginAsync = async (fastify) => {
         const userRows = await tx
           .select()
           .from(users)
-          .where(eq(users.id, userId))
+          // Reject a merged/deleted account's token (merged anon = soft-deleted).
+          .where(and(eq(users.id, userId), isNull(users.deletedAt)))
           .limit(1);
         const user = userRows[0];
         if (!user) {

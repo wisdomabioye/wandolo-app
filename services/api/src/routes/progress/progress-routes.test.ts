@@ -140,6 +140,21 @@ describe.skipIf(!integrationTestsEnabled)('POST /progress/explore', () => {
     expect(visits).toHaveLength(1);
   });
 
+  it('rejects a soft-deleted (merged) account — its token cannot write new progress', async () => {
+    const user = await createUser();
+    const country = await createCountry({ name: 'Ghostland', continent: 'Africa' });
+    // A merged anon is soft-deleted; the `isNull(deletedAt)` guard must reject it.
+    await testDb().update(users).set({ deletedAt: new Date() }).where(eq(users.id, user.id));
+
+    const res = await authedPost(user.id, { countryId: country.id });
+    expect(res.statusCode).toBe(401);
+    const prog = await testDb()
+      .select()
+      .from(userProgress)
+      .where(eq(userProgress.userId, user.id));
+    expect(prog).toHaveLength(0); // no orphan progress created
+  });
+
   it('re-explore same country: 0 XP, appends a visit, no double-count on counters', async () => {
     const user = await createUser();
     const country = await createCountry({ name: 'Kenya', continent: 'Africa' });

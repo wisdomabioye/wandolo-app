@@ -12,7 +12,7 @@
 //   - Progress stats (XP/level may have changed).
 
 import type { FastifyPluginAsync } from 'fastify';
-import { and, eq, sql, isNotNull, desc } from 'drizzle-orm';
+import { and, eq, sql, isNotNull, isNull, desc } from 'drizzle-orm';
 import {
   type JournalListResponse,
   type JournalToggleResponse,
@@ -84,7 +84,12 @@ const journalRoutes: FastifyPluginAsync = async (fastify) => {
           );
         }
         const user = (
-          await tx.select().from(users).where(eq(users.id, userId)).limit(1)
+          // Reject a merged/deleted account's token (merged anon = soft-deleted).
+          await tx
+            .select()
+            .from(users)
+            .where(and(eq(users.id, userId), isNull(users.deletedAt)))
+            .limit(1)
         )[0];
         if (!user) {
           throw new AppError('AUTH_REQUIRED', 'User no longer exists.');

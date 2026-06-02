@@ -15,7 +15,7 @@
 // leaderboard sorted-set updates, PostHog `xp_earned`.
 
 import type { FastifyPluginAsync } from 'fastify';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import {
   ExploreRequestSchema,
   type Achievement,
@@ -98,7 +98,13 @@ const exploreRoute: FastifyPluginAsync = async (fastify) => {
               and(eq(userProgress.userId, userId), eq(userProgress.countryId, country.id)),
             )
             .limit(1),
-          tx.select().from(users).where(eq(users.id, userId)).limit(1),
+          // `isNull(deletedAt)` rejects a merged/deleted account's token (a
+          // merged anon is soft-deleted) so it can't write new orphan progress.
+          tx
+            .select()
+            .from(users)
+            .where(and(eq(users.id, userId), isNull(users.deletedAt)))
+            .limit(1),
         ]);
         const existing = existingRows[0];
         const isNewExploration = !existing;

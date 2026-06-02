@@ -144,19 +144,27 @@ describe('linkOrLogin — ACCOUNT_ALREADY_LINKED falls back to login', () => {
       status: 'anonymous',
     });
 
-    const methods: string[] = [];
+    const urls: string[] = [];
     const fetch = vi.fn(async (input, init) => {
-      methods.push(String(init?.method));
+      const url = String(input);
+      urls.push(url);
       if (init?.method === 'PATCH') {
         // /auth/upgrade → already linked to another account.
-        expect(String(input)).toMatch(AUTH_PATHS.upgrade);
+        expect(url).toMatch(AUTH_PATHS.upgrade);
         return jsonResponse(409, {
           success: false,
           error: { code: 'ACCOUNT_ALREADY_LINKED', message: 'sign in instead' },
         });
       }
+      if (url.includes(AUTH_PATHS.merge)) {
+        // Fallback then merges the anon progress into the existing account.
+        return jsonResponse(200, {
+          success: true,
+          data: { user: fakeUser({ id: 'existing', authProvider: 'google' }) },
+        });
+      }
       // Fallback /auth/login → existing account.
-      expect(String(input)).toMatch(AUTH_PATHS.login);
+      expect(url).toMatch(AUTH_PATHS.login);
       return jsonResponse(200, {
         success: true,
         data: {
@@ -171,8 +179,9 @@ describe('linkOrLogin — ACCOUNT_ALREADY_LINKED falls back to login', () => {
       { secureStore, baseUrl: 'http://t', fetch },
     );
 
-    // Signed into the existing google account; anon token replaced.
-    expect(methods).toEqual(['PATCH', 'POST']);
+    // Upgrade → login → merge the abandoned anon session into the account.
+    expect(urls.some((u) => u.includes(AUTH_PATHS.login))).toBe(true);
+    expect(urls.some((u) => u.includes(AUTH_PATHS.merge))).toBe(true);
     expect(useAuthStore.getState().status).toBe('authenticated');
     expect(useAuthStore.getState().isAnonymous).toBe(false);
     expect(useAuthStore.getState().user?.id).toBe('existing');
