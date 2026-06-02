@@ -54,8 +54,13 @@ export function CountryGallery({ country }: CountryGalleryProps) {
               width: thumbSize,
               height: thumbSize,
               borderRadius: theme.radius.sm,
+              // Neutral tile shows through while the photo loads, or if the R2
+              // object isn't uploaded yet — so the grid reads as placeholders,
+              // not a broken layout.
+              backgroundColor: theme.colors.surface.inset,
             }}
             contentFit="cover"
+            transition={200}
             accessibilityIgnoresInvertColors
           />
         </Pressable>

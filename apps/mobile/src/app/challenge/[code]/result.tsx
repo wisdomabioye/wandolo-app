@@ -4,7 +4,7 @@
 // so re-renders don't re-submit. The result lives in React Query cache so
 // the review screen can read it back.
 
-import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -25,11 +25,7 @@ import {
   useSubmitChallenge,
 } from '@/query/hooks/useChallengeSession';
 import { fireOutcomeTriggers } from '@/auth/signInPromptTriggers';
-import {
-  sanitizeAnswersForSubmit,
-  sessionElapsedSeconds,
-  useChallengeStore,
-} from '@/stores/challenge';
+import { UNANSWERED, sessionElapsedSeconds, useChallengeStore } from '@/stores/challenge';
 
 export default function ChallengeResultScreen() {
   const { theme } = useUnistyles();
@@ -60,9 +56,11 @@ export default function ChallengeResultScreen() {
       countryRef: code,
       body: {
         timeSeconds: sessionElapsedSeconds(startedAt),
+        // Send the raw pick; an untouched/timed-out question stays UNANSWERED
+        // (-1) so the server scores it wrong instead of crediting option 0.
         answers: questions.map((q, i) => ({
           questionId: q.id,
-          answer: sanitizeAnswersForSubmit(answers)[i] ?? 0,
+          answer: answers[i] ?? UNANSWERED,
         })),
       },
     });
@@ -76,18 +74,11 @@ export default function ChallengeResultScreen() {
     fireOutcomeTriggers({ leveledUp: result.leveledUp, newLevel: result.newLevel });
   }, [result]);
 
+  // No active session — the store was cleared on "Done", or this is a stale
+  // back-navigation / deep link. Don't dead-end on "session expired": redirect
+  // to the country profile, which (via replace) drops this screen from history.
   if (!code || questions.length === 0) {
-    return (
-      <SafeAreaView style={{ flex: 1 }}>
-        <Stack.Screen options={{ headerShown: true, title: 'Result' }} />
-        <ErrorState
-          {...ERROR_STATE_PRESETS.countryNotFound}
-          title="Session expired"
-          description="Start a new challenge from the country profile."
-          action={{ label: 'Go back', onPress: () => router.back() }}
-        />
-      </SafeAreaView>
-    );
+    return <Redirect href={code ? `/country/${code}` : '/(tabs)/challenge'} />;
   }
 
   if (!result) {

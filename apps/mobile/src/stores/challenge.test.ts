@@ -1,11 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { ChallengeQuestionPublic } from '@wandolo/shared';
-import {
-  UNANSWERED,
-  sanitizeAnswersForSubmit,
-  sessionElapsedSeconds,
-  useChallengeStore,
-} from './challenge';
+import { UNANSWERED, sessionElapsedSeconds, useChallengeStore } from './challenge';
 
 function fakeQuestion(i: number): ChallengeQuestionPublic {
   return {
@@ -131,14 +126,9 @@ describe('useChallengeStore', () => {
   });
 });
 
-describe('sanitizeAnswersForSubmit', () => {
-  it('replaces UNANSWERED with 0', () => {
-    expect(sanitizeAnswersForSubmit([2, UNANSWERED, 1, UNANSWERED, 3])).toEqual(
-      [2, 0, 1, 0, 3],
-    );
-  });
-  it('leaves already-valid answers untouched', () => {
-    expect(sanitizeAnswersForSubmit([0, 1, 2, 3, 0])).toEqual([0, 1, 2, 3, 0]);
+describe('UNANSWERED sentinel', () => {
+  it('is -1 (a non-negative correctIndex can never equal it → scored wrong)', () => {
+    expect(UNANSWERED).toBe(-1);
   });
 });
 

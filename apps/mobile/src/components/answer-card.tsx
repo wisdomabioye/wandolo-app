@@ -76,13 +76,18 @@ export function AnswerCard({
       {variant === 'image' && imageUrl ? (
         <Image
           source={{ uri: imageUrl }}
+          // Fill the whole card (insets, not width/height %, so the card's
+          // padding can't push the flag off-centre) and `contain` so the WHOLE
+          // flag shows, centred — important for a flag-identification question.
           style={{
-            width: '100%',
-            height: '100%',
             position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
             borderRadius: theme.radius.card,
           }}
-          contentFit="cover"
+          contentFit="contain"
           accessibilityIgnoresInvertColors
         />
       ) : null}

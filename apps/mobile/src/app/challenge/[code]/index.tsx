@@ -14,6 +14,7 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { ErrorState } from '@/components/error-state';
 import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
+import { BulletList } from '@/components/bullet-list';
 import { Body, Display3, SerifMd, Title1 } from '@/components/typography';
 import { useStartChallenge } from '@/query/hooks/useChallengeSession';
 import { useChallengeStore } from '@/stores/challenge';
@@ -86,13 +87,7 @@ export default function ChallengeIntroScreen() {
           <Title1>
             {CHALLENGE_QUESTION_COUNT} Questions · {CHALLENGE_TIME_LIMIT_SECONDS} Seconds
           </Title1>
-          <View style={{ gap: theme.spacing.xs }}>
-            {BULLETS.map((b) => (
-              <Body key={b} color={theme.colors.content.secondary}>
-                • {b}
-              </Body>
-            ))}
-          </View>
+          <BulletList items={BULLETS} />
         </Card>
         {error ? (
           <Body color={theme.colors.feedback.danger.base}>{error}</Body>

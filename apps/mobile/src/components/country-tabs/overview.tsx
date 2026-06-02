@@ -4,6 +4,7 @@
 import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 import type { Country } from '@wandolo/shared';
+import { BulletList } from '../bullet-list';
 import { FactCard } from '../cards/fact-card';
 import { Body, Caption, Title2 } from '../typography';
 
@@ -58,27 +59,7 @@ export function CountryOverview({ country }: CountryOverviewProps) {
       {country.whyVisit && country.whyVisit.length > 0 ? (
         <View style={{ gap: theme.spacing.sm }}>
           <Title2>Why visit</Title2>
-          <View style={{ gap: theme.spacing.xs }}>
-            {country.whyVisit.map((reason) => (
-              <View
-                key={reason}
-                style={{ flexDirection: 'row', gap: theme.spacing.sm, alignItems: 'flex-start' }}
-              >
-                <View
-                  style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: 3,
-                    marginTop: 8,
-                    backgroundColor: theme.colors.brand.primary,
-                  }}
-                />
-                <Body style={{ flex: 1 }} color={theme.colors.content.secondary}>
-                  {reason}
-                </Body>
-              </View>
-            ))}
-          </View>
+          <BulletList items={country.whyVisit} />
         </View>
       ) : null}
     </View>

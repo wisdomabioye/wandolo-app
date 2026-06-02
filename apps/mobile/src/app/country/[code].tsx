@@ -9,9 +9,8 @@
 
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useUnistyles } from 'react-native-unistyles';
 import { formatNumber } from '@wandolo/shared';
@@ -31,13 +30,14 @@ import { JournalNoteModal } from '@/components/journal-note-modal';
 import { SegmentedControl } from '@/components/segmented-control';
 import { Skeleton } from '@/components/skeleton';
 import { StatRow } from '@/components/stat-row';
-import { Display2, SerifMd } from '@/components/typography';
+import { SerifSm } from '@/components/typography';
 import { useCountryDetail } from '@/query/hooks/useCountryDetail';
 import { useExploreCountry } from '@/query/hooks/useExploreCountry';
 import { useToggleJournal } from '@/query/hooks/useJournal';
 import { useRecentsStore } from '@/stores/recents';
+import { usePullRefresh } from '@/hooks/usePullRefresh';
 
-const HERO_HEIGHT_RATIO = 0.4;
+const HERO_HEIGHT_RATIO = 0.55;
 const TABS = [
   { value: 'overview', label: 'Overview' },
   { value: 'culture', label: 'Culture' },
@@ -53,6 +53,7 @@ export default function CountryScreen() {
   const code = decodeURIComponent(params.code ?? '');
   const { data, isLoading, isError, refetch } = useCountryDetail(code, code.length > 0);
   const explore = useExploreCountry();
+  const { refreshing, onRefresh } = usePullRefresh(refetch);
 
   const [tab, setTab] = useState<TabValue>('overview');
   const [viewed, setViewed] = useState<ReadonlySet<TabValue>>(new Set(['overview']));
@@ -207,25 +208,20 @@ export default function CountryScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.surface.background }}>
-      {/* Hero is full-bleed under the status bar → force light icons + a white
-          back button so they stay legible over the photo. The top scrim in
-          <Hero> guarantees contrast regardless of the image. */}
-      <StatusBar style="light" />
+      {/* Normal opaque header (the country name as title) — consistent with the
+          other detail screens; it owns the status-bar inset so the hero sits
+          below the bar instead of bleeding under it. */}
       <Stack.Screen
         options={{
           headerShown: true,
-          title: '',
-          headerTransparent: true,
-          headerTintColor: '#FFFFFF',
+          title: country.name,
           headerRight: () => (
             <IconButton
               accessibilityLabel={isSaved ? 'Remove from journal' : 'Save to journal'}
-              icon={({ size }) => (
+              icon={({ size, color }) => (
                 <Heart
                   size={size}
-                  // White over the hero photo (matches the white back button);
-                  // danger-red once saved.
-                  color={isSaved ? theme.colors.feedback.danger.base : '#FFFFFF'}
+                  color={isSaved ? theme.colors.feedback.danger.base : color}
                   fill={isSaved ? theme.colors.feedback.danger.base : 'transparent'}
                 />
               )}
@@ -234,9 +230,14 @@ export default function CountryScreen() {
           ),
         }}
       />
-      <ScrollView contentContainerStyle={{ paddingBottom: theme.spacing.xl }}>
+      <ScrollView
+        // Clear the floating "Quick Challenge" button (it sits at
+        // insets.bottom + base and is ~52px tall) so it never covers the last
+        // content at the bottom of the page.
+        contentContainerStyle={{ paddingBottom: safeAreaInsets.bottom + theme.spacing.base + 80 }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
         <Hero
-          name={country.name}
           tagline={country.tagline}
           heroImageUrl={country.heroImageUrl}
           explored={explored}
@@ -311,13 +312,12 @@ export default function CountryScreen() {
 }
 
 interface HeroProps {
-  name: string;
   tagline: string | null;
   heroImageUrl: string | null;
   explored: boolean;
 }
 
-function Hero({ name, tagline, heroImageUrl, explored }: HeroProps) {
+function Hero({ tagline, heroImageUrl, explored }: HeroProps) {
   const { theme } = useUnistyles();
   return (
     <View style={{ width: '100%', aspectRatio: 1 / HERO_HEIGHT_RATIO, position: 'relative' }}>
@@ -332,16 +332,12 @@ function Hero({ name, tagline, heroImageUrl, explored }: HeroProps) {
       ) : (
         <View style={{ flex: 1, backgroundColor: theme.colors.surface.inset }} />
       )}
-      {/* Top scrim — keeps the status-bar icons + back button legible over the
-          photo (the hero sits under the system bar in edge-to-edge). */}
       <LinearGradient
-        colors={['rgba(0,0,0,0.45)', 'transparent']}
-        style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '40%' }}
+        colors={['transparent', 'rgba(0,0,0,0.6)']}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '55%' }}
       />
-      <LinearGradient
-        colors={['transparent', 'rgba(0,0,0,0.55)']}
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '60%' }}
-      />
+      {/* The country name lives in the header now; the hero carries the
+          explored badge + the editorial tagline (kept compact so it reads). */}
       <View
         style={{
           position: 'absolute',
@@ -352,8 +348,7 @@ function Hero({ name, tagline, heroImageUrl, explored }: HeroProps) {
         }}
       >
         {explored ? <ExploredBadge /> : null}
-        <Display2 color="#FFFFFF">{name}</Display2>
-        {tagline ? <SerifMd color="rgba(255,255,255,0.85)">{tagline}</SerifMd> : null}
+        {tagline ? <SerifSm color="#FFFFFF">{tagline}</SerifSm> : null}
       </View>
     </View>
   );

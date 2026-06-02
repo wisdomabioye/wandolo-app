@@ -4,7 +4,7 @@
 // flat "Weekly" leaderboard tab.
 
 import { Stack } from 'expo-router';
-import { FlatList, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import { formatNumber, type LeagueMember } from '@wandolo/shared';
@@ -16,6 +16,7 @@ import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
 import { Skeleton } from '@/components/skeleton';
 import { Body, Caption, Mono, Title2, Title3 } from '@/components/typography';
 import { useMyLeague } from '@/query/hooks/useMyLeague';
+import { usePullRefresh } from '@/hooks/usePullRefresh';
 import { useAuthStore } from '@/stores/auth';
 import { useSignInPromptStore } from '@/stores/signInPrompt';
 
@@ -29,6 +30,7 @@ export default function LeaguesScreen() {
   const { theme } = useUnistyles();
   const user = useAuthStore((s) => s.user);
   const { data, isLoading, isError, refetch } = useMyLeague(Boolean(user));
+  const { refreshing, onRefresh } = usePullRefresh(refetch);
 
   return (
     <SafeAreaView
@@ -63,6 +65,7 @@ export default function LeaguesScreen() {
         <FlatList
           data={data.members}
           keyExtractor={(m) => m.userId}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           ListHeaderComponent={
             <View style={{ paddingBottom: theme.spacing.sm }}>
               <Title2>{divisionLabel(data.division)}</Title2>

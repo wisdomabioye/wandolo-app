@@ -1,7 +1,7 @@
 // Achievements list — I-10. Locked + unlocked with progress bars.
 
 import { Stack } from 'expo-router';
-import { FlatList, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import { Award, Lock } from 'lucide-react-native';
@@ -14,12 +14,14 @@ import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
 import { Skeleton } from '@/components/skeleton';
 import { Body, Caption, Title3 } from '@/components/typography';
 import { useAchievements } from '@/query/hooks/useAchievements';
+import { usePullRefresh } from '@/hooks/usePullRefresh';
 import { useAuthStore } from '@/stores/auth';
 
 export default function AchievementsScreen() {
   const { theme } = useUnistyles();
   const user = useAuthStore((s) => s.user);
   const { data, isLoading, isError, refetch } = useAchievements(Boolean(user));
+  const { refreshing, onRefresh } = usePullRefresh(refetch);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.surface.background }}>
@@ -41,6 +43,7 @@ export default function AchievementsScreen() {
         <FlatList
           data={data.items}
           keyExtractor={(a) => a.id}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           contentContainerStyle={{ padding: theme.spacing.base, gap: theme.spacing.sm }}
           ItemSeparatorComponent={() => <View style={{ height: theme.spacing.sm }} />}
           renderItem={({ item }) => <Row item={item} />}

@@ -5,7 +5,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import { CalendarClock } from 'lucide-react-native';
@@ -24,6 +24,7 @@ import { StatRow } from '@/components/stat-row';
 import { Body, Caption, Mono, Overline, Title2, Title3 } from '@/components/typography';
 import { useProgressStats } from '@/query/hooks/useProgressStats';
 import { useRecentChallengeResults } from '@/query/hooks/useRecentChallengeResults';
+import { usePullRefresh } from '@/hooks/usePullRefresh';
 import { useAuthStore } from '@/stores/auth';
 
 /** Recent attempts shown on the tab home; the feed itself holds more. */
@@ -36,6 +37,9 @@ export default function ChallengeScreen() {
   const enabled = Boolean(user);
   const stats = useProgressStats(enabled);
   const recent = useRecentChallengeResults(enabled);
+  const { refreshing, onRefresh } = usePullRefresh(() =>
+    Promise.all([stats.refetch(), recent.refetch()]),
+  );
   const [pickerOpen, setPickerOpen] = useState(false);
 
   function handlePick(code: string): void {
@@ -50,7 +54,10 @@ export default function ChallengeScreen() {
       style={{ flex: 1, backgroundColor: theme.colors.surface.background }}
       edges={['top', 'left', 'right']}
     >
-      <ScrollView contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.lg }}>
+      <ScrollView
+        contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.lg }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
         <Title2>Challenge</Title2>
 
         <Button

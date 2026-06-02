@@ -5,7 +5,7 @@
 // EmptyState when the catalog has no rows for this continent.
 
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { FlatList, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import { CONTINENTS, type Continent } from '@wandolo/shared';
@@ -16,6 +16,7 @@ import { ErrorState } from '@/components/error-state';
 import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
 import { Skeleton } from '@/components/skeleton';
 import { useCountriesList } from '@/query/hooks/useCountriesList';
+import { usePullRefresh } from '@/hooks/usePullRefresh';
 
 function isContinent(v: string): v is Continent {
   return (CONTINENTS as readonly string[]).includes(v);
@@ -30,6 +31,7 @@ export default function ContinentScreen() {
     continent ? { continent, limit: 100 } : {},
     continent !== null,
   );
+  const { refreshing, onRefresh } = usePullRefresh(refetch);
 
   if (!continent) {
     return (
@@ -63,6 +65,7 @@ export default function ContinentScreen() {
         <FlatList
           data={data.items}
           keyExtractor={(c) => c.id}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           ItemSeparatorComponent={() => <View style={{ height: theme.spacing.sm }} />}
           contentContainerStyle={{ padding: theme.spacing.base }}
           renderItem={({ item }) => (

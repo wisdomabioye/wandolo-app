@@ -6,7 +6,7 @@
 
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import { useQueryClient } from '@tanstack/react-query';
@@ -32,6 +32,7 @@ import {
 } from '@/query/hooks/useProgressStats';
 import { useAuthStore } from '@/stores/auth';
 import { useSignInPromptStore } from '@/stores/signInPrompt';
+import { usePullRefresh } from '@/hooks/usePullRefresh';
 import { Button } from '@/components/button';
 
 export default function ProfileScreen() {
@@ -50,6 +51,7 @@ export default function ProfileScreen() {
   const stats = useProgressStats(Boolean(user));
   const updateProfile = useUpdateProfile();
   const deleteAccount = useDeleteAccount();
+  const { refreshing, onRefresh } = usePullRefresh(stats.refetch);
 
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -101,7 +103,10 @@ export default function ProfileScreen() {
       style={{ flex: 1, backgroundColor: theme.colors.surface.background }}
       edges={['top', 'left', 'right']}
     >
-      <ScrollView contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.lg }}>
+      <ScrollView
+        contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.lg }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
         <View style={{ gap: theme.spacing.sm }}>
           <Title2>Profile</Title2>
           <Body color={theme.colors.content.secondary}>

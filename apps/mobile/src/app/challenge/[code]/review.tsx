@@ -7,16 +7,15 @@
 // Falls back to an error state if the user landed here without a recent
 // submission (e.g., deep link, app restart).
 
-import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, Stack, router, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
-import { AnswerCard } from '@/components/answer-card';
+import { Image } from 'expo-image';
+import { AnswerCard, type AnswerCardState } from '@/components/answer-card';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
-import { ErrorState } from '@/components/error-state';
-import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
 import { Body, Caption, Title1, Title2 } from '@/components/typography';
 import {
   clearChallengeResultFromCache,
@@ -34,18 +33,11 @@ export default function ChallengeReviewScreen() {
   const answers = useChallengeStore((s) => s.answers);
   const clear = useChallengeStore((s) => s.clear);
 
+  // Cleared after "Done", or a stale back-navigation / deep link. Redirect to
+  // the country profile (replace) instead of dead-ending — keeps the review off
+  // the back stack once the session is over.
   if (!result || questions.length === 0) {
-    return (
-      <SafeAreaView style={{ flex: 1 }}>
-        <Stack.Screen options={{ headerShown: true, title: 'Review' }} />
-        <ErrorState
-          {...ERROR_STATE_PRESETS.countryNotFound}
-          title="No review available"
-          description="Take a challenge first to see this screen."
-          action={{ label: 'Go back', onPress: () => router.back() }}
-        />
-      </SafeAreaView>
-    );
+    return <Redirect href={code ? `/country/${code}` : '/(tabs)/challenge'} />;
   }
 
   // Map questionId → server result for O(1) lookups while we walk the
@@ -72,26 +64,44 @@ export default function ChallengeReviewScreen() {
                 Question {i + 1} of {questions.length}
               </Caption>
               <Title1>{q.question}</Title1>
-              <View style={{ gap: theme.spacing.sm }}>
-                {q.options.map((opt, j) => {
-                  const isUserPick = userAnswer === j;
-                  const isCorrect = correctness.correctAnswer === j;
-                  const state = isCorrect
-                    ? 'correct'
-                    : isUserPick
-                      ? 'incorrect'
-                      : 'default';
-                  return (
+              {/* image_identify prompt is a flag — show it, not just the text. */}
+              {q.type === 'image_identify' && q.imageUrl ? (
+                <Image
+                  source={{ uri: q.imageUrl }}
+                  style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: theme.radius.card }}
+                  contentFit="contain"
+                  accessibilityIgnoresInvertColors
+                />
+              ) : null}
+              {q.type === 'flag_match' ? (
+                // Options are flag image URLs — render them as flag cards (a
+                // 2-col grid, like the question screen), not raw URL text.
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+                  {q.options.map((opt, j) => (
+                    <View key={`${q.id}-${j}`} style={{ width: '48%' }}>
+                      <AnswerCard
+                        variant="image"
+                        label={opt}
+                        imageUrl={opt}
+                        state={stateFor(j, userAnswer, correctness.correctAnswer)}
+                        disabled
+                      />
+                    </View>
+                  ))}
+                </View>
+              ) : (
+                <View style={{ gap: theme.spacing.sm }}>
+                  {q.options.map((opt, j) => (
                     <AnswerCard
                       key={`${q.id}-${j}`}
                       variant="text"
                       label={opt}
-                      state={state}
+                      state={stateFor(j, userAnswer, correctness.correctAnswer)}
                       disabled
                     />
-                  );
-                })}
-              </View>
+                  ))}
+                </View>
+              )}
               {q.explanation ? (
                 <View style={{ gap: theme.spacing.xs }}>
                   <Title2>Why?</Title2>
@@ -105,4 +115,16 @@ export default function ChallengeReviewScreen() {
       </ScrollView>
     </SafeAreaView>
   );
+}
+
+/** Review highlight for one option: the right answer is always 'correct'; the
+ *  user's wrong pick is 'incorrect'; everything else is neutral. */
+function stateFor(
+  optionIndex: number,
+  userAnswer: number | undefined,
+  correctAnswer: number,
+): AnswerCardState {
+  if (optionIndex === correctAnswer) return 'correct';
+  if (optionIndex === userAnswer) return 'incorrect';
+  return 'default';
 }

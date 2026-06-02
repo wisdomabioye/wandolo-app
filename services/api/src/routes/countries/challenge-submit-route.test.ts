@@ -3,6 +3,7 @@
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { and, eq } from 'drizzle-orm';
+import { UNANSWERED_ANSWER } from '@wandolo/shared';
 import {
   closeTestDb,
   createAchievement,
@@ -162,6 +163,28 @@ describe.skipIf(!integrationTestsEnabled)('POST /countries/:id/challenge/submit'
     expect(result!.timeSeconds).toBe(45);
     expect(result!.xpEarned).toBe(30);
     expect(result!.questionIdsSeen).toHaveLength(5);
+  });
+
+  it('scores an UNANSWERED question (answer -1) as wrong — even when its correct answer is option 0', async () => {
+    const user = await createUser();
+    const country = await createCountry({ name: 'Chile', continent: 'South America' });
+    const qs = await seedFiveQuestions(country.id); // qs[0].correctIndex === 0
+    // Q0 left unanswered (-1); every other question answered correctly. The old
+    // bug coerced -1 → 0, which equals Q0's correctIndex (0), inflating to 5/5.
+    const body = {
+      timeSeconds: 60,
+      answers: qs.map((q, i) => ({
+        questionId: q.id,
+        answer: i === 0 ? UNANSWERED_ANSWER : q.correctIndex,
+      })),
+    };
+    const res = await authedPost(user.id, `/countries/${country.id}/challenge/submit`, body);
+    expect(res.statusCode).toBe(200);
+    const env = res.json() as SubmitEnvelope;
+    expect(env.data.score).toBe(4); // NOT 5 — the unanswered question is wrong
+    const q0 = env.data.results.find((r) => r.questionId === qs[0]!.id)!;
+    expect(q0.correct).toBe(false);
+    expect(q0.correctAnswer).toBe(0);
   });
 
   it('scores a 3/5 → 20 XP, no perfect-score bump', async () => {

@@ -9,11 +9,13 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
+import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from '../schema/index.js';
 import { getEnv } from '../../config/env.js';
 import { resolveCountryImageUrls, resolvePathImageUrls } from '../../content/images/refs.js';
+import { generateAllQuestions, type GenCountry } from '../../content/generateQuestions.js';
 import {
   runUpserts,
   upsertAchievement,
@@ -182,6 +184,23 @@ export async function loadQuestionYamls(questionsDir: string): Promise<unknown[]
   return rows;
 }
 
+/** Load the active countries (just the fields the question generator needs) so
+ *  generated questions + distractors come from the seeded catalog. */
+async function loadGenCountries(db: Db): Promise<GenCountry[]> {
+  return db
+    .select({
+      code: schema.countries.code,
+      name: schema.countries.name,
+      capital: schema.countries.capital,
+      continent: schema.countries.continent,
+      currencies: schema.countries.currencies,
+      languages: schema.countries.languages,
+      flagUrl: schema.countries.flagUrl,
+    })
+    .from(schema.countries)
+    .where(eq(schema.countries.isActive, true));
+}
+
 async function runSection(
   db: Db,
   contentDir: string,
@@ -216,7 +235,11 @@ async function runSection(
       );
     }
     case 'questions': {
-      const rows = await loadQuestionYamls(path.join(contentDir, 'questions'));
+      // Authored YAML questions + auto-generated factual questions (flag /
+      // capital / currency / continent) derived from the seeded countries.
+      const authored = await loadQuestionYamls(path.join(contentDir, 'questions'));
+      const generated = generateAllQuestions(await loadGenCountries(db));
+      const rows = [...authored, ...generated];
       return runUpserts(
         'challenge_questions',
         rows,

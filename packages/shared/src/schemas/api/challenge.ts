@@ -17,6 +17,11 @@ export const CHALLENGE_TIME_LIMIT_SECONDS = 60;
 /** Number of questions returned per challenge. */
 export const CHALLENGE_QUESTION_COUNT = 5;
 
+/** Sentinel `answer` for a question the user never answered (e.g. the timer ran
+ *  out). It's a valid index in the submit schema but matches no `correctIndex`
+ *  (which is always >= 0), so the server scores it INCORRECT — never as option 0. */
+export const UNANSWERED_ANSWER = -1;
+
 /** Public projection of a challenge question — `correctIndex` deliberately
  *  omitted (server-only). H-01 enforces this at the API boundary. */
 export const ChallengeQuestionPublicSchema = z.object({
@@ -52,7 +57,9 @@ export const ChallengeSubmitRequestSchema = z.object({
     .array(
       z.object({
         questionId: z.string().uuid(),
-        answer: z.number().int().min(0),
+        // `UNANSWERED_ANSWER` (-1) allowed so a skipped/timed-out question can be
+        // reported honestly and scored wrong, instead of being coerced to 0.
+        answer: z.number().int().min(UNANSWERED_ANSWER),
       }),
     )
     .length(CHALLENGE_QUESTION_COUNT),

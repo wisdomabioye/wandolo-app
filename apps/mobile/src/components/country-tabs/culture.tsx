@@ -3,9 +3,10 @@
 import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 import type { Country } from '@wandolo/shared';
+import { BulletList } from '../bullet-list';
 import { CultureCard } from '../cards/culture-card';
 import { Card } from '../card';
-import { Body, SerifMd, Title2, Title3 } from '../typography';
+import { Body, Title2, Title3 } from '../typography';
 
 export interface CountryCultureProps {
   country: Country;
@@ -45,9 +46,7 @@ export function CountryCulture({ country }: CountryCultureProps) {
       {culture.traditions.length > 0 ? (
         <View style={{ gap: theme.spacing.sm }}>
           <Title2>Traditions</Title2>
-          {culture.traditions.map((t) => (
-            <SerifMd key={t}>• {t}</SerifMd>
-          ))}
+          <BulletList items={culture.traditions} />
         </View>
       ) : null}
 

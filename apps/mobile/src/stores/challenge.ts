@@ -10,11 +10,13 @@
 // reads from this store.
 
 import { create } from 'zustand';
-import type { ChallengeQuestionPublic } from '@wandolo/shared';
+import { UNANSWERED_ANSWER, type ChallengeQuestionPublic } from '@wandolo/shared';
 
-/** Sentinel for "not yet answered". The server rejects negative answers,
- *  so this value is never sent — the submit hook substitutes `0`. */
-export const UNANSWERED = -1;
+/** Sentinel for "not yet answered" — re-exported from shared so the store, the
+ *  submit body, and the API schema all agree. Sent to the server AS-IS; it
+ *  matches no `correctIndex`, so a skipped/timed-out question scores wrong
+ *  (never silently coerced to option 0). */
+export const UNANSWERED = UNANSWERED_ANSWER;
 
 export interface ChallengeSessionState {
   /** ISO code (or UUID) the user opened the challenge for. */
@@ -78,13 +80,6 @@ export const useChallengeStore = create<ChallengeSessionState>((set, get) => ({
       startedAt: null,
     }),
 }));
-
-/** Convert UNANSWERED → 0 so the API schema (`.min(0)`) accepts the body.
- *  Server treats unanswered-but-defaulted picks as wrong unless `correctIndex`
- *  happens to be 0 — accepted V1 tradeoff documented in H-04 plan. */
-export function sanitizeAnswersForSubmit(answers: readonly number[]): number[] {
-  return answers.map((a) => (a === UNANSWERED ? 0 : a));
-}
 
 /** Computed session duration in seconds, clamped ≥ 0. */
 export function sessionElapsedSeconds(startedAt: number | null, now = Date.now()): number {

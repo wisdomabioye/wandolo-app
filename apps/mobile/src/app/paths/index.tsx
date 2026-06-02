@@ -4,7 +4,7 @@
 // for premium paths. Tap → /paths/[idOrSlug] detail.
 
 import { Stack, router } from 'expo-router';
-import { FlatList, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import { Lock } from 'lucide-react-native';
@@ -17,12 +17,14 @@ import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
 import { Skeleton } from '@/components/skeleton';
 import { Body, Caption, Title1 } from '@/components/typography';
 import { usePathsList } from '@/query/hooks/usePaths';
+import { usePullRefresh } from '@/hooks/usePullRefresh';
 import { useAuthStore } from '@/stores/auth';
 
 export default function PathsListScreen() {
   const { theme } = useUnistyles();
   const user = useAuthStore((s) => s.user);
   const { data, isLoading, isError, refetch } = usePathsList(Boolean(user));
+  const { refreshing, onRefresh } = usePullRefresh(refetch);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.surface.background }}>
@@ -48,6 +50,7 @@ export default function PathsListScreen() {
         <FlatList
           data={data.items}
           keyExtractor={(p) => p.id}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           contentContainerStyle={{ padding: theme.spacing.base, gap: theme.spacing.sm }}
           ItemSeparatorComponent={() => <View style={{ height: theme.spacing.sm }} />}
           renderItem={({ item }) => (

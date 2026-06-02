@@ -4,7 +4,7 @@
 
 import { Stack, router } from 'expo-router';
 import { useEffect } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import { formatNumber } from '@wandolo/shared';
@@ -16,6 +16,7 @@ import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
 import { Skeleton } from '@/components/skeleton';
 import { Body, Caption, Mono, Title3 } from '@/components/typography';
 import { useLeaderboard } from '@/query/hooks/useLeaderboard';
+import { usePullRefresh } from '@/hooks/usePullRefresh';
 import { useAuthStore } from '@/stores/auth';
 import { useSignInPromptStore } from '@/stores/signInPrompt';
 
@@ -29,6 +30,7 @@ export default function LeaderboardScreen() {
   const { theme } = useUnistyles();
   const user = useAuthStore((s) => s.user);
   const { data, isLoading, isError, refetch } = useLeaderboard('global', 20, Boolean(user));
+  const { refreshing, onRefresh } = usePullRefresh(refetch);
 
   // Ambient: requesting an anonymous user sign in once per cooldown window
   // when they view the leaderboard — they'd otherwise see their entry
@@ -69,6 +71,7 @@ export default function LeaderboardScreen() {
         <FlatList
           data={data.entries}
           keyExtractor={(e) => e.userId}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           contentContainerStyle={{ padding: theme.spacing.base, gap: theme.spacing.sm }}
           ItemSeparatorComponent={() => <View style={{ height: theme.spacing.xs }} />}
           renderItem={({ item }) => {

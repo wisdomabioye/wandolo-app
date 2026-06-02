@@ -518,6 +518,9 @@ describe.skipIf(!integrationTestsEnabled)('run', () => {
     const sumByTable = Object.fromEntries(summaries.map((s) => [s.table, s.inserted]));
     expect(sumByTable.countries).toBe(1);
     expect(sumByTable.achievements).toBe(1);
-    expect(sumByTable.challenge_questions).toBe(0); // no file
+    // No authored YAML, but the generator still emits the continent question
+    // (it needs no distractor pool); flag/capital/currency are skipped with no
+    // other countries to draw distractors from.
+    expect(sumByTable.challenge_questions).toBe(1);
   });
 });
