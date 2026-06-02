@@ -1,0 +1,131 @@
+# Thailand — challenge questions. Difficulty balanced 5/5/5.
+
+countryCode: TH
+questions:
+  # ── Difficulty 1 ──
+  - slug: th-capital
+    type: multiple_choice
+    difficulty: 1
+    question: What is the capital of Thailand?
+    options: [Phuket, Bangkok, Chiang Mai, Pattaya]
+    correctIndex: 1
+    explanation: Bangkok is Thailand's capital and largest city, on the Chao Phraya River.
+    isActive: true
+  - slug: th-continent
+    type: multiple_choice
+    difficulty: 1
+    question: On which continent is Thailand located?
+    options: [Asia, Africa, Europe, Oceania]
+    correctIndex: 0
+    explanation: Thailand sits in the heart of Southeast Asia.
+    isActive: true
+  - slug: th-smiles-tf
+    type: true_false
+    difficulty: 1
+    question: Thailand is nicknamed the "Land of Smiles."
+    options: ['True', 'False']
+    correctIndex: 0
+    explanation: The warm welcome of its people earned Thailand the nickname.
+    isActive: true
+  - slug: th-currency
+    type: multiple_choice
+    difficulty: 1
+    question: What is the currency of Thailand?
+    options: [Baht, Dong, Ringgit, Kip]
+    correctIndex: 0
+    explanation: The Thai baht (฿) is the national currency.
+    isActive: true
+  - slug: th-flag
+    type: flag_match
+    difficulty: 1
+    question: Which of these flags belongs to Thailand?
+    options:
+      - https://flagcdn.com/cr.svg
+      - https://flagcdn.com/th.svg
+      - https://flagcdn.com/nl.svg
+      - https://flagcdn.com/kp.svg
+    correctIndex: 1
+    explanation: Thailand's flag has five horizontal bands — red, white, blue (widest, in the middle), white, red.
+    isActive: true
+  # ── Difficulty 2 ──
+  - slug: th-muay-thai
+    type: multiple_choice
+    difficulty: 2
+    question: What is Thailand's national martial art, using fists, elbows, knees, and shins?
+    options: [Karate, Muay Thai, Taekwondo, Judo]
+    correctIndex: 1
+    explanation: Muay Thai is known as "the art of eight limbs."
+    isActive: true
+  - slug: th-language
+    type: multiple_choice
+    difficulty: 2
+    question: What is the official language of Thailand?
+    options: [Thai, Khmer, Lao, Vietnamese]
+    correctIndex: 0
+    explanation: Thai is written in its own distinctive script.
+    isActive: true
+  - slug: th-colonised-tf
+    type: true_false
+    difficulty: 2
+    question: Thailand was never colonised by a European power.
+    options: ['True', 'False']
+    correctIndex: 0
+    explanation: It's the only Southeast Asian country to have stayed independent — its name means "land of the free."
+    isActive: true
+  - slug: th-pad-thai
+    type: multiple_choice
+    difficulty: 2
+    question: Which famous noodle dish is a Thai national favourite?
+    options: [Pho, Pad thai, Ramen, Laksa]
+    correctIndex: 1
+    explanation: Pad thai — stir-fried rice noodles — was even promoted as a national dish.
+    isActive: true
+  - slug: th-songkran
+    type: multiple_choice
+    difficulty: 2
+    question: Thai New Year, famous for nationwide water fights, is called what?
+    options: [Diwali, Songkran, Holi, Hanami]
+    correctIndex: 1
+    explanation: Songkran in April washes away the old year with water.
+    isActive: true
+  # ── Difficulty 3 ──
+  - slug: th-never-colonised
+    type: multiple_choice
+    difficulty: 3
+    question: Thailand is the only country in Southeast Asia never to have been what?
+    options: [Independent, Colonised by a European power, A monarchy, A democracy]
+    correctIndex: 1
+    explanation: It skilfully kept its independence as neighbours fell to colonial empires.
+    isActive: true
+  - slug: th-elephant
+    type: multiple_choice
+    difficulty: 3
+    question: Which animal is Thailand's revered national symbol?
+    options: [Tiger, Elephant, Peacock, Buffalo]
+    correctIndex: 1
+    explanation: The elephant — especially the white elephant — has long been linked to Thai royalty.
+    isActive: true
+  - slug: th-buddhism
+    type: multiple_choice
+    difficulty: 3
+    question: Which religion is followed by the vast majority of Thais?
+    options: [Hinduism, Buddhism, Islam, Christianity]
+    correctIndex: 1
+    explanation: Around 95% of Thais are Buddhist, and temples fill the country.
+    isActive: true
+  - slug: th-wai
+    type: multiple_choice
+    difficulty: 3
+    question: What is the traditional Thai greeting, made with palms pressed together?
+    options: [Namaste, Wai, Bow, Salute]
+    correctIndex: 1
+    explanation: The "wai" shows respect, with higher hands signalling greater deference.
+    isActive: true
+  - slug: th-bangkok-name
+    type: multiple_choice
+    difficulty: 3
+    question: Bangkok's full ceremonial name holds which world record?
+    options: [Oldest city name, Longest place name, Most translated name, Hardest to pronounce]
+    correctIndex: 1
+    explanation: At around 170 letters, it's officially the longest place name in the world.
+    isActive: true

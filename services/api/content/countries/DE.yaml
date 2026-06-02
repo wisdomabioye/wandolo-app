@@ -1,0 +1,135 @@
+# yaml-language-server: $schema=./_schema.json
+#
+# Germany — V1. Stats from REST Countries v3.1 + World Bank SP.POP.TOTL (2023).
+# Images are R2 object keys (see NG.yaml header); flag is flagcdn.
+
+code: DE
+code3: DEU
+name: Germany
+officialName: Federal Republic of Germany
+tagline: Europe's powerhouse of cars, castles, and Christmas markets — where fairy-tale forests meet world-class engineering and a very good beer.
+continent: Europe
+region: Western Europe
+capital: Berlin
+population: 84500000
+areaKm2: 357114
+flagUrl: https://flagcdn.com/de.svg
+heroImageUrl: countries/de/hero.jpg
+mapImageUrl: countries/de/map.png
+difficultyLevel: 1
+
+languages:
+  - German
+currencies:
+  - code: EUR
+    name: Euro
+    symbol: "€"
+timezones:
+  - "UTC+01:00"
+
+facts:
+  - id: de-eco-1
+    title: Highways with no speed limit
+    content: On many stretches of Germany's Autobahn there is no legal speed limit at all — drivers can legally push their cars as fast as they dare.
+    category: economy
+  - id: de-his-1
+    title: The night a wall came down
+    content: The Berlin Wall, which split the city for 28 years, was suddenly opened in November 1989 — and Germany reunified less than a year later.
+    category: history
+    imageUrl: countries/de/fact-berlin-wall.jpg
+  - id: de-cul-1
+    title: The world's biggest folk festival
+    content: Munich's Oktoberfest draws around six million visitors a year for beer, pretzels, and oompah bands — the largest folk festival on Earth.
+    category: culture
+  - id: de-his-2
+    title: Where printing was born
+    content: Around 1440, Johannes Gutenberg invented Europe's movable-type printing press in Mainz — and changed the spread of knowledge forever.
+    category: history
+  - id: de-eco-2
+    title: The birthplace of the car
+    content: Karl Benz built the first modern automobile here in 1886 — and Germany remains the home of Mercedes-Benz, BMW, Porsche, and Volkswagen.
+    category: economy
+  - id: de-cul-2
+    title: A land of bread and sausage
+    content: Germany boasts well over a thousand kinds of sausage and roughly 3,000 types of bread — among the most varied bakeries in the world.
+    category: culture
+  - id: de-cul-3
+    title: Fairy tales and a dream castle
+    content: The Brothers Grimm gathered their tales here, and the fairy-tale castle of Neuschwanstein went on to inspire Disney's famous logo.
+    category: culture
+    imageUrl: countries/de/fact-neuschwanstein.jpg
+  - id: de-tri-1
+    title: Castles beyond counting
+    content: Germany is dotted with more than 20,000 castles — many perched dramatically above its rivers and forests.
+    category: trivia
+  - id: de-tri-2
+    title: Christmas as we know it
+    content: The decorated Christmas tree, the Advent calendar, and the festive Christmas market all spread to the world from German tradition.
+    category: trivia
+  - id: de-geo-1
+    title: The dark, deep forest
+    content: The Black Forest in the south-west — a thick, hilly woodland — gave its name to the famous cherry-and-cream cake and inspired countless folk tales.
+    category: geography
+
+culture:
+  cuisine:
+    - Bratwurst and other grilled sausages
+    - Soft, salty pretzels (Brezel)
+    - Schnitzel — breaded, fried cutlets
+    - Black Forest gâteau, layered with cherries and cream
+  traditions:
+    - Oktoberfest and the beer-garden culture
+    - Christmas markets glowing through Advent
+    - Karneval (Fasching), the pre-Lenten carnival
+    - A famous national fondness for punctuality and order
+  music:
+    - Classical (Bach, Beethoven, Brahms)
+    - Berlin techno
+    - Schlager pop
+    - Krautrock and electronic
+  landmarks:
+    - name: Brandenburg Gate
+      description: The neoclassical triumphal gate in Berlin, a symbol of German division and, later, reunification.
+      imageUrl: countries/de/landmark-brandenburg-gate.jpg
+    - name: Neuschwanstein Castle
+      description: The fairy-tale hilltop castle built for King Ludwig II in Bavaria, said to have inspired Disney.
+      imageUrl: countries/de/landmark-neuschwanstein.jpg
+    - name: Cologne Cathedral
+      description: A vast Gothic cathedral that took over 600 years to complete, towering above the Rhine.
+      imageUrl: countries/de/landmark-cologne-cathedral.jpg
+
+gallery:
+  - url: countries/de/gallery-1.jpg
+    caption: The Brandenburg Gate lit up at night in central Berlin.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/de/gallery-2.jpg
+    caption: Neuschwanstein Castle rising above autumn forest in Bavaria.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/de/gallery-3.jpg
+    caption: A glowing Christmas market with stalls and a towering tree.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/de/gallery-4.jpg
+    caption: Steins of beer and pretzels at Munich's Oktoberfest.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/de/gallery-5.jpg
+    caption: The twin Gothic spires of Cologne Cathedral above the Rhine.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/de/gallery-6.jpg
+    caption: A misty trail winding through the dense Black Forest.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/de/gallery-7.jpg
+    caption: A preserved, graffiti-covered section of the Berlin Wall.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/de/gallery-8.jpg
+    caption: Half-timbered houses lining a cobbled medieval town square.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/de/gallery-9.jpg
+    caption: A sports car streaking along an open stretch of Autobahn.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+
+whyVisit:
+  - Raise a stein at Oktoberfest, then wander Berlin's history from the Wall to the Brandenburg Gate.
+  - Storm a fairy-tale castle at Neuschwanstein and hike the misty trails of the Black Forest.
+  - Lose yourself in glowing Christmas markets — and maybe open up the throttle on the Autobahn.
+
+etiquetteTip: Punctuality is taken seriously — being on time is a sign of respect. Germans value directness and order, so don't be surprised by frank conversation or a stranger correcting a jaywalker.

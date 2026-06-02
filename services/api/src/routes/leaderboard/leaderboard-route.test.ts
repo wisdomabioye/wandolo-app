@@ -110,19 +110,29 @@ describe.skipIf(!integrationTestsEnabled)('GET /leaderboard', () => {
     expect(body.data.caller).toEqual({ rank: 2, xpTotal: 320 });
   });
 
-  it('weekly scope is accepted', async () => {
-    const u = await createUser({ displayName: 'X' });
-    vi.mocked(topN).mockResolvedValueOnce([{ userId: u.id, xpTotal: 100 }]);
-    vi.mocked(rankFor).mockResolvedValueOnce({ rank: 1, xpTotal: 100 });
-    const res = await authedGet(u.id, '/leaderboard?scope=weekly');
-    expect(res.statusCode).toBe(200);
-    expect((res.json() as LeaderboardEnvelope).data.scope).toBe('weekly');
+  it('drops a soft-deleted account that lingered on the board, and re-ranks', async () => {
+    const caller = await createUser({ displayName: 'Live One' });
+    const ghost = await createUser({ displayName: 'Ghost', deletedAt: new Date() });
+    const u3 = await createUser({ displayName: 'Live Two' });
+
+    vi.mocked(topN).mockResolvedValueOnce([
+      { userId: caller.id, xpTotal: 500 },
+      { userId: ghost.id, xpTotal: 400 }, // soft-deleted → must be dropped
+      { userId: u3.id, xpTotal: 300 },
+    ]);
+    vi.mocked(rankFor).mockResolvedValueOnce({ rank: 1, xpTotal: 500 });
+
+    const body = (await authedGet(caller.id, '/leaderboard')).json() as LeaderboardEnvelope;
+    expect(body.data.entries.map((e) => e.userId)).toEqual([caller.id, u3.id]); // ghost gone
+    expect(body.data.entries.map((e) => e.rank)).toEqual([1, 2]); // re-ranked, no gap
   });
 
-  it('rejects unsupported scopes', async () => {
+  it('rejects unsupported scopes (incl. the retired weekly board)', async () => {
     const u = await createUser();
-    const res = await authedGet(u.id, '/leaderboard?scope=alltime');
-    expect(res.statusCode).toBe(400);
+    for (const scope of ['alltime', 'weekly']) {
+      const res = await authedGet(u.id, `/leaderboard?scope=${scope}`);
+      expect(res.statusCode, scope).toBe(400);
+    }
   });
 
   it('rejects oversized limit', async () => {

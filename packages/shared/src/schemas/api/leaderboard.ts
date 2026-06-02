@@ -6,7 +6,9 @@ export const LEADERBOARD_PATHS = {
   list: '/leaderboard',
 } as const;
 
-export const LEADERBOARD_SCOPES = ['global', 'weekly'] as const;
+// Weekly competition moved to Leagues; a flat weekly board was retired.
+// Enum kept for future scopes (friends / continental, J-02).
+export const LEADERBOARD_SCOPES = ['global'] as const;
 export type LeaderboardScope = (typeof LEADERBOARD_SCOPES)[number];
 
 export const LEADERBOARD_LIMIT_DEFAULT = 20;

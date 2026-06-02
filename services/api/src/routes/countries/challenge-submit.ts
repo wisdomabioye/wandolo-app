@@ -52,8 +52,10 @@ import {
   recentChallengeResultsCacheKey,
 } from '../../services/cacheKeys.js';
 import { trackEvent } from '../../services/analytics.js';
+import { starStatsForUser } from '../../services/challengeStars.js';
 import { buildCountryLookup } from '../../services/countryLookup.js';
 import { recordXpForLeaderboard } from '../../services/leaderboard.js';
+import { recordLeagueXp } from '../../services/leagues.js';
 import { tickStreak } from '../../services/streak.js';
 
 const ParamsSchema = z.object({ id: z.string().min(2).max(36) });
@@ -146,6 +148,9 @@ const challengeSubmitRoute: FastifyPluginAsync = async (fastify) => {
       const isPerfect = score === CHALLENGE_QUESTION_COUNT;
       const stars = starsForScore(score, CHALLENGE_QUESTION_COUNT);
       const baseXp = challengeXp(score);
+      // Star-collection achievement stats, folding this in-flight attempt (its
+      // challenge_results row isn't inserted until inside the tx, below).
+      const starStats = await starStatsForUser(userId, { countryId: country.id, score });
 
       const txOutcome = await db().transaction(async (tx) => {
         const userRows = await tx
@@ -171,6 +176,8 @@ const challengeSubmitRoute: FastifyPluginAsync = async (fastify) => {
           perfectScores: newPerfectScores,
           streakDays: streak.streakDays,
           continentsTouched: user.continentsTouched,
+          totalStars: starStats.totalStars,
+          countriesMastered: starStats.countriesMastered,
         };
         const allAchievements = (await tx
           .select()
@@ -250,6 +257,12 @@ const challengeSubmitRoute: FastifyPluginAsync = async (fastify) => {
         recordXpForLeaderboard({
           userId,
           xpTotal: txOutcome.newXpTotal,
+          authProvider: req.user!.authProvider,
+        }),
+        // Leagues — true weekly XP (the delta earned this attempt).
+        recordLeagueXp({
+          userId,
+          xpDelta: txOutcome.xpEarned,
           authProvider: req.user!.authProvider,
         }),
       ]);

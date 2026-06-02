@@ -1,0 +1,131 @@
+# Italy — challenge questions. Difficulty balanced 5/5/5.
+
+countryCode: IT
+questions:
+  # ── Difficulty 1 ──
+  - slug: it-capital
+    type: multiple_choice
+    difficulty: 1
+    question: What is the capital of Italy?
+    options: [Milan, Rome, Naples, Venice]
+    correctIndex: 1
+    explanation: Rome, the "Eternal City," was the heart of the ancient Roman Empire.
+    isActive: true
+  - slug: it-continent
+    type: multiple_choice
+    difficulty: 1
+    question: On which continent is Italy located?
+    options: [Europe, Asia, Africa, South America]
+    correctIndex: 0
+    explanation: Italy is a boot-shaped peninsula in southern Europe.
+    isActive: true
+  - slug: it-boot-tf
+    type: true_false
+    difficulty: 1
+    question: Italy is shaped like a boot.
+    options: ['True', 'False']
+    correctIndex: 0
+    explanation: The peninsula's distinctive boot shape even appears to "kick" the island of Sicily.
+    isActive: true
+  - slug: it-food
+    type: multiple_choice
+    difficulty: 1
+    question: Which famous food originated in Italy?
+    options: [Sushi, Pizza, Tacos, Curry]
+    correctIndex: 1
+    explanation: Modern pizza was perfected in Naples.
+    isActive: true
+  - slug: it-flag
+    type: flag_match
+    difficulty: 1
+    question: Which of these flags belongs to Italy?
+    options:
+      - https://flagcdn.com/ie.svg
+      - https://flagcdn.com/it.svg
+      - https://flagcdn.com/mx.svg
+      - https://flagcdn.com/hu.svg
+    correctIndex: 1
+    explanation: Italy's flag has three vertical bands — green, white, and red.
+    isActive: true
+  # ── Difficulty 2 ──
+  - slug: it-colosseum
+    type: multiple_choice
+    difficulty: 2
+    question: Which ancient amphitheatre stands at the heart of Rome?
+    options: [The Acropolis, The Colosseum, Stonehenge, The Forbidden City]
+    correctIndex: 1
+    explanation: The Colosseum once held some 50,000 spectators for gladiator games.
+    isActive: true
+  - slug: it-vatican
+    type: multiple_choice
+    difficulty: 2
+    question: The world's smallest country sits entirely inside Rome — what is it?
+    options: [Monaco, Vatican City, San Marino, Liechtenstein]
+    correctIndex: 1
+    explanation: Vatican City is its own sovereign state and the seat of the Pope.
+    isActive: true
+  - slug: it-venice-tf
+    type: true_false
+    difficulty: 2
+    question: Venice is a city built on water, with canals instead of roads.
+    options: ['True', 'False']
+    correctIndex: 0
+    explanation: Venice rises from a lagoon across more than 100 small islands.
+    isActive: true
+  - slug: it-language
+    type: multiple_choice
+    difficulty: 2
+    question: What is the official language of Italy?
+    options: [Spanish, Italian, Latin, French]
+    correctIndex: 1
+    explanation: Italian evolved from Latin, the language of ancient Rome.
+    isActive: true
+  - slug: it-pisa
+    type: multiple_choice
+    difficulty: 2
+    question: Which famous Italian tower leans to one side?
+    options: [Tower of London, Leaning Tower of Pisa, Eiffel Tower, Big Ben]
+    correctIndex: 1
+    explanation: The Pisa bell tower began tilting during construction in the 1170s.
+    isActive: true
+  # ── Difficulty 3 ──
+  - slug: it-renaissance
+    type: multiple_choice
+    difficulty: 3
+    question: The Renaissance began in which Italian city?
+    options: [Rome, Venice, Florence, Milan]
+    correctIndex: 2
+    explanation: Florence nurtured Leonardo, Michelangelo, and Botticelli.
+    isActive: true
+  - slug: it-vesuvius
+    type: multiple_choice
+    difficulty: 3
+    question: Which volcano buried the Roman city of Pompeii in 79 AD?
+    options: [Etna, Vesuvius, Stromboli, Krakatoa]
+    correctIndex: 1
+    explanation: Vesuvius's eruption preserved Pompeii under ash for nearly 2,000 years.
+    isActive: true
+  - slug: it-unesco
+    type: multiple_choice
+    difficulty: 3
+    question: Italy has more of what than any other country?
+    options: [Islands, UNESCO World Heritage Sites, Lakes, Deserts]
+    correctIndex: 1
+    explanation: Its dense layers of art and history give it the most World Heritage Sites on Earth.
+    isActive: true
+  - slug: it-sea
+    type: multiple_choice
+    difficulty: 3
+    question: Which sea surrounds most of Italy?
+    options: [Mediterranean, Baltic, Caribbean, Red]
+    correctIndex: 0
+    explanation: Italy juts into the Mediterranean, bounded by its Tyrrhenian, Adriatic, and Ionian arms.
+    isActive: true
+  - slug: it-piano
+    type: multiple_choice
+    difficulty: 3
+    question: Which musical instrument was invented in Italy?
+    options: [The piano, The saxophone, The drum kit, The harmonica]
+    correctIndex: 0
+    explanation: Bartolomeo Cristofori built the first piano around 1700.
+    isActive: true

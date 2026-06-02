@@ -1,0 +1,135 @@
+# yaml-language-server: $schema=./_schema.json
+#
+# France — V1 pilot. Stats from REST Countries v3.1 + World Bank SP.POP.TOTL
+# (2023). Images are R2 object keys (see NG.yaml header); flag is flagcdn.
+
+code: FR
+code3: FRA
+name: France
+officialName: French Republic
+tagline: The world's most-visited country — a land of art, alps, and three-hour lunches, where everyday life is treated as a fine art.
+continent: Europe
+region: Western Europe
+capital: Paris
+population: 68200000
+areaKm2: 551695
+flagUrl: https://flagcdn.com/fr.svg
+heroImageUrl: countries/fr/hero.jpg
+mapImageUrl: countries/fr/map.png
+difficultyLevel: 1
+
+languages:
+  - French
+currencies:
+  - code: EUR
+    name: Euro
+    symbol: "€"
+timezones:
+  - "UTC+01:00"
+
+facts:
+  - id: fr-eco-1
+    title: The most visited country on Earth
+    content: France welcomes more international tourists than any other country — around 90 million a year, more than its own population.
+    category: economy
+  - id: fr-geo-1
+    title: A nation in twelve time zones
+    content: Thanks to overseas territories from French Polynesia to the Indian Ocean, France spans twelve time zones — more than any other country.
+    category: geography
+  - id: fr-his-1
+    title: The tower that was meant to be temporary
+    content: The Eiffel Tower was built for the 1889 World's Fair and was supposed to be torn down after twenty years — saved only because it made a handy radio antenna.
+    category: history
+    imageUrl: countries/fr/fact-eiffel.jpg
+  - id: fr-cul-1
+    title: A cheese for every day
+    content: France produces over a thousand kinds of cheese — Charles de Gaulle once joked it was impossible to govern a country with that many.
+    category: culture
+  - id: fr-cul-2
+    title: The world's most-visited museum
+    content: The Louvre draws more visitors than any museum on Earth — millions come just to glimpse the Mona Lisa behind her bulletproof glass.
+    category: culture
+    imageUrl: countries/fr/fact-louvre.jpg
+  - id: fr-his-2
+    title: Where the metre was born
+    content: The metric system was created in France during the Revolution — the metre and kilogram were defined here in the 1790s.
+    category: history
+  - id: fr-cul-3
+    title: Bread worthy of world heritage
+    content: The baguette is so central to French life that the craft of baking it was added to UNESCO's list of intangible cultural heritage in 2022.
+    category: culture
+  - id: fr-tri-1
+    title: A language that spans the globe
+    content: French is an official language in around thirty countries across five continents — a legacy that makes it one of the world's great lingua francas.
+    category: trivia
+  - id: fr-geo-2
+    title: An island crowned by an abbey
+    content: Mont-Saint-Michel, a medieval abbey on a rocky tidal island, becomes briefly surrounded by the sea when Europe's fastest tides rush in.
+    category: geography
+  - id: fr-tri-2
+    title: The world's biggest bike race
+    content: Each July the Tour de France sends cyclists more than 3,000 kilometres around the country — one of sport's oldest and most gruelling events.
+    category: trivia
+
+culture:
+  cuisine:
+    - The baguette, crusty and warm from the boulangerie
+    - Croissants and other buttery viennoiserie
+    - Coq au vin — chicken braised in red wine
+    - Hundreds of cheeses, from creamy Brie to pungent Roquefort
+  traditions:
+    - Bastille Day on 14 July, marking the Revolution
+    - La bise — greeting with kisses on the cheeks
+    - Long, leisurely café and dining culture
+    - A deep reverence for wine and its regions
+  music:
+    - Chanson française
+    - Musette accordion
+    - French electronic and house
+    - Classical and opera
+  landmarks:
+    - name: Eiffel Tower
+      description: The wrought-iron lattice tower built for the 1889 World's Fair, now the enduring symbol of Paris.
+      imageUrl: countries/fr/landmark-eiffel.jpg
+    - name: Palace of Versailles
+      description: The opulent royal château of Louis XIV, with its Hall of Mirrors and vast formal gardens.
+      imageUrl: countries/fr/landmark-versailles.jpg
+    - name: Mont-Saint-Michel
+      description: A soaring medieval abbey on a tidal island off the Normandy coast.
+      imageUrl: countries/fr/landmark-mont-saint-michel.jpg
+
+gallery:
+  - url: countries/fr/gallery-1.jpg
+    caption: The Eiffel Tower sparkling over Paris at twilight.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/fr/gallery-2.jpg
+    caption: The glass pyramid in the courtyard of the Louvre.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/fr/gallery-3.jpg
+    caption: Mont-Saint-Michel rising from its tidal flats at dawn.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/fr/gallery-4.jpg
+    caption: Lavender fields rolling toward a stone village in Provence.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/fr/gallery-5.jpg
+    caption: A boulangerie window stacked with golden baguettes.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/fr/gallery-6.jpg
+    caption: Snow-capped Mont Blanc above an Alpine valley.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/fr/gallery-7.jpg
+    caption: The Hall of Mirrors glittering inside the Palace of Versailles.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/fr/gallery-8.jpg
+    caption: A café terrace spilling onto a cobbled Parisian street.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/fr/gallery-9.jpg
+    caption: Vineyards striping the hills of the Burgundy wine country.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+
+whyVisit:
+  - Climb the Eiffel Tower, meet the Mona Lisa, and linger over coffee like a true Parisian.
+  - Wander lavender fields in Provence, ski the Alps, and feast your way through wine country.
+  - Watch the tide race in around Mont-Saint-Michel and stroll the gilded halls of Versailles.
+
+etiquetteTip: A simple "Bonjour" before you speak — and "au revoir" as you leave — opens almost every door. Greetings and politeness matter enormously, and lunch is meant to be savoured, not rushed.

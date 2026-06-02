@@ -1,0 +1,131 @@
+# Kenya — challenge questions. Difficulty balanced 5/5/5.
+
+countryCode: KE
+questions:
+  # ── Difficulty 1 ──
+  - slug: ke-capital
+    type: multiple_choice
+    difficulty: 1
+    question: What is the capital of Kenya?
+    options: [Mombasa, Nairobi, Kisumu, Nakuru]
+    correctIndex: 1
+    explanation: Nairobi is Kenya's capital and East Africa's largest city.
+    isActive: true
+  - slug: ke-continent
+    type: multiple_choice
+    difficulty: 1
+    question: On which continent is Kenya located?
+    options: [Africa, Asia, Europe, Oceania]
+    correctIndex: 0
+    explanation: Kenya sits on the equator in East Africa, on the Indian Ocean.
+    isActive: true
+  - slug: ke-safari-tf
+    type: true_false
+    difficulty: 1
+    question: Kenya is famous for wildlife safaris.
+    options: ['True', 'False']
+    correctIndex: 0
+    explanation: The word "safari" is Swahili for "journey," and Kenya helped invent the safari.
+    isActive: true
+  - slug: ke-currency
+    type: multiple_choice
+    difficulty: 1
+    question: What is the currency of Kenya?
+    options: [Shilling, Rand, Naira, Birr]
+    correctIndex: 0
+    explanation: The Kenyan shilling (KSh) is the national currency.
+    isActive: true
+  - slug: ke-flag
+    type: flag_match
+    difficulty: 1
+    question: Which of these flags belongs to Kenya?
+    options:
+      - https://flagcdn.com/mw.svg
+      - https://flagcdn.com/za.svg
+      - https://flagcdn.com/ke.svg
+      - https://flagcdn.com/ug.svg
+    correctIndex: 2
+    explanation: Kenya's flag has black, red, and green bands with a Maasai shield and crossed spears at its centre.
+    isActive: true
+  # ── Difficulty 2 ──
+  - slug: ke-mara
+    type: multiple_choice
+    difficulty: 2
+    question: Which Kenyan reserve hosts the Great Migration of wildebeest?
+    options: [Serengeti, Maasai Mara, Kruger, Okavango]
+    correctIndex: 1
+    explanation: The Maasai Mara is the Kenyan stage of the migration that loops up from Tanzania's Serengeti.
+    isActive: true
+  - slug: ke-running
+    type: multiple_choice
+    difficulty: 2
+    question: Kenyan athletes are world-famous in which sport?
+    options: [Sprinting, Distance running, Swimming, Cycling]
+    correctIndex: 1
+    explanation: Kenya's highland runners dominate marathons and long-distance track events.
+    isActive: true
+  - slug: ke-languages-tf
+    type: true_false
+    difficulty: 2
+    question: Both English and Swahili are official languages of Kenya.
+    options: ['True', 'False']
+    correctIndex: 0
+    explanation: Swahili and English are Kenya's two official languages.
+    isActive: true
+  - slug: ke-safari-meaning
+    type: multiple_choice
+    difficulty: 2
+    question: What does the Swahili word "safari" mean?
+    options: [Lion, Journey, Sunset, Grassland]
+    correctIndex: 1
+    explanation: It simply means "journey" — and entered English from Swahili.
+    isActive: true
+  - slug: ke-mount-kenya
+    type: multiple_choice
+    difficulty: 2
+    question: Kenya's highest mountain shares its name with the country — what is it?
+    options: [Mount Kilimanjaro, Mount Kenya, Mount Elgon, Mount Meru]
+    correctIndex: 1
+    explanation: Mount Kenya, Africa's second-highest peak, keeps glaciers despite sitting on the equator.
+    isActive: true
+  # ── Difficulty 3 ──
+  - slug: ke-mpesa
+    type: multiple_choice
+    difficulty: 3
+    question: What is the name of the pioneering mobile-money service that began in Kenya in 2007?
+    options: [M-Pesa, PayPal, Venmo, Alipay]
+    correctIndex: 0
+    explanation: M-Pesa let people send money by text and made Kenya a global leader in mobile finance.
+    isActive: true
+  - slug: ke-equator
+    type: multiple_choice
+    difficulty: 3
+    question: Which imaginary line runs through Kenya?
+    options: [The Tropic of Cancer, The Equator, The Prime Meridian, The Arctic Circle]
+    correctIndex: 1
+    explanation: The equator crosses Kenya — yet Mount Kenya still holds glaciers.
+    isActive: true
+  - slug: ke-kipchoge
+    type: multiple_choice
+    difficulty: 3
+    question: Which Kenyan runner was the first to run a marathon in under two hours?
+    options: [Eliud Kipchoge, David Rudisha, Mo Farah, Haile Gebrselassie]
+    correctIndex: 0
+    explanation: Eliud Kipchoge ran 1:59:40 in a special event in Vienna in 2019.
+    isActive: true
+  - slug: ke-rift
+    type: multiple_choice
+    difficulty: 3
+    question: The Great ___ Valley, slowly splitting Africa apart, runs through Kenya.
+    options: [Rift, Jordan, Indus, Danube]
+    correctIndex: 0
+    explanation: The Great Rift Valley is a vast geological fault dotted with soda lakes and volcanoes.
+    isActive: true
+  - slug: ke-fossils
+    type: multiple_choice
+    difficulty: 3
+    question: Near Lake Turkana, Kenya is famous for discoveries of what?
+    options: [Gold, Ancient human fossils, Oil, Diamonds]
+    correctIndex: 1
+    explanation: Some of the oldest human-ancestor fossils were found there, earning Kenya the nickname "cradle of humankind."
+    isActive: true

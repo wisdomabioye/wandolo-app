@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=./_schema.json
+#
+# Canada — V1. Stats from REST Countries v3.1 + World Bank SP.POP.TOTL (2023).
+# Images are R2 object keys (see NG.yaml header); flag is flagcdn.
+
+code: CA
+code3: CAN
+name: Canada
+officialName: Canada
+tagline: The world's second-largest country and politest neighbour — endless forests, more lakes than the rest of Earth combined, and very good maple syrup.
+continent: North America
+region: North America
+capital: Ottawa
+population: 40100000
+areaKm2: 9984670
+flagUrl: https://flagcdn.com/ca.svg
+heroImageUrl: countries/ca/hero.jpg
+mapImageUrl: countries/ca/map.png
+difficultyLevel: 1
+
+languages:
+  - English
+  - French
+currencies:
+  - code: CAD
+    name: Canadian dollar
+    symbol: "$"
+timezones:
+  - "UTC-08:00"
+  - "UTC-07:00"
+  - "UTC-06:00"
+  - "UTC-05:00"
+  - "UTC-04:00"
+  - "UTC-03:30"
+
+facts:
+  - id: ca-geo-1
+    title: The second-biggest country on Earth
+    content: Canada is the world's second-largest country by area — only Russia is bigger — yet it has fewer people than the U.S. state of California.
+    category: geography
+  - id: ca-nat-1
+    title: A land of countless lakes
+    content: Canada has more lakes than the rest of the world combined — an estimated two million of them, holding much of the planet's fresh water.
+    category: nature
+  - id: ca-geo-2
+    title: The longest coastline in the world
+    content: With its endless inlets and Arctic islands, Canada has the longest coastline of any country — over 200,000 kilometres.
+    category: geography
+  - id: ca-cul-1
+    title: A nation of two languages
+    content: Canada is officially bilingual in English and French — and in the province of Quebec, French is the language of everyday life.
+    category: culture
+  - id: ca-eco-1
+    title: The maple-syrup superpower
+    content: Canada produces around three-quarters of the world's maple syrup — so prized that the country keeps a strategic reserve of it.
+    category: economy
+    imageUrl: countries/ca/fact-maple-syrup.jpg
+  - id: ca-cul-2
+    title: The birthplace of basketball
+    content: Basketball was invented by Canadian James Naismith in 1891 — and insulin, the telephone's first calls, and the zipper also trace to Canada.
+    category: culture
+  - id: ca-nat-2
+    title: The polar bear capital
+    content: The town of Churchill, on Hudson Bay, is famous as the "polar bear capital of the world," where the great bears wander near the streets in autumn.
+    category: nature
+  - id: ca-cul-3
+    title: A passion for the ice
+    content: Ice hockey is Canada's beloved national winter sport, played on frozen ponds and in arenas from coast to coast.
+    category: culture
+  - id: ca-geo-3
+    title: Lights in the northern sky
+    content: Across Canada's vast north, the aurora borealis paints the night sky in shimmering green and violet.
+    category: geography
+  - id: ca-his-1
+    title: A waterfall shared with a neighbour
+    content: Niagara Falls, one of the world's most famous waterfalls, straddles the border between Canada and the United States.
+    category: history
+
+culture:
+  cuisine:
+    - Poutine — fries with cheese curds and gravy
+    - Maple syrup on just about everything
+    - Butter tarts and Nanaimo bars
+    - Back bacon and hearty comfort food
+  traditions:
+    - Ice hockey, the national winter sport
+    - A famous national reputation for politeness
+    - Multiculturalism as official policy
+    - Canada Day each 1st of July
+  music:
+    - A remarkable run of global pop stars
+    - Folk and singer-songwriter traditions
+    - French-language chanson in Quebec
+    - Indigenous drumming and song
+  landmarks:
+    - name: Niagara Falls
+      description: The thundering waterfalls on the US–Canada border, a torrent of mist and rainbows.
+      imageUrl: countries/ca/landmark-niagara-falls.jpg
+    - name: Banff National Park
+      description: Turquoise lakes and snow-capped peaks in the Canadian Rockies, the country's oldest national park.
+      imageUrl: countries/ca/landmark-banff.jpg
+    - name: CN Tower
+      description: The slender tower soaring above Toronto, once the world's tallest free-standing structure.
+      imageUrl: countries/ca/landmark-cn-tower.jpg
+
+gallery:
+  - url: countries/ca/gallery-1.jpg
+    caption: Turquoise Lake Louise beneath the snowy peaks of Banff.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ca/gallery-2.jpg
+    caption: Mist rising from the thundering Niagara Falls.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ca/gallery-3.jpg
+    caption: The CN Tower lit up above the Toronto skyline at night.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ca/gallery-4.jpg
+    caption: The green aurora borealis swirling over a snowy forest.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ca/gallery-5.jpg
+    caption: A plate of steaming poutine with cheese curds and gravy.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ca/gallery-6.jpg
+    caption: A polar bear padding across the snow near Churchill.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ca/gallery-7.jpg
+    caption: Maple leaves blazing red and gold in an autumn forest.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ca/gallery-8.jpg
+    caption: The cobbled, historic streets of Old Quebec City.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ca/gallery-9.jpg
+    caption: Sap buckets hanging from maple trees in a sugar bush.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+
+whyVisit:
+  - Stand in the spray of Niagara Falls and paddle the turquoise lakes of Banff.
+  - Chase the northern lights, meet polar bears in Churchill, and tuck into poutine.
+  - Wander historic French Quebec, then ride to the top of Toronto's CN Tower.
+
+etiquetteTip: The politeness is real — "please," "thank you," and "sorry" smooth every interaction, and tipping (15–20%) is expected. In Quebec, a friendly "bonjour" is always welcome.

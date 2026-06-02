@@ -52,7 +52,6 @@ import {
   recordXpForLeaderboard,
   removeFromLeaderboard,
   topN,
-  weeklyLeaderboardKey,
   LEADERBOARD_GLOBAL_KEY,
 } from './leaderboard.js';
 
@@ -87,40 +86,16 @@ describe('isoYearWeek', () => {
   });
 });
 
-describe('weeklyLeaderboardKey', () => {
-  it('uses ISO year + zero-padded week', () => {
-    expect(weeklyLeaderboardKey(new Date('2026-01-01T00:00:00Z'))).toBe(
-      'leaderboard:weekly:2026-01',
-    );
-    expect(weeklyLeaderboardKey(new Date('2026-05-24T00:00:00Z'))).toBe(
-      'leaderboard:weekly:2026-21',
-    );
-  });
-});
-
 describe('keyFor', () => {
-  it('maps scope to the correct key', () => {
+  it('maps the global scope to the global key', () => {
     expect(keyFor('global')).toBe(LEADERBOARD_GLOBAL_KEY);
-    expect(keyFor('weekly', new Date('2026-05-24T00:00:00Z'))).toBe(
-      'leaderboard:weekly:2026-21',
-    );
   });
 });
 
 describe('recordXpForLeaderboard', () => {
-  it('writes to BOTH global + weekly boards for non-anon users', async () => {
-    await recordXpForLeaderboard({
-      userId: 'u1',
-      xpTotal: 200,
-      authProvider: 'google',
-      now: new Date('2026-05-24T00:00:00Z'),
-    });
-    expect(fake.zaddCalls).toEqual(
-      expect.arrayContaining([
-        [LEADERBOARD_GLOBAL_KEY, 200, 'u1'],
-        ['leaderboard:weekly:2026-21', 200, 'u1'],
-      ]),
-    );
+  it('writes the global all-time board for non-anon users (no weekly board)', async () => {
+    await recordXpForLeaderboard({ userId: 'u1', xpTotal: 200, authProvider: 'google' });
+    expect(fake.zaddCalls).toEqual([[LEADERBOARD_GLOBAL_KEY, 200, 'u1']]);
   });
 
   it('skips anonymous users', async () => {
@@ -143,9 +118,9 @@ describe('recordXpForLeaderboard', () => {
 });
 
 describe('removeFromLeaderboard', () => {
-  it('zrems from both boards', async () => {
+  it('zrems from the global board', async () => {
     await removeFromLeaderboard('u1');
-    expect(fake.zremCalls.length).toBe(2);
+    expect(fake.zremCalls).toEqual([[LEADERBOARD_GLOBAL_KEY, 'u1']]);
   });
   it('no-ops when REDIS_URL is unset', async () => {
     vi.stubEnv('REDIS_URL', '');

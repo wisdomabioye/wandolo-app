@@ -197,9 +197,17 @@ export default function ProfileScreen() {
             <SettingRow
               kind="disclosure"
               label="Leaderboard"
-              description="See where you rank — global + this week"
+              description="The all-time global ranking"
               onPress={() => router.push('/leaderboard')}
             />
+            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
+              <SettingRow
+                kind="disclosure"
+                label="League"
+                description="Your division this week — promote or relegate"
+                onPress={() => router.push('/leagues')}
+              />
+            </View>
             <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
               <SettingRow
                 kind="disclosure"

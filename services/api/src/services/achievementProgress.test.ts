@@ -26,6 +26,8 @@ const baseStats: UserStatsSnapshot = {
   perfectScores: 0,
   streakDays: 0,
   continentsTouched: ['Africa'],
+  totalStars: 0,
+  countriesMastered: 0,
 };
 
 describe('progressForCriteria', () => {
@@ -39,6 +41,8 @@ describe('progressForCriteria', () => {
     [{ type: 'perfect_scores', threshold: 4 } as const, { ...baseStats, perfectScores: 1 }, 25],
     [{ type: 'streak_days', threshold: 7 } as const, { ...baseStats, streakDays: 3 }, 42],
     [{ type: 'continents_touched', threshold: 6 } as const, { ...baseStats, continentsTouched: ['Africa', 'Asia'] }, 33],
+    [{ type: 'stars_earned', threshold: 30 } as const, { ...baseStats, totalStars: 9 }, 30],
+    [{ type: 'countries_mastered', threshold: 5 } as const, { ...baseStats, countriesMastered: 2 }, 40],
   ])('numeric scaling: %j', (criteria, stats, expected) => {
     expect(progressForCriteria(ach(criteria), stats, false)).toBe(expected);
   });

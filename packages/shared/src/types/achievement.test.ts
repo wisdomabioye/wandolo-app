@@ -29,6 +29,8 @@ describe('AchievementCriteria discriminated union', () => {
         case 'perfect_scores':
         case 'streak_days':
         case 'continents_touched':
+        case 'stars_earned':
+        case 'countries_mastered':
           // narrowed branches all expose `threshold`
           expectTypeOf(c.threshold).toBeNumber();
           return c.threshold;

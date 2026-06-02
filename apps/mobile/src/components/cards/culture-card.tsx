@@ -1,9 +1,9 @@
 // CultureCard — image + name + optional description. Used by Cuisine and
 // Landmarks sections inside the Country Culture sub-tab.
 
-import { Image } from 'expo-image';
 import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
+import { AppImage as Image } from '../app-image';
 import { Card } from '../card';
 import { Body, Title3 } from '../typography';
 

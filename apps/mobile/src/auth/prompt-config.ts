@@ -21,6 +21,11 @@ export const SIGN_IN_PROMPT_COPY: Record<SignInPromptTrigger, SignInPromptCopy> 
     description: 'Sign in to compete on the global leaderboard and see your rank.',
     primaryLabel: 'Sign in to compete',
   },
+  'league-join': {
+    title: 'Join a league',
+    description: 'Sign in and earn XP this week to compete against explorers in your division.',
+    primaryLabel: 'Sign in to compete',
+  },
   'premium-attempt': {
     title: 'Sign in to upgrade',
     description: "Sign in first so we can link Wandolo Premium to your account.",

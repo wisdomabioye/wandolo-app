@@ -33,6 +33,7 @@ export function isExternalUrl(value: string): boolean {
  *  key becomes `${base}/${key}`. With no base set, a key is left relative
  *  (unresolved) so seeding still succeeds before R2 is wired up. */
 export function resolveImageUrl(value: string, base: string): string {
+  if (!value) return value; // nothing to resolve — never synthesise a bare `${base}/`
   if (isExternalUrl(value)) return value;
   if (!base) return value;
   return `${base.replace(/\/+$/, '')}/${value.replace(/^\/+/, '')}`;
@@ -105,5 +106,22 @@ export function resolveCountryImageUrls(row: unknown, base: string): unknown {
         : f,
     );
   }
+  return r;
+}
+
+/** R2 object keys for a learning path — currently just its cover image, when
+ *  that's a key (not an external URL). The keys E-09 uploads for a path. */
+export function collectPathImageKeys(path: { coverImageUrl?: string | null }): string[] {
+  const cover = path.coverImageUrl;
+  return typeof cover === 'string' && cover.length > 0 && !isExternalUrl(cover) ? [cover] : [];
+}
+
+/** Resolve a learning path's key-based `coverImageUrl` to a full URL against
+ *  `base` (R2_PUBLIC_URL) — same key model as countries, so the CDN domain
+ *  lives in one place. No-op for external URLs and an absent/empty base. */
+export function resolvePathImageUrls(row: unknown, base: string): unknown {
+  if (!row || typeof row !== 'object') return row;
+  const r = { ...(row as Record<string, unknown>) };
+  if (typeof r.coverImageUrl === 'string') r.coverImageUrl = resolveImageUrl(r.coverImageUrl, base);
   return r;
 }

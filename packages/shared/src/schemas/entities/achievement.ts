@@ -15,6 +15,8 @@ export const AchievementCriteriaSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('streak_days'), threshold: z.number().int() }),
   z.object({ type: z.literal('continents_touched'), threshold: z.number().int() }),
   z.object({ type: z.literal('continent_complete'), continent: z.enum(CONTINENTS) }),
+  z.object({ type: z.literal('stars_earned'), threshold: z.number().int() }),
+  z.object({ type: z.literal('countries_mastered'), threshold: z.number().int() }),
   z.object({ type: z.literal('custom'), customCheck: z.string() }),
 ]);
 

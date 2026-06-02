@@ -1,6 +1,6 @@
 // I-07 — Compute 0..100 progress per achievement for a given user.
 //
-// Numeric criteria (5 of 7 V1 types) use `min(100, floor(value / threshold * 100))`.
+// Numeric criteria (7 of 9 types) use `min(100, floor(value / threshold * 100))`.
 // `continent_complete` + `custom` aren't progress-trackable in V1 — they
 // report 0% when locked, 100% when unlocked.
 
@@ -25,6 +25,10 @@ export function progressForCriteria(
       return scale(stats.streakDays, criteria.threshold);
     case 'continents_touched':
       return scale(stats.continentsTouched.length, criteria.threshold);
+    case 'stars_earned':
+      return scale(stats.totalStars, criteria.threshold);
+    case 'countries_mastered':
+      return scale(stats.countriesMastered, criteria.threshold);
     case 'continent_complete':
     case 'custom':
       // Not progress-trackable in V1 — surface 0% locked.

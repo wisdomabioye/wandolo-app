@@ -1,0 +1,134 @@
+# yaml-language-server: $schema=./_schema.json
+#
+# Egypt — V1. Stats from REST Countries v3.1 + World Bank SP.POP.TOTL (2023).
+# Images are R2 object keys (see NG.yaml header); flag is flagcdn.
+
+code: EG
+code3: EGY
+name: Egypt
+officialName: Arab Republic of Egypt
+tagline: The gift of the Nile — where 4,500-year-old pyramids still cast shadows over a desert nation that practically invented history.
+continent: Africa
+region: Northern Africa
+capital: Cairo
+population: 112700000
+areaKm2: 1002450
+flagUrl: https://flagcdn.com/eg.svg
+heroImageUrl: countries/eg/hero.jpg
+mapImageUrl: countries/eg/map.png
+difficultyLevel: 2
+
+languages:
+  - Arabic
+currencies:
+  - code: EGP
+    name: Egyptian pound
+    symbol: "E£"
+timezones:
+  - "UTC+02:00"
+
+facts:
+  - id: eg-his-1
+    title: The last ancient wonder standing
+    content: The Great Pyramid of Giza, built around 4,500 years ago, is the only one of the Seven Wonders of the Ancient World still standing.
+    category: history
+    imageUrl: countries/eg/fact-pyramids.jpg
+  - id: eg-tri-1
+    title: Cleopatra's surprising timeline
+    content: Cleopatra lived closer in time to the first Moon landing than to the building of the Great Pyramid — the pyramids were already ancient in her day.
+    category: trivia
+  - id: eg-geo-1
+    title: A nation crowded onto a river
+    content: Almost the entire population lives along the Nile and its delta — about 95% of Egyptians on a thin green ribbon through the desert.
+    category: geography
+  - id: eg-his-2
+    title: Cracking a lost language
+    content: The Rosetta Stone, carved with the same text in three scripts, let scholars finally decode Egyptian hieroglyphs in the 1820s.
+    category: history
+  - id: eg-his-3
+    title: The pyramids weren't built by slaves
+    content: Evidence shows the Great Pyramid was raised by tens of thousands of skilled, paid labourers — not slaves, as long believed.
+    category: history
+  - id: eg-eco-1
+    title: A shortcut between two seas
+    content: The Suez Canal links the Mediterranean and Red Seas, letting ships skip the long voyage around Africa — roughly 12% of world trade passes through it.
+    category: economy
+  - id: eg-cul-1
+    title: When cats were holy
+    content: Ancient Egyptians revered cats, linked them to the goddess Bastet, and mummified them by the thousands.
+    category: culture
+  - id: eg-geo-2
+    title: Mostly sand
+    content: The Sahara blankets the vast majority of Egypt; the country is one of the driest on Earth, with some places going years without rain.
+    category: geography
+  - id: eg-cul-2
+    title: A plate that feeds a nation
+    content: Koshari — a hearty mix of rice, lentils, pasta, and crispy onions in a spicy tomato sauce — is Egypt's beloved national street food.
+    category: culture
+  - id: eg-nat-1
+    title: A river that runs north
+    content: The Nile, one of the world's longest rivers, flows unusually from south to north — emptying into the Mediterranean through a broad fertile delta.
+    category: nature
+
+culture:
+  cuisine:
+    - Koshari — rice, lentils, pasta, and fried onions
+    - Ful medames, slow-cooked fava beans
+    - Ta'meya, Egypt's fava-bean falafel
+    - Molokhia, a green jute-leaf stew
+  traditions:
+    - The fasting and feasting of Ramadan
+    - Sham El-Nessim, an ancient spring festival
+    - Strong tea and coffee at every gathering
+    - Lively wedding processions, the zaffa
+  music:
+    - Classical Arabic tarab
+    - Shaabi street music
+    - Mahraganat electro-pop
+    - Folk and Nubian rhythms
+  landmarks:
+    - name: Pyramids of Giza
+      description: The trio of vast pyramids and the Great Sphinx on the edge of Cairo, built as tombs for pharaohs.
+      imageUrl: countries/eg/landmark-giza.jpg
+    - name: Karnak Temple
+      description: An immense complex of temples, columns, and obelisks near Luxor, built over some 2,000 years.
+      imageUrl: countries/eg/landmark-karnak.jpg
+    - name: Abu Simbel
+      description: Twin rock temples carved for Ramesses II — and famously relocated stone by stone to escape rising lake waters.
+      imageUrl: countries/eg/landmark-abu-simbel.jpg
+
+gallery:
+  - url: countries/eg/gallery-1.jpg
+    caption: The Pyramids of Giza glowing at sunset beyond the desert sand.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/eg/gallery-2.jpg
+    caption: The Great Sphinx keeping its ancient watch.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/eg/gallery-3.jpg
+    caption: A felucca sailboat drifting down the Nile at dusk.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/eg/gallery-4.jpg
+    caption: The towering columns of Karnak Temple near Luxor.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/eg/gallery-5.jpg
+    caption: A bowl of koshari topped with crispy fried onions.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/eg/gallery-6.jpg
+    caption: The colossal seated figures of Abu Simbel at dawn.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/eg/gallery-7.jpg
+    caption: A bustling lantern-lit alley in Cairo's Khan el-Khalili bazaar.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/eg/gallery-8.jpg
+    caption: A container ship passing through the Suez Canal.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/eg/gallery-9.jpg
+    caption: Golden treasures from the tomb of Tutankhamun.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+
+whyVisit:
+  - Stand before the Great Pyramid and Sphinx — the only ancient wonder left on Earth.
+  - Sail the Nile past temples at Luxor and Karnak, then descend into the Valley of the Kings.
+  - Float over the desert, dive the Red Sea reefs, and lose yourself in Cairo's lantern-lit bazaars.
+
+etiquetteTip: Dress modestly, especially at mosques and temples, and use your right hand for eating and greeting. Bargaining in the bazaars is expected — and best done with a smile over a glass of tea.

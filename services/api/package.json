@@ -14,6 +14,7 @@
     "content:fetch": "tsx src/content/fetch.cli.ts",
     "content:schema": "tsx src/content/schema.cli.ts",
     "content:images": "tsx --env-file-if-exists=.env src/content/images.cli.ts",
+    "content:images:fetch": "tsx --env-file-if-exists=.env src/content/images-fetch.cli.ts",
     "env:example": "tsx src/config/env.cli.ts",
     "doctor:env": "tsx src/config/doctor.cli.ts",
     "test": "vitest run",
@@ -30,7 +31,8 @@
     "seed:paths": "tsx --env-file-if-exists=.env src/db/seed/index.ts paths",
     "seed:daily": "tsx --env-file-if-exists=.env src/db/seed/index.ts daily",
     "seed:all": "tsx --env-file-if-exists=.env src/db/seed/index.ts all",
-    "job:purge-deleted": "tsx --env-file-if-exists=.env src/jobs/purgeDeletedUsers.cli.ts"
+    "job:purge-deleted": "tsx --env-file-if-exists=.env src/jobs/purgeDeletedUsers.cli.ts",
+    "job:resolve-leagues": "tsx --env-file-if-exists=.env src/jobs/resolveLeagues.cli.ts"
   },
   "dependencies": {
     "@fastify/cors": "^10.0.2",

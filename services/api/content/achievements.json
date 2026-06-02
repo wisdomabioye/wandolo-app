@@ -185,5 +185,49 @@
     "criteria": { "type": "continents_touched", "threshold": 6 },
     "isSecret": false,
     "sortOrder": 17
+  },
+  {
+    "slug": "star_collector",
+    "title": "Star Collector",
+    "description": "Earn 10 challenge stars",
+    "category": "challenges",
+    "tier": "silver",
+    "xpReward": 50,
+    "criteria": { "type": "stars_earned", "threshold": 10 },
+    "isSecret": false,
+    "sortOrder": 18
+  },
+  {
+    "slug": "constellation",
+    "title": "Constellation",
+    "description": "Earn 30 challenge stars",
+    "category": "challenges",
+    "tier": "gold",
+    "xpReward": 100,
+    "criteria": { "type": "stars_earned", "threshold": 30 },
+    "isSecret": false,
+    "sortOrder": 19
+  },
+  {
+    "slug": "country_master",
+    "title": "Country Master",
+    "description": "Get a perfect 3-star score in 5 countries",
+    "category": "milestones",
+    "tier": "gold",
+    "xpReward": 75,
+    "criteria": { "type": "countries_mastered", "threshold": 5 },
+    "isSecret": false,
+    "sortOrder": 20
+  },
+  {
+    "slug": "world_perfectionist",
+    "title": "World Perfectionist",
+    "description": "Get a perfect 3-star score in 15 countries",
+    "category": "milestones",
+    "tier": "platinum",
+    "xpReward": 150,
+    "criteria": { "type": "countries_mastered", "threshold": 15 },
+    "isSecret": false,
+    "sortOrder": 21
   }
 ]

@@ -28,12 +28,14 @@ const MAXED: UserStatsSnapshot = {
   perfectScores: 1000,
   streakDays: 1000,
   continentsTouched: ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania'],
+  totalStars: 1000,
+  countriesMastered: 1000,
 };
 
 describe('achievements.json', () => {
-  it('is a JSON array of exactly the 17 V1 achievements', () => {
+  it('is a JSON array of exactly the 21 V1 achievements', () => {
     expect(Array.isArray(raw)).toBe(true);
-    expect(achievements).toHaveLength(17);
+    expect(achievements).toHaveLength(21);
   });
 
   it('every row validates against NewAchievementSchema', () => {
@@ -48,12 +50,12 @@ describe('achievements.json', () => {
     expect(new Set(orders).size).toBe(orders.length);
   });
 
-  it('matches the V1 category distribution (exploration 5 / challenges 6 / streaks 4 / milestones 2)', () => {
+  it('matches the V1 category distribution (exploration 5 / challenges 8 / streaks 4 / milestones 4)', () => {
     const count = (c: string) => achievements.filter((a) => a.category === c).length;
     expect(count('exploration')).toBe(5);
-    expect(count('challenges')).toBe(6);
+    expect(count('challenges')).toBe(8);
     expect(count('streaks')).toBe(4);
-    expect(count('milestones')).toBe(2);
+    expect(count('milestones')).toBe(4);
   });
 
   it('every tier in use is a valid achievement tier', () => {
@@ -77,6 +79,8 @@ describe('achievements.json', () => {
       perfectScores: 0,
       streakDays: 0,
       continentsTouched: [],
+      totalStars: 0,
+      countriesMastered: 0,
     };
     for (const a of achievements) {
       const ach = { ...a, id: '00000000-0000-0000-0000-000000000000' } as Achievement;

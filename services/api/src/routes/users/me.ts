@@ -2,7 +2,7 @@
 //
 // PATCH:
 //   - Body: `{ displayName?, avatarUrl? }`. At least one field required.
-//   - Profanity-checked via `services/profanity` (V1 stub — always clean).
+//   - Profanity-checked via `services/profanity` (two-tier word-list filter).
 //   - Returns the refreshed user row.
 //
 // DELETE:

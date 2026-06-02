@@ -25,6 +25,8 @@ const stats: UserStatsSnapshot = {
   perfectScores: 0,
   streakDays: 3,
   continentsTouched: ['Africa', 'Europe'],
+  totalStars: 8,
+  countriesMastered: 2,
 };
 
 describe('isCriteriaMet', () => {
@@ -53,6 +55,16 @@ describe('isCriteriaMet', () => {
     expect(
       isCriteriaMet(ach({ criteria: { type: 'continents_touched', threshold: 3 } }), stats),
     ).toBe(false);
+  });
+
+  it('stars_earned — met at/above threshold, not below', () => {
+    expect(isCriteriaMet(ach({ criteria: { type: 'stars_earned', threshold: 8 } }), stats)).toBe(true);
+    expect(isCriteriaMet(ach({ criteria: { type: 'stars_earned', threshold: 9 } }), stats)).toBe(false);
+  });
+
+  it('countries_mastered — met at/above threshold, not below', () => {
+    expect(isCriteriaMet(ach({ criteria: { type: 'countries_mastered', threshold: 2 } }), stats)).toBe(true);
+    expect(isCriteriaMet(ach({ criteria: { type: 'countries_mastered', threshold: 3 } }), stats)).toBe(false);
   });
 
   it('continent_complete + custom return false in the pure evaluator', () => {

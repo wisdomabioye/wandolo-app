@@ -5,15 +5,16 @@ import { useMemo } from 'react';
 import { FlatList, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
-import { Image } from 'expo-image';
-import { Check, Circle, Lock } from 'lucide-react-native';
+import { Check, Circle, Lock, Star } from 'lucide-react-native';
 import type { PathCountry } from '@wandolo/shared';
+import { AppImage as Image } from '@/components/app-image';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { ErrorState } from '@/components/error-state';
 import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
 import { Skeleton } from '@/components/skeleton';
-import { Body, Caption, Display3, Title3 } from '@/components/typography';
+import { StarRating } from '@/components/star-rating';
+import { Body, Caption, Display3, Mono, Title3 } from '@/components/typography';
 import { usePathDetail } from '@/query/hooks/usePaths';
 
 export default function PathDetailScreen() {
@@ -114,9 +115,15 @@ export default function PathDetailScreen() {
             {path.description ? (
               <Body color={theme.colors.content.secondary}>{path.description}</Body>
             ) : null}
-            <Caption color={theme.colors.content.tertiary}>
-              {doneCount} / {total} countries · {path.progress}%
-            </Caption>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+              <Caption color={theme.colors.content.tertiary}>
+                {doneCount} / {total} countries · {path.progress}%
+              </Caption>
+              <Star size={14} color={theme.colors.feedback.warning.base} fill={theme.colors.feedback.warning.base} />
+              <Mono color={theme.colors.content.tertiary}>
+                {path.starsEarned}/{path.starsPossible}
+              </Mono>
+            </View>
           </View>
         }
         renderItem={({ item }) => {
@@ -143,6 +150,8 @@ export default function PathDetailScreen() {
                     {item.completed ? ' · Completed' : item.explored ? ' · In progress' : ''}
                   </Caption>
                 </View>
+                {/* Challenge mastery for this node (best-of stars, 0–3). */}
+                <StarRating value={item.stars} size={16} />
               </View>
             </Card>
           );

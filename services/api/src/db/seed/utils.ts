@@ -274,7 +274,7 @@ export async function upsertChallengeQuestion(
 
 // ───── upsertLearningPath ───────────────────────────────────────────────────
 
-const NewLearningPathContent = z.object({
+export const NewLearningPathContent = z.object({
   slug: z.string(),
   title: z.string(),
   description: z.string(),

@@ -1,0 +1,135 @@
+# United States — challenge questions. Difficulty balanced 5/5/5.
+
+countryCode: US
+questions:
+  # ── Difficulty 1 ──
+  - slug: us-capital
+    type: multiple_choice
+    difficulty: 1
+    question: What is the capital of the United States?
+    options:
+      - New York
+      - Washington, D.C.
+      - Los Angeles
+      - Chicago
+    correctIndex: 1
+    explanation: Washington, D.C. is the capital; New York is the largest city.
+    isActive: true
+  - slug: us-continent
+    type: multiple_choice
+    difficulty: 1
+    question: On which continent is the United States located?
+    options: [North America, South America, Europe, Asia]
+    correctIndex: 0
+    explanation: The contiguous US sits in central North America, between Canada and Mexico.
+    isActive: true
+  - slug: us-liberty-tf
+    type: true_false
+    difficulty: 1
+    question: The Statue of Liberty is located in the United States.
+    options: ['True', 'False']
+    correctIndex: 0
+    explanation: It stands in New York Harbor — a gift from France in 1886.
+    isActive: true
+  - slug: us-currency
+    type: multiple_choice
+    difficulty: 1
+    question: What is the currency of the United States?
+    options: [Dollar, Peso, Pound, Euro]
+    correctIndex: 0
+    explanation: The US dollar ($) is the world's most widely used reserve currency.
+    isActive: true
+  - slug: us-flag
+    type: flag_match
+    difficulty: 1
+    question: Which of these flags belongs to the United States?
+    options:
+      - https://flagcdn.com/lr.svg
+      - https://flagcdn.com/us.svg
+      - https://flagcdn.com/my.svg
+      - https://flagcdn.com/cl.svg
+    correctIndex: 1
+    explanation: The Stars and Stripes has 50 stars (one per state) and 13 stripes (one per founding colony).
+    isActive: true
+  # ── Difficulty 2 ──
+  - slug: us-states
+    type: multiple_choice
+    difficulty: 2
+    question: How many states make up the United States?
+    options: [Thirteen, Forty-eight, Fifty, Fifty-two]
+    correctIndex: 2
+    explanation: The US has 50 states; the last two, Alaska and Hawaii, joined in 1959.
+    isActive: true
+  - slug: us-hollywood
+    type: multiple_choice
+    difficulty: 2
+    question: Which US city is the home of Hollywood?
+    options: [New York, Los Angeles, Miami, Las Vegas]
+    correctIndex: 1
+    explanation: Hollywood is a district of Los Angeles and the heart of the film industry.
+    isActive: true
+  - slug: us-1776-tf
+    type: true_false
+    difficulty: 2
+    question: The United States declared its independence in 1776.
+    options: ['True', 'False']
+    correctIndex: 0
+    explanation: Independence from Britain was declared on 4 July 1776.
+    isActive: true
+  - slug: us-grand-canyon
+    type: multiple_choice
+    difficulty: 2
+    question: Which famous canyon is found in Arizona, USA?
+    options: [Fish River Canyon, Grand Canyon, Colca Canyon, Verdon Gorge]
+    correctIndex: 1
+    explanation: The Grand Canyon was carved by the Colorado River over millions of years.
+    isActive: true
+  - slug: us-baseball
+    type: multiple_choice
+    difficulty: 2
+    question: Which sport is known as America's "national pastime"?
+    options: [Basketball, Baseball, American football, Ice hockey]
+    correctIndex: 1
+    explanation: Baseball earned the nickname long before the rise of football and basketball.
+    isActive: true
+  # ── Difficulty 3 ──
+  - slug: us-france-gift
+    type: multiple_choice
+    difficulty: 3
+    question: Which monument did France give to the United States in 1886?
+    options: [The Eiffel Tower, The Statue of Liberty, Mount Rushmore, The Liberty Bell]
+    correctIndex: 1
+    explanation: The Statue of Liberty was a gift marking a century of American independence.
+    isActive: true
+  - slug: us-yellowstone
+    type: multiple_choice
+    difficulty: 3
+    question: Which US site became the world's first national park in 1872?
+    options: [Yosemite, Yellowstone, Grand Canyon, Everglades]
+    correctIndex: 1
+    explanation: Yellowstone, atop a giant volcano, was the world's first national park.
+    isActive: true
+  - slug: us-timezones
+    type: multiple_choice
+    difficulty: 3
+    question: How many time zones do the 50 US states span?
+    options: [Two, Four, Six, Ten]
+    correctIndex: 2
+    explanation: From Eastern through to Hawaii–Aleutian, the states cover six zones.
+    isActive: true
+  - slug: us-jazz
+    type: multiple_choice
+    difficulty: 3
+    question: Which of these music genres was born in the United States?
+    options: [Reggae, Jazz, Flamenco, Fado]
+    correctIndex: 1
+    explanation: Jazz emerged in New Orleans, one of several genres born in the US.
+    isActive: true
+  - slug: us-largest-state
+    type: multiple_choice
+    difficulty: 3
+    question: Which is the largest US state by area?
+    options: [Texas, California, Alaska, Montana]
+    correctIndex: 2
+    explanation: Alaska is more than twice the size of Texas, the next largest.
+    isActive: true

@@ -145,14 +145,46 @@ export function mapWikipediaExtract(json: unknown): string | null {
 
 const UnsplashSearchSchema = z
   .object({
-    results: z.array(z.object({ urls: z.object({ regular: z.string() }).passthrough() }).passthrough()),
+    results: z.array(
+      z
+        .object({
+          urls: z.object({ regular: z.string() }).passthrough(),
+          user: z.object({ name: z.string() }).partial().passthrough().optional(),
+          links: z
+            .object({ html: z.string(), download_location: z.string() })
+            .partial()
+            .passthrough()
+            .optional(),
+        })
+        .passthrough(),
+    ),
   })
   .passthrough();
 
+/** One Unsplash photo with the fields needed to download + attribute it.
+ *  `downloadLocation` must be pinged when the photo is used (Unsplash API terms). */
+export interface UnsplashResult {
+  url: string;
+  author: string;
+  pageUrl: string;
+  downloadLocation: string;
+}
+
+/** Unsplash search → typed results (url + attribution + download-trigger). */
+export function mapUnsplashResults(json: unknown): UnsplashResult[] {
+  const parsed = UnsplashSearchSchema.safeParse(json);
+  if (!parsed.success) return [];
+  return parsed.data.results.map((r) => ({
+    url: r.urls.regular,
+    author: r.user?.name ?? '',
+    pageUrl: r.links?.html ?? '',
+    downloadLocation: r.links?.download_location ?? '',
+  }));
+}
+
 /** Unsplash search → candidate image URLs (author picks hero + 9 gallery). */
 export function mapUnsplashCandidates(json: unknown): string[] {
-  const parsed = UnsplashSearchSchema.safeParse(json);
-  return parsed.success ? parsed.data.results.map((r) => r.urls.regular) : [];
+  return mapUnsplashResults(json).map((r) => r.url);
 }
 
 /** REST Countries regions we can resolve (the Americas needs a subregion). */

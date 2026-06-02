@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 import type { Country } from '@wandolo/shared';
 import { FactCard } from '../cards/fact-card';
-import { Body, Caption, SerifMd, Title2 } from '../typography';
+import { Body, Caption, Title2 } from '../typography';
 
 export interface CountryOverviewProps {
   country: Country;
@@ -58,9 +58,27 @@ export function CountryOverview({ country }: CountryOverviewProps) {
       {country.whyVisit && country.whyVisit.length > 0 ? (
         <View style={{ gap: theme.spacing.sm }}>
           <Title2>Why visit</Title2>
-          {country.whyVisit.map((reason) => (
-            <SerifMd key={reason}>• {reason}</SerifMd>
-          ))}
+          <View style={{ gap: theme.spacing.xs }}>
+            {country.whyVisit.map((reason) => (
+              <View
+                key={reason}
+                style={{ flexDirection: 'row', gap: theme.spacing.sm, alignItems: 'flex-start' }}
+              >
+                <View
+                  style={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: 3,
+                    marginTop: 8,
+                    backgroundColor: theme.colors.brand.primary,
+                  }}
+                />
+                <Body style={{ flex: 1 }} color={theme.colors.content.secondary}>
+                  {reason}
+                </Body>
+              </View>
+            ))}
+          </View>
         </View>
       ) : null}
     </View>

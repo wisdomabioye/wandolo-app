@@ -17,6 +17,7 @@ import { MMKV_KEYS } from '../storage/keys';
 export const SIGN_IN_PROMPT_TRIGGERS = [
   'after-3-explorations',
   'leaderboard-view',
+  'league-join',
   'premium-attempt',
   'level-3',
   'streak-7-days',

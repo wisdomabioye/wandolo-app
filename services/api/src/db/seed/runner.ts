@@ -13,7 +13,7 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from '../schema/index.js';
 import { getEnv } from '../../config/env.js';
-import { resolveCountryImageUrls } from '../../content/images/refs.js';
+import { resolveCountryImageUrls, resolvePathImageUrls } from '../../content/images/refs.js';
 import {
   runUpserts,
   upsertAchievement,
@@ -229,11 +229,12 @@ async function runSection(
     }
     case 'paths': {
       const rows = await loadContent(contentDir, 'learning_paths');
+      const imageBase = getEnv().R2_PUBLIC_URL ?? '';
       return runUpserts(
         'learning_paths',
         rows,
         (r) => (r as { slug: string }).slug ?? '(missing slug)',
-        (r) => upsertLearningPath(db, r, opts),
+        (r) => upsertLearningPath(db, resolvePathImageUrls(r, imageBase), opts),
       );
     }
     case 'daily': {

@@ -21,3 +21,5 @@ export * from './learningPaths.js';
 export * from './dailyDiscoveries.js';
 export * from './pathCompletions.js';
 export * from './usersDeletionLog.js';
+export * from './leagueMemberships.js';
+export * from './leagueResolutions.js';

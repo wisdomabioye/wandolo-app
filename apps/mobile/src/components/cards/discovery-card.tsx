@@ -2,9 +2,9 @@
 // the daily discovery feed. Hero image + country name + tagline.
 // Per D-04 spec.
 
-import { Image } from 'expo-image';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
+import { AppImage as Image } from '../app-image';
 import { Card } from '../card';
 import { ExploredBadge } from '../explored-badge';
 import { Display3, Overline, Body } from '../typography';

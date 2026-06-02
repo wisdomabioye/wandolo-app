@@ -16,6 +16,7 @@ import countriesRoutes from './routes/countries/index.js';
 import progressRoutes from './routes/progress/index.js';
 import dailyRoutes from './routes/daily/index.js';
 import leaderboardRoutes from './routes/leaderboard/index.js';
+import leaguesRoutes from './routes/leagues/index.js';
 import pathsRoutes from './routes/paths/index.js';
 import usersRoutes from './routes/users/index.js';
 
@@ -71,6 +72,7 @@ export function buildServer(): FastifyInstance {
   server.register(dailyRoutes);
   server.register(usersRoutes);
   server.register(leaderboardRoutes);
+  server.register(leaguesRoutes);
   server.register(achievementsRoutes);
   server.register(pathsRoutes);
 

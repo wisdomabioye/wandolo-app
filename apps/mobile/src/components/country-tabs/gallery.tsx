@@ -2,7 +2,6 @@
 // viewer with caption + credit. Swipe support uses native ScrollView paging
 // to avoid a new gesture dep.
 
-import { Image } from 'expo-image';
 import { useState } from 'react';
 import {
   Dimensions,
@@ -14,6 +13,7 @@ import {
 import { useUnistyles } from 'react-native-unistyles';
 import { X } from 'lucide-react-native';
 import type { Country, GalleryImage } from '@wandolo/shared';
+import { AppImage as Image } from '../app-image';
 import { IconButton } from '../icon-button';
 import { Body, Caption } from '../typography';
 

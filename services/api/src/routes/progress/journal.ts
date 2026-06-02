@@ -40,6 +40,7 @@ import { trackEvent } from '../../services/analytics.js';
 import { buildCountryLookup } from '../../services/countryLookup.js';
 import { toCountrySummary } from '../../services/countrySummary.js';
 import { recordXpForLeaderboard } from '../../services/leaderboard.js';
+import { recordLeagueXp } from '../../services/leagues.js';
 
 const journalRoutes: FastifyPluginAsync = async (fastify) => {
   // ── POST /progress/journal ────────────────────────────────────────────
@@ -149,6 +150,12 @@ const journalRoutes: FastifyPluginAsync = async (fastify) => {
         recordXpForLeaderboard({
           userId,
           xpTotal: txOutcome.response.newXpTotal,
+          authProvider: req.user!.authProvider,
+        }),
+        // Leagues — true weekly XP (the +XP for a first-time save; 0 → no-op).
+        recordLeagueXp({
+          userId,
+          xpDelta: txOutcome.response.xpEarned,
           authProvider: req.user!.authProvider,
         }),
       ]);

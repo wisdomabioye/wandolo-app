@@ -1,10 +1,10 @@
 // FactCard — "Did You Know?" item used inside Country Overview.
 // Category overline + content body, optional title, optional illustrative image.
 
-import { Image } from 'expo-image';
 import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 import type { FactCategory } from '@wandolo/shared';
+import { AppImage as Image } from '../app-image';
 import { Card } from '../card';
 import { Body, Overline, Title3 } from '../typography';
 

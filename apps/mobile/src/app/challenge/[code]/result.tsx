@@ -18,6 +18,7 @@ import { ErrorState } from '@/components/error-state';
 import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
 import { ResultDots } from '@/components/result-dots';
 import { Skeleton } from '@/components/skeleton';
+import { StarRating } from '@/components/star-rating';
 import { Body, Display1, SerifMd, Title1 } from '@/components/typography';
 import {
   readChallengeResultFromCache,
@@ -132,6 +133,7 @@ export default function ChallengeResultScreen() {
           <Display1>
             {r.score}/{r.totalQuestions}
           </Display1>
+          <StarRating value={r.stars} size={36} />
           <SerifMd color={theme.colors.content.secondary}>{headline}</SerifMd>
           <Title1 color={theme.colors.feedback.warning.base}>
             +{formatNumber(r.xpEarned)} XP

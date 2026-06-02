@@ -1,14 +1,16 @@
-// E-09 — orchestration: upload a country's R2 images from a local staging dir.
+// E-09 — orchestration: upload R2 images (country + learning-path) from a local
+// staging dir.
 //
 // The author curates images into `<stagingDir>/<key>` mirroring the object keys
-// in the country YAML (the key-based image fields ARE the keys, e.g. the field
-// `heroImageUrl: countries/ng/hero.jpg` → file `<stagingDir>/countries/ng/hero.jpg`).
-// `uploader` is injected so this is unit-testable without live R2.
+// in the content (the key-based image fields ARE the keys, e.g. the field
+// `heroImageUrl: countries/ng/hero.jpg` → file `<stagingDir>/countries/ng/hero.jpg`,
+// and a path's `coverImageUrl: paths/world-tour/cover.jpg`). `uploader` is
+// injected so this is unit-testable without live R2.
 
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import type { CountryContent } from '@wandolo/shared';
-import { collectImageKeys, contentTypeForKey } from './refs.js';
+import { collectImageKeys, collectPathImageKeys, contentTypeForKey } from './refs.js';
 
 /** PUTs `body` to `key`. The real impl wraps `putObject`; tests pass a spy. */
 export type Uploader = (key: string, body: Uint8Array, contentType: string) => Promise<void>;
@@ -20,24 +22,48 @@ export interface UploadResult {
   missingLocal: string[];
 }
 
+/** Upload each key's staged file from `<stagingDir>/<key>`. Keys with no local
+ *  file are reported as `missingLocal` (the author still needs to stage them). */
+export async function uploadKeys(
+  keys: readonly string[],
+  stagingDir: string,
+  uploader: Uploader,
+): Promise<UploadResult> {
+  const uploaded: string[] = [];
+  const missingLocal: string[] = [];
+  for (const key of keys) {
+    const file = path.join(stagingDir, key);
+    let body: Buffer;
+    try {
+      body = await fs.readFile(file);
+    } catch (err) {
+      // Only a genuinely absent file is "missing local" (the author still needs
+      // to stage it). A staged-but-unreadable file (EACCES) or a directory at
+      // the key path (EISDIR) is a real fault — surface it rather than mask it.
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
+        missingLocal.push(key);
+        continue;
+      }
+      throw err;
+    }
+    await uploader(key, body, contentTypeForKey(key));
+    uploaded.push(key);
+  }
+  return { uploaded, missingLocal };
+}
+
 export async function uploadCountryImages(args: {
   country: CountryContent;
   stagingDir: string;
   uploader: Uploader;
 }): Promise<UploadResult> {
-  const uploaded: string[] = [];
-  const missingLocal: string[] = [];
-  for (const key of collectImageKeys(args.country)) {
-    const file = path.join(args.stagingDir, key);
-    let body: Buffer;
-    try {
-      body = await fs.readFile(file);
-    } catch {
-      missingLocal.push(key);
-      continue;
-    }
-    await args.uploader(key, body, contentTypeForKey(key));
-    uploaded.push(key);
-  }
-  return { uploaded, missingLocal };
+  return uploadKeys(collectImageKeys(args.country), args.stagingDir, args.uploader);
+}
+
+export async function uploadPathImages(args: {
+  path: { coverImageUrl?: string | null };
+  stagingDir: string;
+  uploader: Uploader;
+}): Promise<UploadResult> {
+  return uploadKeys(collectPathImageKeys(args.path), args.stagingDir, args.uploader);
 }

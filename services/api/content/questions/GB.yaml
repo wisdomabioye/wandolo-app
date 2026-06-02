@@ -1,0 +1,131 @@
+# United Kingdom — challenge questions. Difficulty balanced 5/5/5.
+
+countryCode: GB
+questions:
+  # ── Difficulty 1 ──
+  - slug: gb-capital
+    type: multiple_choice
+    difficulty: 1
+    question: What is the capital of the United Kingdom?
+    options: [Manchester, London, Edinburgh, Birmingham]
+    correctIndex: 1
+    explanation: London, on the River Thames, is the UK's capital and largest city.
+    isActive: true
+  - slug: gb-continent
+    type: multiple_choice
+    difficulty: 1
+    question: On which continent is the United Kingdom located?
+    options: [Europe, Asia, North America, Africa]
+    correctIndex: 0
+    explanation: The UK is an island nation off the north-west coast of mainland Europe.
+    isActive: true
+  - slug: gb-london-tf
+    type: true_false
+    difficulty: 1
+    question: London is the capital of the United Kingdom.
+    options: ['True', 'False']
+    correctIndex: 0
+    explanation: London has been the UK's capital for centuries.
+    isActive: true
+  - slug: gb-currency
+    type: multiple_choice
+    difficulty: 1
+    question: What is the currency of the United Kingdom?
+    options: [Euro, Pound sterling, Dollar, Krona]
+    correctIndex: 1
+    explanation: The UK kept the pound sterling (£) rather than adopting the euro.
+    isActive: true
+  - slug: gb-flag
+    type: flag_match
+    difficulty: 1
+    question: Which of these flags belongs to the United Kingdom?
+    options:
+      - https://flagcdn.com/au.svg
+      - https://flagcdn.com/gb.svg
+      - https://flagcdn.com/nz.svg
+      - https://flagcdn.com/us.svg
+    correctIndex: 1
+    explanation: The Union Jack combines the crosses of England, Scotland, and Ireland.
+    isActive: true
+  # ── Difficulty 2 ──
+  - slug: gb-shakespeare
+    type: multiple_choice
+    difficulty: 2
+    question: Which celebrated playwright was born in England?
+    options: [William Shakespeare, Molière, Miguel de Cervantes, Johann Goethe]
+    correctIndex: 0
+    explanation: Shakespeare, from Stratford-upon-Avon, is regarded as the greatest writer in English.
+    isActive: true
+  - slug: gb-four-nations
+    type: multiple_choice
+    difficulty: 2
+    question: The United Kingdom is made up of how many countries?
+    options: [One, Two, Four, Six]
+    correctIndex: 2
+    explanation: England, Scotland, Wales, and Northern Ireland.
+    isActive: true
+  - slug: gb-drive-left-tf
+    type: true_false
+    difficulty: 2
+    question: People in the United Kingdom drive on the left side of the road.
+    options: ['True', 'False']
+    correctIndex: 0
+    explanation: The UK is one of the countries that drives on the left.
+    isActive: true
+  - slug: gb-nations
+    type: multiple_choice
+    difficulty: 2
+    question: Which of these is one of the four nations of the UK?
+    options: [Ireland, Northern Ireland, Brittany, Catalonia]
+    correctIndex: 1
+    explanation: Northern Ireland is part of the UK; the Republic of Ireland is a separate country.
+    isActive: true
+  - slug: gb-stonehenge
+    type: multiple_choice
+    difficulty: 2
+    question: What is the famous prehistoric stone circle in England called?
+    options: [Stonehenge, Avebury, Carnac, The Colosseum]
+    correctIndex: 0
+    explanation: Stonehenge on Salisbury Plain is around 5,000 years old.
+    isActive: true
+  # ── Difficulty 3 ──
+  - slug: gb-tube
+    type: multiple_choice
+    difficulty: 3
+    question: The world's first underground railway opened in 1863 in which city?
+    options: [Paris, London, New York, Berlin]
+    correctIndex: 1
+    explanation: London's "Tube" was the world's first underground railway.
+    isActive: true
+  - slug: gb-big-ben
+    type: multiple_choice
+    difficulty: 3
+    question: The name "Big Ben" actually refers to what?
+    options: [The clock tower, The great bell, The Parliament building, The clock face]
+    correctIndex: 1
+    explanation: Big Ben is the great bell; the tower is officially the Elizabeth Tower.
+    isActive: true
+  - slug: gb-industrial
+    type: multiple_choice
+    difficulty: 3
+    question: The Industrial Revolution began in which country?
+    options: [Germany, United States, United Kingdom, France]
+    correctIndex: 2
+    explanation: Steam engines and factories first transformed Britain in the 1700s.
+    isActive: true
+  - slug: gb-penny-black
+    type: multiple_choice
+    difficulty: 3
+    question: The world's first adhesive postage stamp, issued in 1840, was called the?
+    options: [Penny Black, Penny Red, Blue Mauritius, Greenback]
+    correctIndex: 0
+    explanation: Because Britain issued the first stamp, UK stamps still omit the country's name.
+    isActive: true
+  - slug: gb-wimbledon
+    type: multiple_choice
+    difficulty: 3
+    question: Which tennis tournament, the world's oldest, is held in the UK?
+    options: [US Open, Wimbledon, Roland Garros, Australian Open]
+    correctIndex: 1
+    explanation: Wimbledon, founded in 1877, is the oldest tennis tournament in the world.
+    isActive: true

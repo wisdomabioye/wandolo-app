@@ -35,6 +35,8 @@ import {
 } from '../../services/cacheKeys.js';
 import { checkAndConsumeDailyExploration } from '../../services/dailyExploreLimit.js';
 import { recordXpForLeaderboard } from '../../services/leaderboard.js';
+import { starStatsForUser } from '../../services/challengeStars.js';
+import { recordLeagueXp } from '../../services/leagues.js';
 import { awardPathCompletions } from '../../services/pathCompletion.js';
 import { db } from '../../db/client.js';
 import { achievements } from '../../db/schema/achievements.js';
@@ -68,6 +70,11 @@ const exploreRoute: FastifyPluginAsync = async (fastify) => {
       if (!lookup) {
         throw new AppError('NOT_FOUND', `Country '${rawId}' not found.`);
       }
+
+      // Star stats for the achievement snapshot. Exploring doesn't change stars,
+      // but the snapshot must stay honest (a star achievement earned earlier is
+      // already unlocked; this just keeps the shape correct).
+      const starStats = await starStatsForUser(userId);
 
       const txOutcome = await db().transaction(async (tx) => {
         // 1. Resolve country.
@@ -176,6 +183,8 @@ const exploreRoute: FastifyPluginAsync = async (fastify) => {
           perfectScores: user.perfectScoresCount,
           streakDays: streak.streakDays,
           continentsTouched: newContinents,
+          totalStars: starStats.totalStars,
+          countriesMastered: starStats.countriesMastered,
         };
         const candidateAchievements = (await tx
           .select()
@@ -257,6 +266,12 @@ const exploreRoute: FastifyPluginAsync = async (fastify) => {
         recordXpForLeaderboard({
           userId,
           xpTotal: txOutcome.response.newXpTotal,
+          authProvider: req.user!.authProvider,
+        }),
+        // Leagues — true weekly XP (the delta earned by this exploration).
+        recordLeagueXp({
+          userId,
+          xpDelta: txOutcome.response.xpEarned,
           authProvider: req.user!.authProvider,
         }),
       ]);

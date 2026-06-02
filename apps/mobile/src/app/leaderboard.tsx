@@ -1,8 +1,9 @@
-// Leaderboard screen — J-04 + J-05. Global / Weekly tabs (Friends deferred
-// to V-05). Sticky "your rank" footer when caller isn't in the visible list.
+// Leaderboard screen — J-04 + J-05. Global all-time board (the weekly
+// competition is Leagues; Friends deferred to V-05). Sticky "your rank" footer
+// when caller isn't in the visible list.
 
 import { Stack, router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { FlatList, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
@@ -12,18 +13,11 @@ import { EmptyState } from '@/components/empty-state';
 import { EMPTY_STATE_PRESETS } from '@/components/empty-state-presets';
 import { ErrorState } from '@/components/error-state';
 import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
-import { SegmentedControl } from '@/components/segmented-control';
 import { Skeleton } from '@/components/skeleton';
 import { Body, Caption, Mono, Title3 } from '@/components/typography';
 import { useLeaderboard } from '@/query/hooks/useLeaderboard';
 import { useAuthStore } from '@/stores/auth';
 import { useSignInPromptStore } from '@/stores/signInPrompt';
-
-const TABS = [
-  { value: 'global', label: 'Global' },
-  { value: 'weekly', label: 'Weekly' },
-] as const;
-type TabValue = (typeof TABS)[number]['value'];
 
 const MEDAL_BY_RANK: Record<number, string> = {
   1: '🥇',
@@ -33,9 +27,8 @@ const MEDAL_BY_RANK: Record<number, string> = {
 
 export default function LeaderboardScreen() {
   const { theme } = useUnistyles();
-  const [scope, setScope] = useState<TabValue>('global');
   const user = useAuthStore((s) => s.user);
-  const { data, isLoading, isError, refetch } = useLeaderboard(scope, 20, Boolean(user));
+  const { data, isLoading, isError, refetch } = useLeaderboard('global', 20, Boolean(user));
 
   // Ambient: requesting an anonymous user sign in once per cooldown window
   // when they view the leaderboard — they'd otherwise see their entry
@@ -50,9 +43,6 @@ export default function LeaderboardScreen() {
       edges={['top']}
     >
       <Stack.Screen options={{ headerShown: true, title: 'Leaderboard' }} />
-      <View style={{ padding: theme.spacing.base, gap: theme.spacing.sm }}>
-        <SegmentedControl options={TABS} value={scope} onChange={setScope} />
-      </View>
 
       {isLoading ? (
         <View style={{ padding: theme.spacing.base, gap: theme.spacing.sm }}>

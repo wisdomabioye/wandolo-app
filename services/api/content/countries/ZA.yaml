@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=./_schema.json
+#
+# South Africa — V1. Stats from REST Countries v3.1 + World Bank SP.POP.TOTL
+# (2023). NOTE: SA has three capitals (Pretoria executive / Cape Town
+# legislative / Bloemfontein judicial) and 11 official languages — captured in
+# facts; the `capital` field lists the administrative seat. flag is flagcdn.
+
+code: ZA
+code3: ZAF
+name: South Africa
+officialName: Republic of South Africa
+tagline: A "rainbow nation" of eleven languages and three capitals — where two oceans meet, lions roam, and the past was rewritten without a war.
+continent: Africa
+region: Southern Africa
+capital: Pretoria
+population: 60400000
+areaKm2: 1221037
+flagUrl: https://flagcdn.com/za.svg
+heroImageUrl: countries/za/hero.jpg
+mapImageUrl: countries/za/map.png
+difficultyLevel: 2
+
+languages:
+  - English
+  - Zulu
+  - Xhosa
+  - Afrikaans
+currencies:
+  - code: ZAR
+    name: South African rand
+    symbol: "R"
+timezones:
+  - "UTC+02:00"
+
+facts:
+  - id: za-his-1
+    title: A country with three capitals
+    content: South Africa splits its government across three cities — Pretoria (executive), Cape Town (legislative), and Bloemfontein (judicial).
+    category: history
+  - id: za-cul-1
+    title: Eleven official languages
+    content: South Africa recognises eleven official languages — from Zulu and Xhosa to Afrikaans and English — among the most of any nation, with sign language added in 2023.
+    category: culture
+  - id: za-his-2
+    title: The first human heart transplant
+    content: In 1967, surgeon Christiaan Barnard performed the world's first successful human heart transplant in Cape Town.
+    category: history
+  - id: za-geo-1
+    title: Where two oceans meet
+    content: At Cape Agulhas, the southern tip of Africa, the warm Indian Ocean meets the cold Atlantic.
+    category: geography
+  - id: za-his-3
+    title: A peaceful revolution
+    content: After decades of apartheid, South Africa held its first democratic election in 1994 and made Nelson Mandela its president — a transition achieved without civil war.
+    category: history
+  - id: za-nat-1
+    title: The Big Five await
+    content: Kruger National Park, one of Africa's great game reserves, is home to lions, leopards, rhinos, elephants, and buffalo — the famous "Big Five."
+    category: nature
+    imageUrl: countries/za/fact-kruger.jpg
+  - id: za-geo-2
+    title: A mountain flat as a table
+    content: Cape Town's Table Mountain, with its sheer flat summit often draped in cloud, is one of the New Seven Wonders of Nature.
+    category: geography
+    imageUrl: countries/za/fact-table-mountain.jpg
+  - id: za-nat-2
+    title: Penguins on an African beach
+    content: A colony of African penguins waddles along Boulders Beach near Cape Town — an unexpected sight on a warm African coast.
+    category: nature
+  - id: za-eco-1
+    title: The deepest place humans work
+    content: South Africa's gold mines plunge nearly four kilometres underground — the deepest places on Earth that people go to work.
+    category: economy
+  - id: za-cul-2
+    title: The sound that took over the world
+    content: Amapiano, a hypnotic blend of house and jazz born in South Africa's townships, has become one of the planet's fastest-spreading music genres.
+    category: culture
+
+culture:
+  cuisine:
+    - The braai — South Africa's beloved barbecue
+    - Biltong, air-dried spiced meat
+    - Bobotie, a spiced minced-meat bake with custard topping
+    - Bunny chow, a hollowed loaf filled with curry
+  traditions:
+    - Braai culture, a national pastime with its own public holiday
+    - Zulu and Xhosa ceremonies, dress, and beadwork
+    - The "rainbow nation" ideal of unity in diversity
+    - Ubuntu — the philosophy of shared humanity
+  music:
+    - Amapiano
+    - Kwaito
+    - Isicathamiya choral singing
+    - Jazz
+  landmarks:
+    - name: Table Mountain
+      description: The flat-topped mountain towering over Cape Town, reached by cableway or a steep hike.
+      imageUrl: countries/za/landmark-table-mountain.jpg
+    - name: Kruger National Park
+      description: One of Africa's largest game reserves, famed for Big Five safaris across the lowveld.
+      imageUrl: countries/za/landmark-kruger.jpg
+    - name: Cape of Good Hope
+      description: The dramatic rocky headland near the south-western tip of Africa, long feared by sailors.
+      imageUrl: countries/za/landmark-cape-of-good-hope.jpg
+
+gallery:
+  - url: countries/za/gallery-1.jpg
+    caption: Table Mountain rising behind the city of Cape Town.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/za/gallery-2.jpg
+    caption: A lion surveying the savannah in Kruger National Park.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/za/gallery-3.jpg
+    caption: African penguins gathered on the sand at Boulders Beach.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/za/gallery-4.jpg
+    caption: Waves crashing against the cliffs of the Cape of Good Hope.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/za/gallery-5.jpg
+    caption: A smoking braai loaded with boerewors and chops.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/za/gallery-6.jpg
+    caption: The jagged peaks of the Drakensberg under a dramatic sky.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/za/gallery-7.jpg
+    caption: Colourful Ndebele houses painted in bold geometric patterns.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/za/gallery-8.jpg
+    caption: Vineyards stretching across the Cape Winelands near Stellenbosch.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/za/gallery-9.jpg
+    caption: The colourful houses of Cape Town's Bo-Kaap quarter.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+
+whyVisit:
+  - Track the Big Five through Kruger, then ride the cableway up Table Mountain.
+  - Meet penguins on a Cape beach and stand where the Atlantic and Indian oceans collide.
+  - Taste the Winelands, feel the history of Robben Island, and dance to amapiano where it began.
+
+etiquetteTip: With eleven languages and many cultures, a friendly greeting in any of them is appreciated — and an invitation to a braai is a genuine gesture of friendship, so accept warmly.

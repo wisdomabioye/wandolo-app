@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import type { CountryContent } from '@wandolo/shared';
 import {
   collectImageKeys,
+  collectPathImageKeys,
   contentTypeForKey,
   isExternalUrl,
   resolveCountryImageUrls,
   resolveImageUrl,
+  resolvePathImageUrls,
 } from './refs.js';
 
 const BASE = 'https://cdn.wandolo.com';
@@ -88,6 +90,9 @@ describe('resolveImageUrl', () => {
   it('leaves a key relative when no base is configured', () => {
     expect(resolveImageUrl('countries/ng/hero.jpg', '')).toBe('countries/ng/hero.jpg');
   });
+  it('passes an empty value through rather than synthesising a bare `${base}/`', () => {
+    expect(resolveImageUrl('', BASE)).toBe('');
+  });
 });
 
 describe('collectImageKeys', () => {
@@ -133,5 +138,48 @@ describe('resolveCountryImageUrls', () => {
   it('returns non-object input unchanged', () => {
     expect(resolveCountryImageUrls(null, BASE)).toBeNull();
     expect(resolveCountryImageUrls('x', BASE)).toBe('x');
+  });
+});
+
+describe('collectPathImageKeys', () => {
+  it('returns the cover key when it is a key (not an external URL)', () => {
+    expect(collectPathImageKeys({ coverImageUrl: 'paths/world-tour/cover.jpg' })).toEqual([
+      'paths/world-tour/cover.jpg',
+    ]);
+  });
+  it('excludes an external cover URL', () => {
+    expect(collectPathImageKeys({ coverImageUrl: 'https://cdn.example.com/cover.jpg' })).toEqual([]);
+  });
+  it('returns nothing for an absent or empty cover', () => {
+    expect(collectPathImageKeys({})).toEqual([]);
+    expect(collectPathImageKeys({ coverImageUrl: null })).toEqual([]);
+    expect(collectPathImageKeys({ coverImageUrl: '' })).toEqual([]);
+  });
+});
+
+describe('resolvePathImageUrls', () => {
+  it('resolves a key-based cover to a full URL', () => {
+    const resolved = resolvePathImageUrls({ coverImageUrl: 'paths/world-tour/cover.jpg' }, BASE) as {
+      coverImageUrl: string;
+    };
+    expect(resolved.coverImageUrl).toBe(`${BASE}/paths/world-tour/cover.jpg`);
+  });
+  it('leaves an external cover untouched', () => {
+    const resolved = resolvePathImageUrls(
+      { coverImageUrl: 'https://cdn.example.com/cover.jpg' },
+      BASE,
+    ) as { coverImageUrl: string };
+    expect(resolved.coverImageUrl).toBe('https://cdn.example.com/cover.jpg');
+  });
+  it('leaves the key relative when the base is empty, and returns non-object input unchanged', () => {
+    const resolved = resolvePathImageUrls({ coverImageUrl: 'paths/world-tour/cover.jpg' }, '') as {
+      coverImageUrl: string;
+    };
+    expect(resolved.coverImageUrl).toBe('paths/world-tour/cover.jpg');
+    expect(resolvePathImageUrls(null, BASE)).toBeNull();
+  });
+  it('leaves an empty cover empty rather than building a bare `${base}/`', () => {
+    const resolved = resolvePathImageUrls({ coverImageUrl: '' }, BASE) as { coverImageUrl: string };
+    expect(resolved.coverImageUrl).toBe('');
   });
 });

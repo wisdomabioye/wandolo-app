@@ -1,0 +1,131 @@
+# New Zealand — challenge questions. Difficulty balanced 5/5/5.
+
+countryCode: NZ
+questions:
+  # ── Difficulty 1 ──
+  - slug: nz-capital
+    type: multiple_choice
+    difficulty: 1
+    question: What is the capital of New Zealand?
+    options: [Auckland, Wellington, Christchurch, Hamilton]
+    correctIndex: 1
+    explanation: Wellington is the capital; Auckland is the largest city.
+    isActive: true
+  - slug: nz-continent
+    type: multiple_choice
+    difficulty: 1
+    question: New Zealand is part of which region of the world?
+    options: [Oceania, Asia, Antarctica, Europe]
+    correctIndex: 0
+    explanation: New Zealand sits in the south-west Pacific, part of Oceania.
+    isActive: true
+  - slug: nz-sheep-tf
+    type: true_false
+    difficulty: 1
+    question: New Zealand has more sheep than people.
+    options: ['True', 'False']
+    correctIndex: 0
+    explanation: There are roughly five sheep for every New Zealander.
+    isActive: true
+  - slug: nz-currency
+    type: multiple_choice
+    difficulty: 1
+    question: What is the currency of New Zealand?
+    options: [New Zealand dollar, Pound, Euro, Rand]
+    correctIndex: 0
+    explanation: The New Zealand dollar is nicknamed the "Kiwi."
+    isActive: true
+  - slug: nz-flag
+    type: flag_match
+    difficulty: 1
+    question: Which of these flags belongs to New Zealand?
+    options:
+      - https://flagcdn.com/au.svg
+      - https://flagcdn.com/nz.svg
+      - https://flagcdn.com/gb.svg
+      - https://flagcdn.com/fj.svg
+    correctIndex: 1
+    explanation: New Zealand's flag has the Union Jack and four red Southern Cross stars (Australia's stars are white, and it has six).
+    isActive: true
+  # ── Difficulty 2 ──
+  - slug: nz-maori
+    type: multiple_choice
+    difficulty: 2
+    question: What are the indigenous people of New Zealand called?
+    options: [Aboriginals, Māori, Inuit, Sami]
+    correctIndex: 1
+    explanation: The Māori are New Zealand's indigenous Polynesian people.
+    isActive: true
+  - slug: nz-lotr
+    type: multiple_choice
+    difficulty: 2
+    question: Which epic film trilogy was famously filmed in New Zealand?
+    options: [Star Wars, The Lord of the Rings, Harry Potter, Pirates of the Caribbean]
+    correctIndex: 1
+    explanation: Its landscapes became Middle-earth — and you can visit the Hobbiton set.
+    isActive: true
+  - slug: nz-kiwi-tf
+    type: true_false
+    difficulty: 2
+    question: The kiwi is a flightless bird native to New Zealand.
+    options: ['True', 'False']
+    correctIndex: 0
+    explanation: The kiwi gives New Zealanders their nickname, "Kiwis."
+    isActive: true
+  - slug: nz-haka
+    type: multiple_choice
+    difficulty: 2
+    question: New Zealand's rugby team famously performs which ceremonial dance?
+    options: [The haka, The tango, The hula, Flamenco]
+    correctIndex: 0
+    explanation: The All Blacks perform the Māori haka before each match.
+    isActive: true
+  - slug: nz-islands
+    type: multiple_choice
+    difficulty: 2
+    question: New Zealand's two main landmasses are the North Island and the?
+    options: [East Island, South Island, West Island, Great Island]
+    correctIndex: 1
+    explanation: The South Island holds the Southern Alps and the fiords.
+    isActive: true
+  # ── Difficulty 3 ──
+  - slug: nz-women-vote
+    type: multiple_choice
+    difficulty: 3
+    question: In 1893, New Zealand became the first country in the world to do what?
+    options: [Abolish slavery, Give women the right to vote, Land on the Moon, Ban cars]
+    correctIndex: 1
+    explanation: It was the first self-governing nation to grant women's suffrage.
+    isActive: true
+  - slug: nz-aotearoa
+    type: multiple_choice
+    difficulty: 3
+    question: What is New Zealand's Māori name?
+    options: [Aotearoa, Sápmi, Nunavut, Rapa Nui]
+    correctIndex: 0
+    explanation: Aotearoa is often translated as "land of the long white cloud."
+    isActive: true
+  - slug: nz-bungee
+    type: multiple_choice
+    difficulty: 3
+    question: Which adventure sport was launched commercially in Queenstown, New Zealand?
+    options: [Skydiving, Bungee jumping, Surfing, Skateboarding]
+    correctIndex: 1
+    explanation: Commercial bungee jumping began near Queenstown in the late 1980s.
+    isActive: true
+  - slug: nz-snakes
+    type: multiple_choice
+    difficulty: 3
+    question: New Zealand famously has no native species of which animal?
+    options: [Snakes, Birds, Fish, Insects]
+    correctIndex: 0
+    explanation: Its isolation left it without native snakes — and full of unique flightless birds.
+    isActive: true
+  - slug: nz-sunrise
+    type: multiple_choice
+    difficulty: 3
+    question: New Zealand is one of the first countries on Earth to do what each day?
+    options: [See the sunrise, See the sunset, Reach midnight, Reach noon]
+    correctIndex: 0
+    explanation: Sitting just west of the International Date Line, it greets the new day early.
+    isActive: true

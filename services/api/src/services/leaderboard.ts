@@ -1,10 +1,13 @@
 // J-01 — Leaderboard service (Redis sorted sets).
 //
-// Two boards: `leaderboard:global` and `leaderboard:weekly:{ISO-year-week}`.
-// Members are user IDs; scores are `users.xpTotal`.
+// ONE board: `leaderboard:global` — all-time, scored by `users.xpTotal`. The
+// weekly competition is Leagues (cohort-based, true weekly XP, DB-backed), so a
+// flat weekly board was retired (it was redundant with leagues, mislabeled —
+// it scored by lifetime XP — and leaked a never-expiring Redis key per week).
+// `LeaderboardScope` stays an enum for future scopes (friends/continental, J-02).
 //
 // Writes are fire-and-forget per call site (best-effort): if Redis is down
-// the boards drift slightly but the mutating tx still succeeds. Reads
+// the board drifts slightly but the mutating tx still succeeds. Reads
 // gracefully return empty when Redis is unavailable.
 //
 // Anonymous users are excluded at write time so the public board never
@@ -18,48 +21,35 @@ import {
 
 export const LEADERBOARD_GLOBAL_KEY = 'leaderboard:global';
 
-/** ISO-week key per `2026-W21` style — stable across timezones. */
-export function weeklyLeaderboardKey(d: Date = new Date()): string {
-  const { year, week } = isoYearWeek(d);
-  return `leaderboard:weekly:${year}-${week.toString().padStart(2, '0')}`;
-}
-
-export function keyFor(scope: LeaderboardScope, now: Date = new Date()): string {
-  return scope === 'weekly' ? weeklyLeaderboardKey(now) : LEADERBOARD_GLOBAL_KEY;
+export function keyFor(scope: LeaderboardScope): string {
+  switch (scope) {
+    case 'global':
+      return LEADERBOARD_GLOBAL_KEY;
+  }
 }
 
 export interface LeaderboardWriteInput {
   userId: string;
   xpTotal: number;
   authProvider: string;
-  now?: Date;
 }
 
-/** Update both boards. No-ops for anonymous users and when Redis is unset. */
+/** Update the global board. No-ops for anonymous users and when Redis is unset. */
 export async function recordXpForLeaderboard(input: LeaderboardWriteInput): Promise<void> {
   if (input.authProvider === ANONYMOUS_PROVIDER) return;
   if (!process.env.REDIS_URL) return;
-  const now = input.now ?? new Date();
   try {
-    const client = redis();
-    await Promise.all([
-      client.zadd(LEADERBOARD_GLOBAL_KEY, input.xpTotal, input.userId),
-      client.zadd(weeklyLeaderboardKey(now), input.xpTotal, input.userId),
-    ]);
+    await redis().zadd(LEADERBOARD_GLOBAL_KEY, input.xpTotal, input.userId);
   } catch {
     // Best-effort. Read path treats missing entries as "not on board yet".
   }
 }
 
-/** Remove user from both boards. Used by F-13 DELETE /users/me. */
+/** Remove user from the global board. Used by F-13 DELETE /users/me. */
 export async function removeFromLeaderboard(userId: string): Promise<void> {
   if (!process.env.REDIS_URL) return;
   try {
-    const client = redis();
-    await Promise.all([
-      client.zrem(LEADERBOARD_GLOBAL_KEY, userId),
-      client.zrem(weeklyLeaderboardKey(), userId),
-    ]);
+    await redis().zrem(LEADERBOARD_GLOBAL_KEY, userId);
   } catch {
     // Best-effort.
   }

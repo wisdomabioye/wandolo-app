@@ -68,7 +68,11 @@ function ToastItem({ toast }: { toast: Toast }) {
         }}
       >
         <Icon size={18} color={palette.fg} strokeWidth={2.5} />
-        <Body color={palette.fg}>{toast.message}</Body>
+        {/* Single row: shrink + clip so a long message (level-up text, an
+            achievement title) never wraps to a second line. */}
+        <Body color={palette.fg} numberOfLines={1} style={{ flexShrink: 1 }}>
+          {toast.message}
+        </Body>
       </View>
     </Pressable>
   );

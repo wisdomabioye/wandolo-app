@@ -1,0 +1,137 @@
+# yaml-language-server: $schema=./_schema.json
+#
+# New Zealand — V1. Stats from REST Countries v3.1 + World Bank SP.POP.TOTL
+# (2023). Images are R2 object keys (see NG.yaml header); flag is flagcdn.
+
+code: NZ
+code3: NZL
+name: New Zealand
+officialName: New Zealand
+tagline: A wild green corner at the bottom of the world — Middle-earth made real, where Māori culture runs deep and the sheep outnumber the people.
+continent: Oceania
+region: Australia and New Zealand
+capital: Wellington
+population: 5200000
+areaKm2: 270467
+flagUrl: https://flagcdn.com/nz.svg
+heroImageUrl: countries/nz/hero.jpg
+mapImageUrl: countries/nz/map.png
+difficultyLevel: 2
+
+languages:
+  - English
+  - Māori
+  - New Zealand Sign Language
+currencies:
+  - code: NZD
+    name: New Zealand dollar
+    symbol: "$"
+timezones:
+  - "UTC+12:00"
+
+facts:
+  - id: nz-geo-1
+    title: Where the day begins
+    content: Sitting just west of the International Date Line, New Zealand is among the first places on Earth to greet each new day's sunrise.
+    category: geography
+  - id: nz-nat-1
+    title: More sheep than people
+    content: New Zealand has long had far more sheep than people — roughly five sheep for every person — a legacy of its vast green pastures.
+    category: nature
+  - id: nz-cul-1
+    title: The home of the haka
+    content: The Māori, New Zealand's indigenous Polynesian people, gave the world the haka — the thunderous ceremonial dance famously performed by the All Blacks.
+    category: culture
+    imageUrl: countries/nz/fact-haka.jpg
+  - id: nz-his-1
+    title: First to let women vote
+    content: In 1893, New Zealand became the first self-governing country in the world to grant women the right to vote.
+    category: history
+  - id: nz-cul-2
+    title: Middle-earth on film
+    content: The "Lord of the Rings" and "Hobbit" films were shot across New Zealand's dramatic landscapes — and you can still visit the Hobbiton movie set.
+    category: culture
+    imageUrl: countries/nz/fact-hobbiton.jpg
+  - id: nz-nat-2
+    title: A land without snakes
+    content: New Zealand has no native snakes and almost no dangerous wildlife — its isolation let unique flightless birds, like the kiwi, evolve instead.
+    category: nature
+  - id: nz-cul-3
+    title: A nation named for a bird
+    content: 'The kiwi — a shy, flightless national bird — gives New Zealanders their own affectionate nickname: "Kiwis."'
+    category: culture
+  - id: nz-tri-1
+    title: The birthplace of the bungee
+    content: Commercial bungee jumping was launched in Queenstown in the late 1980s — helping crown New Zealand the adventure-sports capital of the world.
+    category: trivia
+  - id: nz-geo-2
+    title: Two islands, endless drama
+    content: New Zealand's two main islands pack in fiords, glaciers, volcanoes, and geysers — from steaming Rotorua to the cliffs of Milford Sound.
+    category: geography
+  - id: nz-cul-4
+    title: Two names, one country
+    content: In the Māori language, New Zealand is "Aotearoa" — often translated as the "land of the long white cloud."
+    category: culture
+
+culture:
+  cuisine:
+    - Hangi — food slow-cooked in an earth oven
+    - Pavlova, a meringue dessert piled with fruit
+    - Fish and chips by the sea
+    - Lamb and fresh kiwifruit
+  traditions:
+    - The haka and Māori marae customs
+    - A national devotion to rugby
+    - The great outdoors and adventure sports
+    - Waitangi Day, marking the founding treaty
+  music:
+    - Māori waiata and kapa haka
+    - Indie and pop
+    - Folk and singer-songwriter
+    - Pasifika rhythms
+  landmarks:
+    - name: Milford Sound
+      description: A breathtaking fiord of sheer cliffs and waterfalls in the south-west, often called the eighth wonder of the world.
+      imageUrl: countries/nz/landmark-milford-sound.jpg
+    - name: Hobbiton
+      description: The lush, hobbit-holed movie set near Matamata, preserved from the Middle-earth films.
+      imageUrl: countries/nz/landmark-hobbiton.jpg
+    - name: Aoraki / Mount Cook
+      description: New Zealand's highest peak, a glacier-clad giant at the heart of the Southern Alps.
+      imageUrl: countries/nz/landmark-mount-cook.jpg
+
+gallery:
+  - url: countries/nz/gallery-1.jpg
+    caption: Mitre Peak rising sheer from the water at Milford Sound.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/nz/gallery-2.jpg
+    caption: The green, round-doored hobbit holes of Hobbiton.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/nz/gallery-3.jpg
+    caption: Rugby players performing the haka before a match.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/nz/gallery-4.jpg
+    caption: Snow-capped Aoraki / Mount Cook above a glacial lake.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/nz/gallery-5.jpg
+    caption: A geyser erupting amid the geothermal pools of Rotorua.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/nz/gallery-6.jpg
+    caption: A flightless kiwi bird foraging on the forest floor.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/nz/gallery-7.jpg
+    caption: A bungee jumper leaping from a gorge bridge near Queenstown.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/nz/gallery-8.jpg
+    caption: A flock of sheep grazing rolling emerald-green hills.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/nz/gallery-9.jpg
+    caption: An intricately carved Māori meeting house (wharenui).
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+
+whyVisit:
+  - Cruise the cliffs and waterfalls of Milford Sound and wander the green lanes of Hobbiton.
+  - Throw yourself off a bridge in Queenstown, then soak in the geothermal pools of Rotorua.
+  - Learn the haka, hike beneath Aoraki / Mount Cook, and meet the proud Māori heart of Aotearoa.
+
+etiquetteTip: New Zealanders ("Kiwis") are friendly, modest, and informal — boastfulness falls flat. Treat Māori customs with respect — a hongi (pressing noses) is a traditional greeting, and remove your shoes before entering a marae.

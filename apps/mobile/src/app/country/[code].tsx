@@ -11,11 +11,12 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Image } from 'expo-image';
+import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useUnistyles } from 'react-native-unistyles';
 import { formatNumber } from '@wandolo/shared';
 import { Heart } from 'lucide-react-native';
+import { AppImage as Image } from '@/components/app-image';
 import { ApiError } from '@/auth/api';
 import { Button } from '@/components/button';
 import { ConfirmModal } from '@/components/confirm-modal';
@@ -206,18 +207,25 @@ export default function CountryScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.surface.background }}>
+      {/* Hero is full-bleed under the status bar → force light icons + a white
+          back button so they stay legible over the photo. The top scrim in
+          <Hero> guarantees contrast regardless of the image. */}
+      <StatusBar style="light" />
       <Stack.Screen
         options={{
           headerShown: true,
           title: '',
           headerTransparent: true,
+          headerTintColor: '#FFFFFF',
           headerRight: () => (
             <IconButton
               accessibilityLabel={isSaved ? 'Remove from journal' : 'Save to journal'}
-              icon={({ size, color }) => (
+              icon={({ size }) => (
                 <Heart
                   size={size}
-                  color={isSaved ? theme.colors.feedback.danger.base : color}
+                  // White over the hero photo (matches the white back button);
+                  // danger-red once saved.
+                  color={isSaved ? theme.colors.feedback.danger.base : '#FFFFFF'}
                   fill={isSaved ? theme.colors.feedback.danger.base : 'transparent'}
                 />
               )}
@@ -324,6 +332,12 @@ function Hero({ name, tagline, heroImageUrl, explored }: HeroProps) {
       ) : (
         <View style={{ flex: 1, backgroundColor: theme.colors.surface.inset }} />
       )}
+      {/* Top scrim — keeps the status-bar icons + back button legible over the
+          photo (the hero sits under the system bar in edge-to-edge). */}
+      <LinearGradient
+        colors={['rgba(0,0,0,0.45)', 'transparent']}
+        style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '40%' }}
+      />
       <LinearGradient
         colors={['transparent', 'rgba(0,0,0,0.55)']}
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '60%' }}

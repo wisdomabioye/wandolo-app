@@ -3,7 +3,7 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { CountryContent } from '@wandolo/shared';
-import { uploadCountryImages } from './run.js';
+import { uploadCountryImages, uploadKeys, uploadPathImages } from './run.js';
 
 function country(): CountryContent {
   return {
@@ -86,5 +86,88 @@ describe('uploadCountryImages', () => {
     expect(uploader).not.toHaveBeenCalled();
     expect(res.uploaded).toHaveLength(0);
     expect(res.missingLocal).toHaveLength(13); // all R2 images missing
+  });
+});
+
+describe('uploadKeys', () => {
+  it('uploads the keys with a staged file and reports the rest as missing', async () => {
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'wandolo-img-'));
+    await fs.mkdir(path.join(tmp, 'paths/world-tour'), { recursive: true });
+    await fs.writeFile(path.join(tmp, 'paths/world-tour/cover.jpg'), Buffer.from([7, 8, 9]));
+
+    const uploader = vi.fn(async () => {});
+    const res = await uploadKeys(
+      ['paths/world-tour/cover.jpg', 'paths/missing.png'],
+      tmp,
+      uploader,
+    );
+
+    expect(res.uploaded).toEqual(['paths/world-tour/cover.jpg']);
+    expect(res.missingLocal).toEqual(['paths/missing.png']);
+    expect(uploader).toHaveBeenCalledWith(
+      'paths/world-tour/cover.jpg',
+      expect.any(Buffer),
+      'image/jpeg',
+    );
+    expect(uploader).toHaveBeenCalledTimes(1);
+  });
+
+  it('is a no-op for an empty key list', async () => {
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'wandolo-img-'));
+    const uploader = vi.fn(async () => {});
+    const res = await uploadKeys([], tmp, uploader);
+    expect(uploader).not.toHaveBeenCalled();
+    expect(res.uploaded).toHaveLength(0);
+    expect(res.missingLocal).toHaveLength(0);
+  });
+
+  it('surfaces a non-ENOENT read fault instead of masking it as missing', async () => {
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'wandolo-img-'));
+    // A directory at the key path → readFile throws EISDIR: a real fault, not "missing".
+    await fs.mkdir(path.join(tmp, 'paths/world-tour/cover.jpg'), { recursive: true });
+    const uploader = vi.fn(async () => {});
+    await expect(uploadKeys(['paths/world-tour/cover.jpg'], tmp, uploader)).rejects.toMatchObject({
+      code: 'EISDIR',
+    });
+    expect(uploader).not.toHaveBeenCalled();
+  });
+});
+
+describe('uploadPathImages', () => {
+  it('uploads a staged cover and never considers an external cover URL', async () => {
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'wandolo-img-'));
+    await fs.mkdir(path.join(tmp, 'paths/world-tour'), { recursive: true });
+    await fs.writeFile(path.join(tmp, 'paths/world-tour/cover.jpg'), Buffer.from([1]));
+
+    const uploader = vi.fn(async () => {});
+    const staged = await uploadPathImages({
+      path: { coverImageUrl: 'paths/world-tour/cover.jpg' },
+      stagingDir: tmp,
+      uploader,
+    });
+    expect(staged.uploaded).toEqual(['paths/world-tour/cover.jpg']);
+    expect(staged.missingLocal).toHaveLength(0);
+
+    const external = await uploadPathImages({
+      path: { coverImageUrl: 'https://cdn.example.com/cover.jpg' },
+      stagingDir: tmp,
+      uploader,
+    });
+    expect(external.uploaded).toHaveLength(0);
+    expect(external.missingLocal).toHaveLength(0);
+    expect(uploader).toHaveBeenCalledTimes(1); // only the staged key
+  });
+
+  it('reports an unstaged cover key as missing', async () => {
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'wandolo-img-'));
+    const uploader = vi.fn(async () => {});
+    const res = await uploadPathImages({
+      path: { coverImageUrl: 'paths/world-tour/cover.jpg' },
+      stagingDir: tmp,
+      uploader,
+    });
+    expect(uploader).not.toHaveBeenCalled();
+    expect(res.uploaded).toHaveLength(0);
+    expect(res.missingLocal).toEqual(['paths/world-tour/cover.jpg']);
   });
 });

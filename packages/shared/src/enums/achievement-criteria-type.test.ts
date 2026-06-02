@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { ACHIEVEMENT_CRITERIA_TYPES } from './achievement-criteria-type';
 
 describe('ACHIEVEMENT_CRITERIA_TYPES', () => {
-  it('has exactly 7 types per B.md §B-05', () => {
-    expect(ACHIEVEMENT_CRITERIA_TYPES).toHaveLength(7);
+  it('has exactly 9 types (B.md §B-05 + star-collection)', () => {
+    expect(ACHIEVEMENT_CRITERIA_TYPES).toHaveLength(9);
   });
 
   it('contains all V1-used criteria types', () => {
@@ -23,6 +23,11 @@ describe('ACHIEVEMENT_CRITERIA_TYPES', () => {
   it('contains V2 candidates (continent_complete, custom)', () => {
     expect(ACHIEVEMENT_CRITERIA_TYPES).toContain('continent_complete');
     expect(ACHIEVEMENT_CRITERIA_TYPES).toContain('custom');
+  });
+
+  it('contains the star-collection types', () => {
+    expect(ACHIEVEMENT_CRITERIA_TYPES).toContain('stars_earned');
+    expect(ACHIEVEMENT_CRITERIA_TYPES).toContain('countries_mastered');
   });
 
   it('has no duplicates', () => {

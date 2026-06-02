@@ -24,24 +24,25 @@ const leaderboardRoutes: FastifyPluginAsync = async (fastify) => {
       const userIds = ranked.map((r) => r.userId);
       const rows = userIds.length > 0
         ? await db()
-            .select({ id: users.id, displayName: users.displayName, email: users.email })
+            .select({ id: users.id, displayName: users.displayName, deletedAt: users.deletedAt })
             .from(users)
             .where(inArray(users.id, userIds))
         : [];
-      const byId = new Map(rows.map((r) => [r.id, r]));
-      const entries: LeaderboardEntry[] = ranked.map((r, i) => {
-        const row = byId.get(r.userId);
-        return {
+      // Only LIVE users appear: soft-deleted (deletedAt set) and absent/hard-
+      // deleted accounts are dropped, in case a best-effort Redis removal on
+      // DELETE /users/me ever failed (defense-in-depth — the rank is Redis-driven).
+      const liveById = new Map(rows.filter((r) => r.deletedAt === null).map((r) => [r.id, r]));
+      const entries: LeaderboardEntry[] = ranked
+        .filter((r) => liveById.has(r.userId))
+        .map((r, i) => ({
           rank: i + 1,
           userId: r.userId,
           // Fall back to a stable, anonymous-friendly handle if no display
           // name was ever set. `Explorer #abcd1234` keeps the board readable
           // without leaking email/id surface area.
-          displayName:
-            row?.displayName?.trim() || `Explorer #${r.userId.slice(0, 8)}`,
+          displayName: liveById.get(r.userId)!.displayName?.trim() || `Explorer #${r.userId.slice(0, 8)}`,
           xpTotal: r.xpTotal,
-        };
-      });
+        }));
 
       const userId = req.user!.id;
       const callerRank = await rankFor(scope, userId);

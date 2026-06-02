@@ -7,6 +7,7 @@ export * from './country-summary';
 export * from './daily';
 export * from './envelope';
 export * from './leaderboard';
+export * from './leagues';
 export * from './pagination';
 export * from './paths';
 export * from './progress';

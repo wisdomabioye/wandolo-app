@@ -16,6 +16,7 @@ const CHALLENGE_RESULTS_KEY = ['progress', 'challenge-results'] as const;
 const CHALLENGE_PREFIX = ['challenge'] as const;
 const JOURNAL_LIST_PREFIX = ['progress', 'journal', 'list'] as const;
 const LEADERBOARD_PREFIX = ['leaderboard'] as const;
+const LEAGUE_ME_KEY = ['leagues', 'me'] as const;
 const PATHS_PREFIX = ['paths'] as const;
 const ACHIEVEMENTS_LIST_KEY = ['achievements', 'list'] as const;
 
@@ -43,6 +44,9 @@ export const queryKeys = {
     prefix: () => LEADERBOARD_PREFIX,
     list: (scope: LeaderboardScope, limit = 20) =>
       [...LEADERBOARD_PREFIX, scope, limit] as const,
+  },
+  leagues: {
+    me: () => LEAGUE_ME_KEY,
   },
   paths: {
     prefix: () => PATHS_PREFIX,

@@ -1,4 +1,4 @@
-// Per build-stages/B.md §B-05 — 7 criteria types covering all V1 achievements
+// Per build-stages/B.md §B-05 — 9 criteria types covering all V1 achievements
 // (A1-A10) plus V2 candidates from 07-GAMIFICATION.md §V2+ Ideas.
 //
 // Drift resolution: arch doc lists `xp_total` instead of `continents_touched`.
@@ -12,6 +12,10 @@ export const ACHIEVEMENT_CRITERIA_TYPES = [
   'streak_days',
   'continents_touched',
   'continent_complete',
+  // Star-collection (gamification deepening): total best-stars earned across
+  // countries, and count of countries 3-starred ("mastered").
+  'stars_earned',
+  'countries_mastered',
   'custom',
 ] as const;
 

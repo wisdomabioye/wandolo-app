@@ -1,0 +1,139 @@
+# Australia — challenge questions. Difficulty balanced 5/5/5.
+
+countryCode: AU
+questions:
+  # ── Difficulty 1 ──
+  - slug: au-capital
+    type: multiple_choice
+    difficulty: 1
+    question: What is the capital of Australia?
+    options: [Sydney, Canberra, Melbourne, Perth]
+    correctIndex: 1
+    explanation: Canberra was purpose-built as the capital — a compromise between rivals Sydney and Melbourne.
+    isActive: true
+  - slug: au-continent
+    type: multiple_choice
+    difficulty: 1
+    question: Australia is part of which continent?
+    options: [Asia, Oceania, Antarctica, Africa]
+    correctIndex: 1
+    explanation: Australia anchors Oceania and is the only country to occupy a whole continent.
+    isActive: true
+  - slug: au-kangaroo-tf
+    type: true_false
+    difficulty: 1
+    question: Kangaroos are native to Australia.
+    options: ['True', 'False']
+    correctIndex: 0
+    explanation: Kangaroos are found in the wild only in Australia — and they outnumber its people.
+    isActive: true
+  - slug: au-currency
+    type: multiple_choice
+    difficulty: 1
+    question: What is the currency of Australia?
+    options: [Pound, Australian dollar, Euro, Rand]
+    correctIndex: 1
+    explanation: The Australian dollar ($) replaced the Australian pound in 1966.
+    isActive: true
+  - slug: au-flag
+    type: flag_match
+    difficulty: 1
+    question: Which of these flags belongs to Australia?
+    options:
+      - https://flagcdn.com/nz.svg
+      - https://flagcdn.com/gb.svg
+      - https://flagcdn.com/au.svg
+      - https://flagcdn.com/us.svg
+    correctIndex: 2
+    explanation: Australia's flag carries the Union Jack, a large Commonwealth Star, and the Southern Cross (with white stars — New Zealand's are red).
+    isActive: true
+  # ── Difficulty 2 ──
+  - slug: au-language
+    type: multiple_choice
+    difficulty: 2
+    question: What is the main language spoken in Australia?
+    options: [French, English, Spanish, Mandarin]
+    correctIndex: 1
+    explanation: English is the de facto national language of Australia.
+    isActive: true
+  - slug: au-reef
+    type: multiple_choice
+    difficulty: 2
+    question: Which is the world's largest coral reef, found off Australia?
+    options: [Maldives Reef, Great Barrier Reef, Belize Reef, Red Sea Reef]
+    correctIndex: 1
+    explanation: The Great Barrier Reef stretches over 2,300 km and is visible from space.
+    isActive: true
+  - slug: au-sydney-not-capital
+    type: true_false
+    difficulty: 2
+    question: Sydney is the capital of Australia.
+    options: ['True', 'False']
+    correctIndex: 1
+    explanation: False — Sydney is the largest city, but Canberra is the capital.
+    isActive: true
+  - slug: au-opera-house
+    type: multiple_choice
+    difficulty: 2
+    question: Which sail-shaped building stands on Sydney Harbour?
+    options: [Sydney Opera House, Marina Bay Sands, Burj Khalifa, The Shard]
+    correctIndex: 0
+    explanation: The Sydney Opera House, opened in 1973, is a UNESCO World Heritage Site.
+    isActive: true
+  - slug: au-uluru
+    type: multiple_choice
+    difficulty: 2
+    question: Which giant red sandstone rock is sacred in Australia's Outback?
+    options: [Table Mountain, Uluru, Half Dome, Sugarloaf]
+    correctIndex: 1
+    explanation: Uluru rises 348 m from the desert and is sacred to the Anangu people.
+    isActive: true
+  # ── Difficulty 3 ──
+  - slug: au-canberra-why
+    type: multiple_choice
+    difficulty: 3
+    question: Why was Canberra chosen as Australia's capital?
+    options:
+      - It was the oldest city
+      - A compromise between Sydney and Melbourne
+      - It had the best harbour
+      - It was the largest city
+    correctIndex: 1
+    explanation: Sydney and Melbourne each wanted the honour, so a new capital was built between them.
+    isActive: true
+  - slug: au-platypus
+    type: multiple_choice
+    difficulty: 3
+    question: Which egg-laying mammal is native to Australia?
+    options: [Armadillo, Platypus, Pangolin, Sloth]
+    correctIndex: 1
+    explanation: The platypus is one of the few mammals that lays eggs — and it's venomous, too.
+    isActive: true
+  - slug: au-aboriginal-age
+    type: multiple_choice
+    difficulty: 3
+    question: Roughly how old is Aboriginal Australian culture, the world's oldest continuous culture?
+    options:
+      - About 5,000 years
+      - About 20,000 years
+      - About 65,000 years
+      - About 200,000 years
+    correctIndex: 2
+    explanation: Aboriginal Australians have maintained a continuous culture for around 65,000 years.
+    isActive: true
+  - slug: au-size
+    type: multiple_choice
+    difficulty: 3
+    question: Australia ranks as which largest country in the world by area?
+    options: [Third, Sixth, Tenth, Fifteenth]
+    correctIndex: 1
+    explanation: Australia is the sixth-largest country — and the only one spanning an entire continent.
+    isActive: true
+  - slug: au-dingo-fence
+    type: multiple_choice
+    difficulty: 3
+    question: Australia's Dingo Fence — one of the world's longest structures — was built to keep out what?
+    options: [Rabbits, Wild dogs, Camels, Kangaroos]
+    correctIndex: 1
+    explanation: The roughly 5,600 km fence keeps dingoes away from the south-eastern sheep country.
+    isActive: true

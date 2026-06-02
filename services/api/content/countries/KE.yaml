@@ -1,0 +1,136 @@
+# yaml-language-server: $schema=./_schema.json
+#
+# Kenya — V1. Stats from REST Countries v3.1 + World Bank SP.POP.TOTL (2023).
+# Images are R2 object keys (see NG.yaml header); flag is flagcdn.
+
+code: KE
+code3: KEN
+name: Kenya
+officialName: Republic of Kenya
+tagline: The home of safari and the cradle of humankind — where the great migration thunders across the plains and the world's fastest runners are born.
+continent: Africa
+region: Eastern Africa
+capital: Nairobi
+population: 55100000
+areaKm2: 580367
+flagUrl: https://flagcdn.com/ke.svg
+heroImageUrl: countries/ke/hero.jpg
+mapImageUrl: countries/ke/map.png
+difficultyLevel: 2
+
+languages:
+  - English
+  - Swahili
+currencies:
+  - code: KES
+    name: Kenyan shilling
+    symbol: "KSh"
+timezones:
+  - "UTC+03:00"
+
+facts:
+  - id: ke-nat-1
+    title: The greatest show on Earth
+    content: Each year more than a million wildebeest and zebra storm across the Maasai Mara in the Great Migration — one of the planet's grandest wildlife spectacles.
+    category: nature
+    imageUrl: countries/ke/fact-migration.jpg
+  - id: ke-his-1
+    title: A cradle of humankind
+    content: Some of the oldest human ancestors ever found were unearthed around Lake Turkana — leading many to call Kenya a birthplace of humanity.
+    category: history
+  - id: ke-cul-1
+    title: Where champions are made
+    content: Kenya produces many of the world's greatest distance runners — its own Eliud Kipchoge became the first person to run a marathon under two hours.
+    category: culture
+  - id: ke-geo-1
+    title: Snow on the equator
+    content: The equator runs through Kenya, yet Mount Kenya — Africa's second-highest peak at 5,199 metres — keeps glaciers near its summit.
+    category: geography
+    imageUrl: countries/ke/fact-mount-kenya.jpg
+  - id: ke-cul-2
+    title: The word "safari" is Swahili
+    content: 'The word "safari" simply means "journey" in Swahili — the language, alongside English, that ties Kenya together.'
+    category: culture
+  - id: ke-eco-1
+    title: A mobile-money revolution
+    content: M-Pesa, launched in Kenya in 2007, let people send money by simple text message — turning the country into a global pioneer of mobile finance.
+    category: economy
+  - id: ke-geo-2
+    title: Split by a great valley
+    content: The Great Rift Valley — a vast geological scar slowly tearing Africa apart — slices through Kenya, dotted with soda lakes and volcanoes.
+    category: geography
+  - id: ke-nat-2
+    title: Lakes that turn pink
+    content: Millions of flamingos gather on Kenya's Rift Valley soda lakes, sometimes staining the shallows a brilliant pink.
+    category: nature
+  - id: ke-cul-3
+    title: The leaping warriors
+    content: The Maasai are famous for the adumu, a dance in which warriors leap straight up to remarkable heights.
+    category: culture
+  - id: ke-eco-2
+    title: A nation steeped in tea
+    content: Kenya is one of the world's largest exporters of black tea, grown on the cool, misty highlands around the Rift Valley.
+    category: economy
+
+culture:
+  cuisine:
+    - Ugali, a maize-meal staple eaten with the hands
+    - Nyama choma, smoky grilled meat
+    - Sukuma wiki, sautéed collard greens
+    - Chapati and samosas from the coastal Swahili kitchen
+  traditions:
+    - The safari — born here as a way of exploring the wild
+    - Maasai beadwork, dress, and the adumu jumping dance
+    - Harambee, the spirit of pulling together for the community
+    - Swahili coastal culture, blending African and Arab influences
+  music:
+    - Benga
+    - Gengetone
+    - Taarab from the coast
+    - Afro-pop and gospel
+  landmarks:
+    - name: Maasai Mara
+      description: Kenya's flagship reserve, famed for big cats and the Great Migration of wildebeest.
+      imageUrl: countries/ke/landmark-maasai-mara.jpg
+    - name: Mount Kenya
+      description: Africa's second-highest mountain, a glacier-capped volcano that lends the country its name.
+      imageUrl: countries/ke/landmark-mount-kenya.jpg
+    - name: Amboseli National Park
+      description: Elephant country at the foot of Kilimanjaro, with classic views of the snow-capped peak across the border.
+      imageUrl: countries/ke/landmark-amboseli.jpg
+
+gallery:
+  - url: countries/ke/gallery-1.jpg
+    caption: Wildebeest crossing a river during the Great Migration.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ke/gallery-2.jpg
+    caption: A lioness resting in the golden grass of the Maasai Mara.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ke/gallery-3.jpg
+    caption: Elephants beneath the snows of Kilimanjaro in Amboseli.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ke/gallery-4.jpg
+    caption: Thousands of flamingos turning a Rift Valley lake pink.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ke/gallery-5.jpg
+    caption: Maasai warriors in red shukas leaping in the adumu dance.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ke/gallery-6.jpg
+    caption: A plate of nyama choma with ugali and kachumbari.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ke/gallery-7.jpg
+    caption: The glaciers and jagged peaks of Mount Kenya at dawn.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ke/gallery-8.jpg
+    caption: A dhow sailing off the white sands of the Swahili coast.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+  - url: countries/ke/gallery-9.jpg
+    caption: Tea pickers working the bright green highland plantations.
+    credit: Placeholder — replace in E-09 (Unsplash → R2)
+
+whyVisit:
+  - Witness the Great Migration and track big cats across the Maasai Mara.
+  - Watch elephants roam beneath Kilimanjaro, then climb toward the glaciers of Mount Kenya.
+  - Unwind on the white-sand Swahili coast, where African and Arab worlds have mingled for centuries.
+
+etiquetteTip: A warm "Jambo" (hello) and a relaxed pace go a long way — Kenyans value courtesy and patience. Always ask before photographing people, especially the Maasai.

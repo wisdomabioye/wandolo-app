@@ -1,4 +1,6 @@
 import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
 import { useColorScheme, View } from 'react-native';
@@ -62,28 +64,37 @@ export default function RootLayout() {
   }
 
   return (
-    <PersistQueryClientProvider
-      client={client}
-      persistOptions={{ persister: createMmkvPersister() }}
-    >
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-        <AnimatedSplashOverlay />
-        <AuthGate>
-          <ForegroundRefresh />
-          <AmbientSignInPromptTriggers />
-          <OnboardingGate>
-            {/* Root Stack — headerless by default; F-09/F-07 sub-routes opt in
-                via per-screen `Stack.Screen` options. Tabs + onboarding stay
-                chrome-free; modals push on top. */}
-            <Stack screenOptions={{ headerShown: false }} />
-          </OnboardingGate>
-          {/* Global sign-in prompt — see `stores/signInPrompt.ts`. Mounted
-              once here so any screen can drive it without per-screen state. */}
-          <GlobalSignInPrompt />
-          <ToastHost />
-        </AuthGate>
-      </ThemeProvider>
-    </PersistQueryClientProvider>
+    // SafeAreaProvider is required for every `SafeAreaView`/`useSafeAreaInsets`
+    // in the app to return real insets — without it they fall back to 0 and,
+    // because the app is edge-to-edge, content slides under the transparent
+    // status bar. `initialWindowMetrics` seeds insets on first frame (no flash).
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <PersistQueryClientProvider
+        client={client}
+        persistOptions={{ persister: createMmkvPersister() }}
+      >
+        <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+          {/* Theme-aware system status-bar icons (edge-to-edge is on). Screens
+              with a full-bleed hero override this to `light` while focused. */}
+          <StatusBar style="auto" />
+          <AnimatedSplashOverlay />
+          <AuthGate>
+            <ForegroundRefresh />
+            <AmbientSignInPromptTriggers />
+            <OnboardingGate>
+              {/* Root Stack — headerless by default; F-09/F-07 sub-routes opt in
+                  via per-screen `Stack.Screen` options. Tabs + onboarding stay
+                  chrome-free; modals push on top. */}
+              <Stack screenOptions={{ headerShown: false }} />
+            </OnboardingGate>
+            {/* Global sign-in prompt — see `stores/signInPrompt.ts`. Mounted
+                once here so any screen can drive it without per-screen state. */}
+            <GlobalSignInPrompt />
+            <ToastHost />
+          </AuthGate>
+        </ThemeProvider>
+      </PersistQueryClientProvider>
+    </SafeAreaProvider>
   );
 }
 

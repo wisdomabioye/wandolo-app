@@ -1,4 +1,4 @@
-// `AchievementCriteria` — discriminated union covering all 7 criteria types
+// `AchievementCriteria` — discriminated union covering all 9 criteria types
 // from B.md §B-05. The spec models this as a flat type with optional fields;
 // we use a discriminated union for compile-time guarantees:
 //   - `continent_complete` MUST carry a `continent`
@@ -21,4 +21,6 @@ export type AchievementCriteria =
   | { type: 'streak_days'; threshold: number }
   | { type: 'continents_touched'; threshold: number }
   | { type: 'continent_complete'; continent: Continent }
+  | { type: 'stars_earned'; threshold: number }
+  | { type: 'countries_mastered'; threshold: number }
   | { type: 'custom'; customCheck: string };

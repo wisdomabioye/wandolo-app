@@ -18,6 +18,10 @@ export interface UserStatsSnapshot {
   streakDays: number;
   /** Distinct continents touched (users.continents_touched). */
   continentsTouched: string[];
+  /** Sum of best challenge stars across countries (challenge_results). */
+  totalStars: number;
+  /** Count of countries 3-starred ("mastered"). */
+  countriesMastered: number;
 }
 
 export function isCriteriaMet(
@@ -37,6 +41,10 @@ export function isCriteriaMet(
       // A10: spec calls out 6 continents excluding Antarctica. We don't
       // gate the union here — the catalog row decides the threshold.
       return stats.continentsTouched.length >= ach.criteria.threshold;
+    case 'stars_earned':
+      return stats.totalStars >= ach.criteria.threshold;
+    case 'countries_mastered':
+      return stats.countriesMastered >= ach.criteria.threshold;
     case 'continent_complete':
       // Needs per-continent country totals — out of scope for the pure
       // evaluator. Caller (I-06) supplies a richer wrapper when ready.

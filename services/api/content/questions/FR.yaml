@@ -1,0 +1,131 @@
+# France — challenge questions. Difficulty balanced 5/5/5.
+
+countryCode: FR
+questions:
+  # ── Difficulty 1 ──
+  - slug: fr-capital
+    type: multiple_choice
+    difficulty: 1
+    question: What is the capital of France?
+    options: [Lyon, Paris, Marseille, Nice]
+    correctIndex: 1
+    explanation: Paris, on the River Seine, has been France's capital for centuries.
+    isActive: true
+  - slug: fr-continent
+    type: multiple_choice
+    difficulty: 1
+    question: On which continent is France located?
+    options: [Europe, Africa, Asia, South America]
+    correctIndex: 0
+    explanation: France is in Western Europe (though its overseas territories reach far beyond).
+    isActive: true
+  - slug: fr-eiffel-tf
+    type: true_false
+    difficulty: 1
+    question: The Eiffel Tower is located in Paris.
+    options: ['True', 'False']
+    correctIndex: 0
+    explanation: The Eiffel Tower has stood on the banks of the Seine since 1889.
+    isActive: true
+  - slug: fr-currency
+    type: multiple_choice
+    difficulty: 1
+    question: What currency does France use?
+    options: [Franc, Euro, Pound, Lira]
+    correctIndex: 1
+    explanation: France swapped the franc for the euro (€) in 2002.
+    isActive: true
+  - slug: fr-flag
+    type: flag_match
+    difficulty: 1
+    question: Which of these flags belongs to France?
+    options:
+      - https://flagcdn.com/it.svg
+      - https://flagcdn.com/nl.svg
+      - https://flagcdn.com/fr.svg
+      - https://flagcdn.com/ru.svg
+    correctIndex: 2
+    explanation: The French tricolore — blue, white, and red vertical bands — dates from the Revolution.
+    isActive: true
+  # ── Difficulty 2 ──
+  - slug: fr-language
+    type: multiple_choice
+    difficulty: 2
+    question: What is the official language of France?
+    options: [Spanish, French, German, Italian]
+    correctIndex: 1
+    explanation: French is also an official language in around thirty other countries.
+    isActive: true
+  - slug: fr-louvre
+    type: multiple_choice
+    difficulty: 2
+    question: Which Paris museum is the most visited in the world?
+    options: [The Met, The Louvre, British Museum, Uffizi]
+    correctIndex: 1
+    explanation: The Louvre draws more visitors than any other museum on Earth.
+    isActive: true
+  - slug: fr-tourism-tf
+    type: true_false
+    difficulty: 2
+    question: France is the most-visited country in the world by international tourists.
+    options: ['True', 'False']
+    correctIndex: 0
+    explanation: France receives around 90 million visitors a year — more than its own population.
+    isActive: true
+  - slug: fr-mona-lisa
+    type: multiple_choice
+    difficulty: 2
+    question: Which famous painting hangs in the Louvre?
+    options: [The Scream, Mona Lisa, Starry Night, Guernica]
+    correctIndex: 1
+    explanation: Leonardo da Vinci's Mona Lisa sits behind bulletproof glass in the Louvre.
+    isActive: true
+  - slug: fr-bastille
+    type: multiple_choice
+    difficulty: 2
+    question: France's national day on 14 July is known as what?
+    options: [Independence Day, Bastille Day, Republic Day, Liberation Day]
+    correctIndex: 1
+    explanation: Bastille Day marks the 1789 storming of the Bastille prison during the Revolution.
+    isActive: true
+  # ── Difficulty 3 ──
+  - slug: fr-eiffel-fair
+    type: multiple_choice
+    difficulty: 3
+    question: The Eiffel Tower was originally built for which 1889 event?
+    options: [The Olympics, The World's Fair, A royal wedding, The Tour de France]
+    correctIndex: 1
+    explanation: It was the entrance arch for the 1889 World's Fair — and meant to be dismantled after 20 years.
+    isActive: true
+  - slug: fr-timezones
+    type: multiple_choice
+    difficulty: 3
+    question: Counting its overseas territories, France spans how many time zones?
+    options: [One, Four, Twelve, Twenty]
+    correctIndex: 2
+    explanation: France's twelve time zones are the most of any country, thanks to its global territories.
+    isActive: true
+  - slug: fr-mont-blanc
+    type: multiple_choice
+    difficulty: 3
+    question: Which mountain, the highest in the Alps, rises on France's border?
+    options: [Matterhorn, Mont Blanc, Eiger, Jungfrau]
+    correctIndex: 1
+    explanation: Mont Blanc (4,808 m) straddles the French–Italian border.
+    isActive: true
+  - slug: fr-metric
+    type: multiple_choice
+    difficulty: 3
+    question: During which period did France create the metric system?
+    options: [The Renaissance, The Revolution, World War I, The 2000s]
+    correctIndex: 1
+    explanation: The metre and kilogram were defined in France in the 1790s, during the Revolution.
+    isActive: true
+  - slug: fr-mont-saint-michel
+    type: multiple_choice
+    difficulty: 3
+    question: When the tide rushes in, the abbey of Mont-Saint-Michel is surrounded by what?
+    options: [Sand, The sea, A forest, A lava moat]
+    correctIndex: 1
+    explanation: Europe's fastest tides briefly turn the rocky abbey into an island.
+    isActive: true

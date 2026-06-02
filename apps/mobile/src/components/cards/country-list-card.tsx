@@ -1,10 +1,10 @@
 // CountryListCard — used by Explore lists, Journal, Learning Path detail.
 // Compact horizontal layout: flag, name, continent/status, optional badge.
 
-import { Image } from 'expo-image';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 import type { Continent } from '@wandolo/shared';
+import { AppImage as Image } from '../app-image';
 import { Card } from '../card';
 import { Title3, Caption } from '../typography';
 

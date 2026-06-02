@@ -2,7 +2,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import {
   closeTestDb,
   createAchievement,
@@ -15,7 +15,9 @@ import {
   truncateAll,
 } from '../../__tests__/db.js';
 import { challengeResults } from '../../db/schema/challengeResults.js';
+import { leagueMemberships } from '../../db/schema/leagueMemberships.js';
 import { users } from '../../db/schema/users.js';
+import { leagueWeekId } from '../../services/leagues.js';
 
 const TEST_JWT_SECRET = 'test-jwt-secret-must-be-at-least-32-chars';
 
@@ -81,8 +83,8 @@ async function seedFiveQuestions(countryId: string) {
   return qs;
 }
 
-function authedPost(userId: string, path: string, body: unknown) {
-  const token = signWandoloToken({ id: userId, email: null, authProvider: 'anonymous' });
+function authedPost(userId: string, path: string, body: unknown, authProvider = 'anonymous') {
+  const token = signWandoloToken({ id: userId, email: null, authProvider });
   return app.inject({
     method: 'POST',
     url: path,
@@ -103,6 +105,29 @@ describe.skipIf(!integrationTestsEnabled)('POST /countries/:id/challenge/submit'
       payload: JSON.stringify({ answers: [], timeSeconds: 0 }),
     });
     expect(res.statusCode).toBe(401);
+  });
+
+  it('credits a registered user’s weekly league XP (route → recordLeagueXp wiring)', async () => {
+    const user = await createUser({ authProvider: 'google' });
+    const country = await createCountry({ name: 'Peru', continent: 'South America' });
+    const qs = await seedFiveQuestions(country.id);
+    const body = {
+      timeSeconds: 40,
+      answers: qs.map((q) => ({ questionId: q.id, answer: q.correctIndex })),
+    };
+    await authedPost(user.id, `/countries/${country.id}/challenge/submit`, body, 'google');
+
+    const [m] = await testDb()
+      .select()
+      .from(leagueMemberships)
+      .where(
+        and(
+          eq(leagueMemberships.userId, user.id),
+          eq(leagueMemberships.weekId, leagueWeekId(new Date())),
+        ),
+      );
+    expect(m!.division).toBe('bronze'); // new user starts in bronze
+    expect(m!.weeklyXp).toBe(30); // perfect-challenge XP credited to this week
   });
 
   it('scores a perfect 5/5 → 30 XP, bumps perfectScoresCount + challengesCompletedCount', async () => {
@@ -226,6 +251,27 @@ describe.skipIf(!integrationTestsEnabled)('POST /countries/:id/challenge/submit'
     // 30 (perfect) + 25 (achievement) = 55
     expect(env.data.xpEarned).toBe(55);
     expect(env.data.newXpTotal).toBe(55);
+  });
+
+  it('unlocks a star-collection achievement from the current attempt (stars_earned)', async () => {
+    const user = await createUser();
+    const country = await createCountry({ name: 'Chile', continent: 'South America' });
+    const qs = await seedFiveQuestions(country.id);
+    const starAch = await createAchievement({
+      slug: 'star-collector-test',
+      category: 'challenges',
+      criteria: { type: 'stars_earned', threshold: 3 },
+      xpReward: 50,
+    });
+    // A perfect attempt = 3 stars, folded into the snapshot → threshold met.
+    const body = {
+      timeSeconds: 30,
+      answers: qs.map((q) => ({ questionId: q.id, answer: q.correctIndex })),
+    };
+    const res = await authedPost(user.id, `/countries/${country.id}/challenge/submit`, body);
+    const env = res.json() as SubmitEnvelope;
+    expect(env.data.stars).toBe(3);
+    expect(env.data.unlockedAchievements.map((a) => a.id)).toContain(starAch.id);
   });
 
   it('country must exist (404 on unknown id)', async () => {

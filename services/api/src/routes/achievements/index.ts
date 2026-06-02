@@ -16,7 +16,9 @@ import { db } from '../../db/client.js';
 import { achievements } from '../../db/schema/achievements.js';
 import { userAchievements } from '../../db/schema/userAchievements.js';
 import { AppError } from '../../plugins/errorHandler.js';
+import { type UserStatsSnapshot } from '../../services/achievementCheck.js';
 import { progressForCriteria } from '../../services/achievementProgress.js';
+import { starStatsForUser } from '../../services/challengeStars.js';
 import { achievementsListCacheKey } from '../../services/cacheKeys.js';
 import { getLiveUser } from '../../services/userProgress.js';
 
@@ -37,7 +39,7 @@ const achievementsRoutes: FastifyPluginAsync = async (fastify) => {
         throw new AppError('AUTH_REQUIRED', 'User no longer exists; re-authenticate');
       }
 
-      const [allRows, unlockRows] = await Promise.all([
+      const [allRows, unlockRows, starStats] = await Promise.all([
         db()
           .select()
           .from(achievements)
@@ -46,18 +48,21 @@ const achievementsRoutes: FastifyPluginAsync = async (fastify) => {
           .select()
           .from(userAchievements)
           .where(eq(userAchievements.userId, userId)),
+        starStatsForUser(userId),
       ]);
 
       const unlockByAch = new Map(
         unlockRows.map((u) => [u.achievementId, u.unlockedAt]),
       );
 
-      const stats = {
+      const stats: UserStatsSnapshot = {
         countriesExplored: user.countriesExploredCount,
         challengesCompleted: user.challengesCompletedCount,
         perfectScores: user.perfectScoresCount,
         streakDays: user.streakDays,
         continentsTouched: user.continentsTouched,
+        totalStars: starStats.totalStars,
+        countriesMastered: starStats.countriesMastered,
       };
 
       const items: AchievementWithStatus[] = (allRows as Achievement[]).map((a) => {
