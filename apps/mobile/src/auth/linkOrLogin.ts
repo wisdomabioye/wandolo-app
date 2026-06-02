@@ -8,10 +8,12 @@
 // Fallback: if the upgrade fails with ACCOUNT_ALREADY_LINKED — the OAuth
 // identity already belongs to a *different* Wandolo account — we don't
 // dead-end. The user's intent is to sign in, and the server literally says
-// "Sign in instead", so we POST /auth/login to log them into that existing
-// account. Trade-off: the throwaway anonymous row's progress is NOT merged
-// into the existing account (merging two populated accounts isn't supported).
-// For the common case (returning user, fresh anon) there is nothing to lose.
+// "Sign in instead", so we POST /auth/login to log into that existing account,
+// then POST /auth/merge to fold the anonymous session's progress into it (else
+// those countries re-award XP on revisit). The merge is idempotent, so we retry
+// it a few times; if every attempt fails the sign-in STILL succeeds and only
+// that one anon session's progress stays split (rare — it's a single request
+// right after a successful login).
 //
 // On success, persists the new token + cached user + updates the auth store.
 
@@ -30,13 +32,48 @@ export interface LinkOrLoginInput {
 
 export interface LinkOrLoginDeps extends ApiClientOptions {
   secureStore?: Parameters<typeof readToken>[0];
+  /** Bounded retry for the post-login progress merge. Overridable for tests
+   *  (set `mergeBackoffMs: 0` to avoid real waits). */
+  mergeAttempts?: number;
+  mergeBackoffMs?: number;
+}
+
+const MERGE_ATTEMPTS_DEFAULT = 3;
+const MERGE_BACKOFF_MS_DEFAULT = 400;
+
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** POST /auth/merge with bounded exponential backoff. Returns the updated user,
+ *  or null if every attempt failed (sign-in proceeds regardless). The endpoint
+ *  is idempotent, so a retry after a lost-response success is a safe no-op. */
+async function mergeWithRetry(
+  token: string,
+  anonymousToken: string,
+  apiOpts: ApiClientOptions,
+  attempts: number,
+  backoffMs: number,
+): Promise<User | null> {
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      const merged = await postMerge(token, { anonymousToken }, apiOpts);
+      return merged.user;
+    } catch {
+      if (attempt < attempts && backoffMs > 0) await sleep(backoffMs * attempt);
+    }
+  }
+  return null;
 }
 
 export async function linkOrLogin(
   input: LinkOrLoginInput,
   deps: LinkOrLoginDeps = {},
 ): Promise<void> {
-  const { secureStore, ...apiOpts } = deps;
+  const {
+    secureStore,
+    mergeAttempts = MERGE_ATTEMPTS_DEFAULT,
+    mergeBackoffMs = MERGE_BACKOFF_MS_DEFAULT,
+    ...apiOpts
+  } = deps;
   const currentToken = await readToken(secureStore);
   const currentlyAnonymous = useAuthStore.getState().isAnonymous;
 
@@ -59,13 +96,16 @@ export async function linkOrLogin(
         ({ token, user } = await login());
         // Fold the abandoned anon session's progress into the account we just
         // logged into — otherwise those countries re-award XP on revisit.
-        // Best-effort: sign-in must still succeed if the merge fails.
-        try {
-          const merged = await postMerge(token, { anonymousToken: currentToken }, apiOpts);
-          user = merged.user;
-        } catch {
-          // swallow — the user is signed in; merge can be retried later
-        }
+        // Retried (idempotent); if it ultimately fails the sign-in still
+        // succeeds and only this one anon session stays unmerged.
+        const merged = await mergeWithRetry(
+          token,
+          currentToken,
+          apiOpts,
+          mergeAttempts,
+          mergeBackoffMs,
+        );
+        if (merged) user = merged;
       } else {
         throw err;
       }

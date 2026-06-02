@@ -188,6 +188,97 @@ describe('linkOrLogin — ACCOUNT_ALREADY_LINKED falls back to login', () => {
     expect(secureData.get(SECURE_KEYS.authToken)).toBe('existing-jwt');
   });
 
+  it('retries the merge after a transient failure, then succeeds', async () => {
+    const { impl: secureStore, store: secureData } = makeSecureStore();
+    await secureStore.setItemAsync(SECURE_KEYS.authToken, 'anon-jwt');
+    useAuthStore.setState({
+      user: fakeUser({ authProvider: 'anonymous' }),
+      isAnonymous: true,
+      status: 'anonymous',
+    });
+
+    let mergeCalls = 0;
+    const fetch = vi.fn(async (input, init) => {
+      const url = String(input);
+      if (init?.method === 'PATCH') {
+        return jsonResponse(409, {
+          success: false,
+          error: { code: 'ACCOUNT_ALREADY_LINKED', message: 'x' },
+        });
+      }
+      if (url.includes(AUTH_PATHS.merge)) {
+        mergeCalls += 1;
+        if (mergeCalls === 1) {
+          return jsonResponse(500, {
+            success: false,
+            error: { code: 'INTERNAL_ERROR', message: 'transient' },
+          });
+        }
+        return jsonResponse(200, {
+          success: true,
+          data: { user: fakeUser({ id: 'existing', authProvider: 'google' }) },
+        });
+      }
+      return jsonResponse(200, {
+        success: true,
+        data: { token: 'existing-jwt', user: fakeUser({ id: 'existing', authProvider: 'google' }) },
+      });
+    }) as unknown as typeof globalThis.fetch;
+
+    await linkOrLogin(
+      { provider: 'google', idToken: 'g' },
+      { secureStore, baseUrl: 'http://t', fetch, mergeBackoffMs: 0 },
+    );
+
+    expect(mergeCalls).toBe(2); // failed once → retried → succeeded
+    expect(useAuthStore.getState().status).toBe('authenticated');
+    expect(useAuthStore.getState().user?.id).toBe('existing');
+    expect(secureData.get(SECURE_KEYS.authToken)).toBe('existing-jwt');
+  });
+
+  it('signs in anyway when every merge attempt fails (bounded retries exhausted)', async () => {
+    const { impl: secureStore, store: secureData } = makeSecureStore();
+    await secureStore.setItemAsync(SECURE_KEYS.authToken, 'anon-jwt');
+    useAuthStore.setState({
+      user: fakeUser({ authProvider: 'anonymous' }),
+      isAnonymous: true,
+      status: 'anonymous',
+    });
+
+    let mergeCalls = 0;
+    const fetch = vi.fn(async (input, init) => {
+      const url = String(input);
+      if (init?.method === 'PATCH') {
+        return jsonResponse(409, {
+          success: false,
+          error: { code: 'ACCOUNT_ALREADY_LINKED', message: 'x' },
+        });
+      }
+      if (url.includes(AUTH_PATHS.merge)) {
+        mergeCalls += 1;
+        return jsonResponse(500, {
+          success: false,
+          error: { code: 'INTERNAL_ERROR', message: 'down' },
+        });
+      }
+      return jsonResponse(200, {
+        success: true,
+        data: { token: 'existing-jwt', user: fakeUser({ id: 'existing', authProvider: 'google' }) },
+      });
+    }) as unknown as typeof globalThis.fetch;
+
+    await linkOrLogin(
+      { provider: 'google', idToken: 'g' },
+      { secureStore, baseUrl: 'http://t', fetch, mergeAttempts: 3, mergeBackoffMs: 0 },
+    );
+
+    expect(mergeCalls).toBe(3); // all attempts used, then gave up
+    // Sign-in still succeeded with the logged-in account.
+    expect(useAuthStore.getState().status).toBe('authenticated');
+    expect(useAuthStore.getState().user?.id).toBe('existing');
+    expect(secureData.get(SECURE_KEYS.authToken)).toBe('existing-jwt');
+  });
+
   it('re-throws a non-ALREADY_LINKED upgrade error (no login fallback)', async () => {
     const { impl: secureStore } = makeSecureStore();
     await secureStore.setItemAsync(SECURE_KEYS.authToken, 'anon-jwt');
