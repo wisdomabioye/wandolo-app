@@ -34,6 +34,8 @@ export const queryKeys = {
     journalListPrefix: () => JOURNAL_LIST_PREFIX,
     journalList: (page = 1, limit = 50) =>
       [...JOURNAL_LIST_PREFIX, page, limit] as const,
+    /** All visited country codes (every journal page aggregated) — for the map. */
+    visitedCodes: () => [...JOURNAL_LIST_PREFIX, 'codes'] as const,
     challengeResults: () => CHALLENGE_RESULTS_KEY,
   },
   challenge: {
@@ -66,6 +68,8 @@ export const queryKeys = {
   },
   countries: {
     listPrefix: () => COUNTRIES_LIST_PREFIX,
+    /** All explorable country codes (every list page aggregated) — for the globe. */
+    allCodes: () => [...COUNTRIES_LIST_PREFIX, 'codes'] as const,
     list: (q: Partial<CountriesListQuery> = {}) =>
       [
         ...COUNTRIES_LIST_PREFIX,

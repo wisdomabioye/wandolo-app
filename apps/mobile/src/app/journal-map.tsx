@@ -11,7 +11,7 @@ import { useUnistyles } from 'react-native-unistyles';
 import { Caption } from '@/components/typography';
 import { WorldMap } from '@/components/world-map';
 import { loadWorldFeatures } from '@/lib/world-features';
-import { useJournalList } from '@/query/hooks/useJournal';
+import { useVisitedCountryCodes } from '@/query/hooks/useJournal';
 import { useAuthStore } from '@/stores/auth';
 
 // Equal Earth's natural width:height ratio (~2.05:1) — keeps the map undistorted.
@@ -21,12 +21,14 @@ export default function JournalMapScreen(): React.ReactElement {
   const { theme } = useUnistyles();
   const { width: windowWidth } = useWindowDimensions();
   const user = useAuthStore((s) => s.user);
-  const { data } = useJournalList(1, 200, Boolean(user));
+  const { data: visitedCodes = [] } = useVisitedCountryCodes(Boolean(user));
 
   const features = useMemo(() => loadWorldFeatures(), []);
-  const visitedCodes = useMemo(
-    () => (data?.items ?? []).map((e) => e.country.code),
-    [data],
+  // Only visited countries are revisitable; tapping anything else is a no-op
+  // (it isn't in the journal, and unseeded countries 404 on detail).
+  const visitedSet = useMemo(
+    () => new Set(visitedCodes.map((c) => c.toUpperCase())),
+    [visitedCodes],
   );
 
   const mapWidth = windowWidth - theme.spacing.base * 2;
@@ -53,7 +55,9 @@ export default function JournalMapScreen(): React.ReactElement {
             height={mapHeight}
             features={features}
             visitedCodes={visitedCodes}
-            onSelectCountry={(code) => router.push(`/country/${code}`)}
+            onSelectCountry={(code) => {
+              if (visitedSet.has(code.toUpperCase())) router.push(`/country/${code}`);
+            }}
           />
         </View>
         <Caption color={theme.colors.content.tertiary}>

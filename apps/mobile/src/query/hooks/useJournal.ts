@@ -8,6 +8,7 @@ import type {
 } from '@wandolo/shared';
 import { getJournalList, postJournalToggle } from '../../api/journal';
 import { readToken } from '../../auth/token';
+import { fetchAllPages } from '../../lib/paginate';
 import { useToastStore } from '../../stores/toast';
 import { queryKeys } from '../keys';
 
@@ -20,6 +21,24 @@ export function useJournalList(page = 1, limit = 50, enabled = true) {
       const token = await readToken();
       if (!token) throw new Error('Not authenticated');
       return getJournalList(token, { page, limit });
+    },
+    staleTime: JOURNAL_LIST_STALE_TIME_MS,
+    enabled,
+  });
+}
+
+/** Every visited country's ISO code (all journal pages aggregated) — for the
+ *  journal map, which needs the full set, not a single capped page. */
+export function useVisitedCountryCodes(enabled = true) {
+  return useQuery<string[]>({
+    queryKey: queryKeys.progress.visitedCodes(),
+    queryFn: async () => {
+      const token = await readToken();
+      if (!token) throw new Error('Not authenticated');
+      const items = await fetchAllPages((page, limit) =>
+        getJournalList(token, { page, limit }),
+      );
+      return items.map((entry) => entry.country.code);
     },
     staleTime: JOURNAL_LIST_STALE_TIME_MS,
     enabled,
