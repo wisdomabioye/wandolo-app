@@ -8,6 +8,7 @@ import {
   closeTestDb,
   createAchievement,
   createChallengeQuestion,
+  createChallengeResult,
   createCountry,
   createUser,
   db as testDb,
@@ -129,6 +130,22 @@ describe.skipIf(!integrationTestsEnabled)('POST /countries/:id/challenge/submit'
       );
     expect(m!.division).toBe('bronze'); // new user starts in bronze
     expect(m!.weeklyXp).toBe(30); // perfect-challenge XP credited to this week
+  });
+
+  it('rejects rapid-fire submits (O-07 anti-cheat rate guard → 429)', async () => {
+    const user = await createUser();
+    const country = await createCountry({ name: 'Bolivia', continent: 'South America' });
+    const qs = await seedFiveQuestions(country.id);
+    // Seed the threshold's worth of recent attempts so the next submit crosses it.
+    for (let i = 0; i < 5; i += 1) await createChallengeResult(user.id, country.id, 3);
+
+    const body = {
+      timeSeconds: 30,
+      answers: qs.map((q) => ({ questionId: q.id, answer: q.correctIndex })),
+    };
+    const res = await authedPost(user.id, `/countries/${country.id}/challenge/submit`, body);
+    expect(res.statusCode).toBe(429);
+    expect((res.json() as { error: { code: string } }).error.code).toBe('RATE_LIMITED');
   });
 
   it('scores a perfect 5/5 → 30 XP, bumps perfectScoresCount + challengesCompletedCount', async () => {

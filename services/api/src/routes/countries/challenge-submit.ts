@@ -17,7 +17,7 @@
 //   - Invalidate progress/stats cache.
 
 import type { FastifyPluginAsync } from 'fastify';
-import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   type Achievement,
@@ -52,7 +52,9 @@ import {
   recentChallengeResultsCacheKey,
 } from '../../services/cacheKeys.js';
 import { trackEvent } from '../../services/analytics.js';
+import { ANTI_CHEAT_WINDOWS } from '../../services/antiCheat.js';
 import { logXpAward } from '../../services/forensicLog.js';
+import { assertWithinRate } from '../../services/rateLimitGuard.js';
 import { starStatsForUser } from '../../services/challengeStars.js';
 import { buildCountryLookup } from '../../services/countryLookup.js';
 import { recordXpForLeaderboard } from '../../services/leaderboard.js';
@@ -85,6 +87,23 @@ const challengeSubmitRoute: FastifyPluginAsync = async (fastify) => {
       if (!country) {
         throw new AppError('NOT_FOUND', `Country '${id}' not found.`);
       }
+
+      // O-07 rate guard: reject rapid-fire submits (XP farming). The recent
+      // attempt timestamps come from challenge_results — the durable source the
+      // pure detector reads (no separate event store needed).
+      const recentSubmits = await db()
+        .select({ at: challengeResults.completedAt })
+        .from(challengeResults)
+        .where(eq(challengeResults.userId, userId))
+        .orderBy(desc(challengeResults.completedAt))
+        .limit(ANTI_CHEAT_WINDOWS.challengeSubmit.threshold + 1);
+      assertWithinRate({
+        logger: req.log,
+        userId,
+        surface: 'challenge_submit',
+        recent: recentSubmits.map((r) => r.at),
+        window: ANTI_CHEAT_WINDOWS.challengeSubmit,
+      });
 
       // Anti-cheat: the served IDs must be in the cache (when available).
       // Redis unavailable → trust the per-question country check below.
