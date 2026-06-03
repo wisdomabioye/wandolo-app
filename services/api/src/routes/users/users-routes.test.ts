@@ -145,6 +145,15 @@ describe.skipIf(!integrationTestsEnabled)('PATCH /users/me', () => {
     expect((await authed('PATCH', freshToken(user.id), { username: '9bad' })).statusCode).toBe(400);
   });
 
+  it('rejects a profane username (public handle is profanity-gated)', async () => {
+    const user = await createUser();
+    const res = await authed('PATCH', freshToken(user.id), { username: 'fuckmaps' });
+    expect(res.statusCode).toBe(400);
+    const body = res.json() as { error: { code: string; field?: string } };
+    expect(body.error.code).toBe('VALIDATION_ERROR');
+    expect(body.error.field).toBe('username');
+  });
+
   it('does not wipe avatarUrl when only displayName is sent', async () => {
     const user = await createUser({ avatarUrl: 'https://x/y.png' });
     await authed('PATCH', freshToken(user.id), { displayName: 'Keep avatar' });

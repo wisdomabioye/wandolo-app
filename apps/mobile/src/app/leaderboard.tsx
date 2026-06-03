@@ -1,14 +1,15 @@
-// Leaderboard screen — J-04 + J-05. Global all-time board (the weekly
-// competition is Leagues; Friends deferred to V-05). Sticky "your rank" footer
-// when caller isn't in the visible list.
+// Leaderboard screen — J-04 + J-05. Global all-time board (the weekly competition
+// is Leagues) + a Friends board (J-02) toggled via scope chips. Sticky "your rank"
+// footer when the caller isn't in the visible list.
 
 import { Stack, router } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { formatNumber, type LeaderboardScope } from '@wandolo/shared';
 import { useUnistyles } from 'react-native-unistyles';
-import { formatNumber } from '@wandolo/shared';
 import { Card } from '@/components/card';
+import { Chip } from '@/components/chip';
 import { EmptyState } from '@/components/empty-state';
 import { EMPTY_STATE_PRESETS } from '@/components/empty-state-presets';
 import { ErrorState } from '@/components/error-state';
@@ -26,10 +27,16 @@ const MEDAL_BY_RANK: Record<number, string> = {
   3: '🥉',
 };
 
+const SCOPES: { key: LeaderboardScope; label: string }[] = [
+  { key: 'global', label: 'Global' },
+  { key: 'friends', label: 'Friends' },
+];
+
 export default function LeaderboardScreen() {
   const { theme } = useUnistyles();
   const user = useAuthStore((s) => s.user);
-  const { data, isLoading, isError, refetch } = useLeaderboard('global', 20, Boolean(user));
+  const [scope, setScope] = useState<LeaderboardScope>('global');
+  const { data, isLoading, isError, refetch } = useLeaderboard(scope, 20, Boolean(user));
   const { refreshing, onRefresh } = usePullRefresh(refetch);
 
   // Ambient: requesting an anonymous user sign in once per cooldown window
@@ -45,6 +52,24 @@ export default function LeaderboardScreen() {
       edges={['top']}
     >
       <Stack.Screen options={{ headerShown: true, title: 'Leaderboard' }} />
+
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: theme.spacing.sm,
+          paddingHorizontal: theme.spacing.base,
+          paddingTop: theme.spacing.sm,
+        }}
+      >
+        {SCOPES.map((s) => (
+          <Chip
+            key={s.key}
+            label={s.label}
+            selected={scope === s.key}
+            onPress={() => setScope(s.key)}
+          />
+        ))}
+      </View>
 
       {isLoading ? (
         <View style={{ padding: theme.spacing.base, gap: theme.spacing.sm }}>
@@ -74,6 +99,16 @@ export default function LeaderboardScreen() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           contentContainerStyle={{ padding: theme.spacing.base, gap: theme.spacing.sm }}
           ItemSeparatorComponent={() => <View style={{ height: theme.spacing.xs }} />}
+          ListHeaderComponent={
+            scope === 'friends' && data.entries.length <= 1 ? (
+              <Caption
+                color={theme.colors.content.tertiary}
+                style={{ textAlign: 'center', paddingBottom: theme.spacing.sm }}
+              >
+                It&apos;s just you here for now — add friends to compare your XP.
+              </Caption>
+            ) : null
+          }
           renderItem={({ item }) => {
             const isMe = user?.id === item.userId;
             return (

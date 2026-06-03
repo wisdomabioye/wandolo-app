@@ -61,6 +61,21 @@ async function profilesByIds(
   return new Map(rows.map((r) => [r.id, r]));
 }
 
+/** User ids of the caller's ACCEPTED friends (excludes pending requests).
+ *  Used by the friends leaderboard scope (J-02). */
+export async function acceptedFriendIds(database: Database, userId: string): Promise<string[]> {
+  const rows = await database
+    .select({ userA: friendships.userA, userB: friendships.userB })
+    .from(friendships)
+    .where(
+      and(
+        eq(friendships.status, 'accepted'),
+        or(eq(friendships.userA, userId), eq(friendships.userB, userId)),
+      ),
+    );
+  return rows.map((r) => otherMember(r, userId));
+}
+
 /** All of the caller's relationships + their own handle, partitioned for the UI. */
 export async function getFriendsData(database: Database, userId: string): Promise<FriendsResponse> {
   const [me] = await database

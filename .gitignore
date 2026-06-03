@@ -39,3 +39,5 @@ yarn-error.log*
 
 # E-09 image staging — curated locally, uploaded to R2, never committed
 services/api/content/_images/
+# Image-fetch HTTP cache — runtime artifact, regenerated on demand
+services/api/content/.cache/

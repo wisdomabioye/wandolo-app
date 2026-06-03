@@ -5,6 +5,7 @@ import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   closeTestDb,
+  createFriendship,
   createUser,
   initTestDb,
   integrationTestsEnabled,
@@ -157,5 +158,84 @@ describe.skipIf(!integrationTestsEnabled)('GET /leaderboard', () => {
     const res = await authedGet(u.id, '/leaderboard');
     const body = res.json() as LeaderboardEnvelope;
     expect(body.data.entries).toEqual([]);
+  });
+});
+
+describe.skipIf(!integrationTestsEnabled)('GET /leaderboard?scope=friends', () => {
+  // Friends board is Postgres-backed (no Redis mock needed); it ranks the caller
+  // among their accepted friends.
+  it('ranks caller + accepted friends by XP; excludes pending, strangers, soft-deleted', async () => {
+    const caller = await createUser({ displayName: 'Me', xpTotal: 300 });
+    const friendA = await createUser({ displayName: 'Ada', xpTotal: 500 });
+    const friendB = await createUser({ displayName: 'Bo', xpTotal: 100 });
+    const pending = await createUser({ displayName: 'Pat', xpTotal: 900 });
+    const stranger = await createUser({ displayName: 'Stu', xpTotal: 999 });
+    const deleted = await createUser({ displayName: 'Gus', xpTotal: 800, deletedAt: new Date() });
+
+    await createFriendship(caller.id, friendA.id); // accepted (default)
+    await createFriendship(caller.id, friendB.id);
+    await createFriendship(caller.id, deleted.id);
+    await createFriendship(caller.id, pending.id, { status: 'pending', requestedBy: caller.id });
+    // stranger: no friendship at all
+
+    const res = await authedGet(caller.id, '/leaderboard?scope=friends');
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as LeaderboardEnvelope;
+    expect(body.data.scope).toBe('friends');
+    expect(body.data.entries.map((e) => e.userId)).toEqual([friendA.id, caller.id, friendB.id]);
+    expect(body.data.entries.map((e) => e.rank)).toEqual([1, 2, 3]);
+    expect(body.data.caller).toEqual({ rank: 2, xpTotal: 300 });
+    const ids = body.data.entries.map((e) => e.userId);
+    expect(ids).not.toContain(pending.id);
+    expect(ids).not.toContain(stranger.id);
+    expect(ids).not.toContain(deleted.id);
+  });
+
+  it('limit pages the entries but caller rank reflects the full standing', async () => {
+    const caller = await createUser({ displayName: 'Me', xpTotal: 300 });
+    const a = await createUser({ xpTotal: 500 });
+    await createFriendship(caller.id, a.id);
+
+    const body = (
+      await authedGet(caller.id, '/leaderboard?scope=friends&limit=1')
+    ).json() as LeaderboardEnvelope;
+    expect(body.data.entries.map((e) => e.userId)).toEqual([a.id]); // only the top entry
+    expect(body.data.caller).toEqual({ rank: 2, xpTotal: 300 }); // still 2nd overall
+  });
+
+  it('a user with no friends sees only themselves at rank 1', async () => {
+    const caller = await createUser({ displayName: 'Solo', xpTotal: 42 });
+    const body = (
+      await authedGet(caller.id, '/leaderboard?scope=friends')
+    ).json() as LeaderboardEnvelope;
+    expect(body.data.entries).toHaveLength(1);
+    expect(body.data.entries[0]!.userId).toBe(caller.id);
+    expect(body.data.caller).toEqual({ rank: 1, xpTotal: 42 });
+  });
+
+  it('caller=null when the caller is soft-deleted (token still valid), friends still show', async () => {
+    const caller = await createUser({ displayName: 'Ghost', xpTotal: 300, deletedAt: new Date() });
+    const friend = await createUser({ displayName: 'Live', xpTotal: 500 });
+    await createFriendship(caller.id, friend.id);
+
+    const body = (
+      await authedGet(caller.id, '/leaderboard?scope=friends')
+    ).json() as LeaderboardEnvelope;
+    expect(body.data.caller).toBeNull(); // caller excluded by the live filter
+    expect(body.data.entries.map((e) => e.userId)).toEqual([friend.id]);
+  });
+
+  it('breaks XP ties deterministically by id', async () => {
+    const caller = await createUser({ xpTotal: 100 });
+    const a = await createUser({ xpTotal: 100 });
+    const b = await createUser({ xpTotal: 100 });
+    await createFriendship(caller.id, a.id);
+    await createFriendship(caller.id, b.id);
+
+    const expected = [caller.id, a.id, b.id].sort(); // tie → ascending id order
+    const body = (
+      await authedGet(caller.id, '/leaderboard?scope=friends')
+    ).json() as LeaderboardEnvelope;
+    expect(body.data.entries.map((e) => e.userId)).toEqual(expected);
   });
 });

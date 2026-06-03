@@ -13,19 +13,36 @@
 // Anonymous users are excluded at write time so the public board never
 // surfaces device-id account names.
 
-import { redis } from '../db/client.js';
+import { and, inArray, isNull } from 'drizzle-orm';
+import { db, redis } from '../db/client.js';
 import {
   ANONYMOUS_PROVIDER,
+  type LeaderboardEntry,
   type LeaderboardScope,
 } from '@wandolo/shared';
+import { users } from '../db/schema/users.js';
+import { acceptedFriendIds } from './friends.js';
+
+type Database = ReturnType<typeof db>;
 
 export const LEADERBOARD_GLOBAL_KEY = 'leaderboard:global';
 
+/** Redis key for a Redis-backed scope. The `friends` board is computed from
+ *  Postgres (small, authoritative set), so it has no Redis key. */
 export function keyFor(scope: LeaderboardScope): string {
   switch (scope) {
     case 'global':
       return LEADERBOARD_GLOBAL_KEY;
+    case 'friends':
+      throw new Error('keyFor: the friends board is Postgres-backed, not Redis');
   }
+}
+
+/** A board entry's public name — the trimmed display name, or a stable,
+ *  id-derived `Explorer #…` handle so the board never leaks email/id surface
+ *  and stays readable for users who never set a name. */
+export function resolveDisplayName(userId: string, displayName: string | null): string {
+  return displayName?.trim() || `Explorer #${userId.slice(0, 8)}`;
 }
 
 export interface LeaderboardWriteInput {
@@ -108,6 +125,46 @@ export async function rankFor(
   } catch {
     return null;
   }
+}
+
+export interface ScopedLeaderboard {
+  entries: LeaderboardEntry[];
+  /** The caller's rank in this scope, or null when they don't appear. */
+  caller: CallerRank | null;
+}
+
+/**
+ * Friends board (J-02): the caller + their accepted friends ranked by lifetime
+ * XP. Postgres-backed (the set is small + bounded), so it's authoritative and
+ * needs no Redis — and it never depends on the best-effort global board writes.
+ * The caller is always included, so they always see where they stand.
+ */
+export async function friendsLeaderboard(
+  database: Database,
+  userId: string,
+  limit: number,
+): Promise<ScopedLeaderboard> {
+  const ids = [userId, ...(await acceptedFriendIds(database, userId))];
+  const rows = await database
+    .select({ id: users.id, displayName: users.displayName, xpTotal: users.xpTotal })
+    .from(users)
+    .where(and(inArray(users.id, ids), isNull(users.deletedAt)));
+
+  // Highest XP first; tie-break by id (always distinct) so ranks are deterministic.
+  rows.sort((a, b) => b.xpTotal - a.xpTotal || (a.id < b.id ? -1 : 1));
+
+  const entries: LeaderboardEntry[] = rows.slice(0, limit).map((r, i) => ({
+    rank: i + 1,
+    userId: r.id,
+    displayName: resolveDisplayName(r.id, r.displayName),
+    xpTotal: r.xpTotal,
+  }));
+
+  const callerIndex = rows.findIndex((r) => r.id === userId);
+  const caller =
+    callerIndex >= 0 ? { rank: callerIndex + 1, xpTotal: rows[callerIndex]!.xpTotal } : null;
+
+  return { entries, caller };
 }
 
 /**

@@ -80,9 +80,10 @@ export const users = pgTable(
     // could repeat across providers (e.g. same email signed in via Google AND
     // Apple is two distinct rows). C-08 link flow merges them.
     uniqueIndex('users_provider_uid_uniq').on(t.authProvider, t.authProviderUid),
-    // Username is globally unique when set. `NULLS NOT DISTINCT` is the
-    // Postgres 15+ behaviour we want — many users without usernames is fine,
-    // but `geomaster` can only be taken once.
+    // Username is globally unique when set. The partial index (WHERE username IS
+    // NOT NULL) lets unlimited rows keep a NULL username while ensuring a claimed
+    // handle like `geomaster` is taken only once. Case-insensitive uniqueness is
+    // upheld by `UsernameSchema` lowercasing every value before it's written.
     uniqueIndex('users_username_uniq').on(t.username).where(sql`${t.username} IS NOT NULL`),
     // No xp_total index: leaderboard reads are served from Redis (J-01).
     // Removing it enables HOT updates on the hottest-written column.

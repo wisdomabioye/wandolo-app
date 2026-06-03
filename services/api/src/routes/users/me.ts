@@ -1,8 +1,10 @@
 // PATCH + DELETE /users/me. Per F-13.
 //
 // PATCH:
-//   - Body: `{ displayName?, avatarUrl? }`. At least one field required.
-//   - Profanity-checked via `services/profanity` (two-tier word-list filter).
+//   - Body: `{ displayName?, avatarUrl?, username? }`. At least one required.
+//   - `displayName` + `username` are profanity-checked via `services/profanity`
+//     (both are user-visible/public). A username collision on the partial-unique
+//     index surfaces as a friendly VALIDATION_ERROR, not a 500.
 //   - Returns the refreshed user row.
 //
 // DELETE:
@@ -13,8 +15,8 @@
 //     user_achievements, challenge_results) inside a transaction, then
 //     soft-deletes the user (`deletedAt = now`). Hard-deleting the user
 //     row would lose audit trail; soft-delete keeps retention contracts.
-//   - Leaderboard removal (Phase J) + audit table (`users_deletion_log`,
-//     Q-07 migration) are TODO — logged in comments where they belong.
+//   - Appends to the `users_deletion_log` audit table (Q-07) inside the tx, then
+//     removes the user from the leaderboard (best-effort, post-tx).
 
 import type { FastifyPluginAsync } from 'fastify';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
@@ -72,6 +74,16 @@ const usersRoutes: FastifyPluginAsync = async (fastify) => {
             'displayName',
           );
         }
+      }
+
+      // Username is a public, discoverable handle (friend search + friends list),
+      // so it gets the same profanity gate as the display name.
+      if (typeof body.username === 'string' && !checkProfanity(body.username).clean) {
+        throw new AppError(
+          'VALIDATION_ERROR',
+          'Username contains inappropriate language.',
+          'username',
+        );
       }
 
       // Build the patch — only present-and-defined keys go in so we don't

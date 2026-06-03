@@ -51,6 +51,7 @@ import {
   rankFor,
   recordXpForLeaderboard,
   removeFromLeaderboard,
+  resolveDisplayName,
   topN,
   LEADERBOARD_GLOBAL_KEY,
 } from './leaderboard.js';
@@ -89,6 +90,19 @@ describe('isoYearWeek', () => {
 describe('keyFor', () => {
   it('maps the global scope to the global key', () => {
     expect(keyFor('global')).toBe(LEADERBOARD_GLOBAL_KEY);
+  });
+  it('throws for the friends scope (it is Postgres-backed, not Redis)', () => {
+    expect(() => keyFor('friends')).toThrow(/Postgres-backed/);
+  });
+});
+
+describe('resolveDisplayName', () => {
+  it('uses the trimmed display name when present', () => {
+    expect(resolveDisplayName('abcdef12-9999', '  Globe Trotter  ')).toBe('Globe Trotter');
+  });
+  it('falls back to an id-derived handle when the name is null or blank', () => {
+    expect(resolveDisplayName('abcdef12rest', null)).toBe('Explorer #abcdef12');
+    expect(resolveDisplayName('abcdef12rest', '   ')).toBe('Explorer #abcdef12');
   });
 });
 

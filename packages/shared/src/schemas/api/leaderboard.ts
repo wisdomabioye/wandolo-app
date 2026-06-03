@@ -6,9 +6,9 @@ export const LEADERBOARD_PATHS = {
   list: '/leaderboard',
 } as const;
 
-// Weekly competition moved to Leagues; a flat weekly board was retired.
-// Enum kept for future scopes (friends / continental, J-02).
-export const LEADERBOARD_SCOPES = ['global'] as const;
+// `global` is the all-time Redis board; `friends` ranks the caller among their
+// accepted friends (Postgres-backed, J-02). A `continental` scope is deferred.
+export const LEADERBOARD_SCOPES = ['global', 'friends'] as const;
 export type LeaderboardScope = (typeof LEADERBOARD_SCOPES)[number];
 
 export const LEADERBOARD_LIMIT_DEFAULT = 20;
