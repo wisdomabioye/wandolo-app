@@ -7,6 +7,9 @@ import {
   downloadCountryImages,
   downloadKeys,
   downloadPathImages,
+  optimizeCountryImages,
+  optimizeKeys,
+  optimizePathImages,
   uploadCountryImages,
   uploadKeys,
   uploadPathImages,
@@ -238,5 +241,71 @@ describe('downloadPathImages', () => {
     });
     expect(external.downloaded).toHaveLength(0);
     expect(downloader).toHaveBeenCalledTimes(1); // only the staged key
+  });
+});
+
+describe('optimizeKeys', () => {
+  it('separates shrunk vs unchanged vs missing and sums bytes (missing not counted)', async () => {
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'wandolo-img-'));
+    const optimizer = vi.fn(async (file: string) => {
+      if (file.endsWith('hero.jpg')) return { before: 100, after: 40 }; // shrunk
+      if (file.endsWith('map.png')) return { before: 50, after: 50 }; // already optimal
+      return null; // not staged
+    });
+    const res = await optimizeKeys(
+      ['countries/ng/hero.jpg', 'countries/ng/map.png', 'countries/ng/missing.jpg'],
+      tmp,
+      optimizer,
+    );
+    expect(res.optimized).toEqual(['countries/ng/hero.jpg']); // only the one that shrank
+    expect(res.missingLocal).toEqual(['countries/ng/missing.jpg']);
+    expect(res.bytesBefore).toBe(150); // 100 + 50 (missing excluded)
+    expect(res.bytesAfter).toBe(90); // 40 + 50
+  });
+
+  it('is a no-op for an empty key list', async () => {
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'wandolo-img-'));
+    const optimizer = vi.fn(async () => null);
+    expect(await optimizeKeys([], tmp, optimizer)).toEqual({
+      optimized: [],
+      missingLocal: [],
+      bytesBefore: 0,
+      bytesAfter: 0,
+    });
+    expect(optimizer).not.toHaveBeenCalled();
+  });
+});
+
+describe('optimizeCountryImages', () => {
+  it('optimizes the country’s keys, never the external flag', async () => {
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'wandolo-img-'));
+    const optimizer = vi.fn(async (file: string) =>
+      file.endsWith('hero.jpg') ? { before: 200, after: 80 } : null,
+    );
+    const res = await optimizeCountryImages({ country: country(), stagingDir: tmp, optimizer });
+    expect(res.optimized).toEqual(['countries/ng/hero.jpg']);
+    expect(res.missingLocal).toHaveLength(12); // 13 R2 keys − 1 present
+    expect(optimizer).not.toHaveBeenCalledWith(expect.stringContaining('flagcdn'));
+  });
+});
+
+describe('optimizePathImages', () => {
+  it('optimizes a staged cover key, ignores an external cover URL', async () => {
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'wandolo-img-'));
+    const optimizer = vi.fn(async () => ({ before: 100, after: 60 }));
+    const staged = await optimizePathImages({
+      path: { coverImageUrl: 'paths/world-tour/cover.jpg' },
+      stagingDir: tmp,
+      optimizer,
+    });
+    expect(staged.optimized).toEqual(['paths/world-tour/cover.jpg']);
+
+    const external = await optimizePathImages({
+      path: { coverImageUrl: 'https://cdn.example.com/cover.jpg' },
+      stagingDir: tmp,
+      optimizer,
+    });
+    expect(external.optimized).toHaveLength(0);
+    expect(optimizer).toHaveBeenCalledTimes(1);
   });
 });

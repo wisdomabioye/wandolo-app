@@ -121,3 +121,61 @@ export async function downloadPathImages(args: {
 }): Promise<DownloadResult> {
   return downloadKeys(collectPathImageKeys(args.path), args.stagingDir, args.downloader);
 }
+
+// ── Optimize (resize/recompress staged images in place) ─────────────────────
+// Shrink the staged binaries before upload so R2/mobile never serve multi-MB
+// originals. `optimizer` does the real work per file (the CLI wires sharp); this
+// orchestrates which keys to touch — exactly the keys the content references, so
+// it matches the upload/pull selection.
+
+/** Optimizes the staged file in place. Returns its before/after byte sizes, or
+ *  null when the file isn't staged. `after === before` means "left untouched"
+ *  (already optimal). The real impl wraps sharp; tests pass a spy. */
+export type Optimizer = (file: string) => Promise<{ before: number; after: number } | null>;
+
+export interface OptimizeResult {
+  /** Keys whose staged file was actually shrunk. */
+  optimized: string[];
+  /** Keys with no staged file. */
+  missingLocal: string[];
+  bytesBefore: number;
+  bytesAfter: number;
+}
+
+export async function optimizeKeys(
+  keys: readonly string[],
+  stagingDir: string,
+  optimizer: Optimizer,
+): Promise<OptimizeResult> {
+  const optimized: string[] = [];
+  const missingLocal: string[] = [];
+  let bytesBefore = 0;
+  let bytesAfter = 0;
+  for (const key of keys) {
+    const result = await optimizer(path.join(stagingDir, key));
+    if (result === null) {
+      missingLocal.push(key);
+      continue;
+    }
+    bytesBefore += result.before;
+    bytesAfter += result.after;
+    if (result.after < result.before) optimized.push(key);
+  }
+  return { optimized, missingLocal, bytesBefore, bytesAfter };
+}
+
+export async function optimizeCountryImages(args: {
+  country: CountryContent;
+  stagingDir: string;
+  optimizer: Optimizer;
+}): Promise<OptimizeResult> {
+  return optimizeKeys(collectImageKeys(args.country), args.stagingDir, args.optimizer);
+}
+
+export async function optimizePathImages(args: {
+  path: { coverImageUrl?: string | null };
+  stagingDir: string;
+  optimizer: Optimizer;
+}): Promise<OptimizeResult> {
+  return optimizeKeys(collectPathImageKeys(args.path), args.stagingDir, args.optimizer);
+}
