@@ -17,6 +17,7 @@ import { getEnv } from '@/config/env';
 import { useFireExplorationCountTrigger } from '@/auth/signInPromptTriggers';
 import { useAppFonts } from '@/fonts';
 import { useAppForegroundRefresh } from '@/hooks/useAppForegroundRefresh';
+import { usePushRegistration } from '@/hooks/usePushRegistration';
 import { initMmkv } from '@/storage/mmkv';
 import { useRecentsStore } from '@/stores/recents';
 import { useUiStore } from '@/stores/ui';
@@ -83,6 +84,7 @@ export default function RootLayout() {
           <AnimatedSplashOverlay />
           <AuthGate>
             <ForegroundRefresh />
+            <PushRegistration />
             <AmbientSignInPromptTriggers />
             <OnboardingGate>
               {/* Root Stack — headerless by default; F-09/F-07 sub-routes opt in
@@ -104,6 +106,12 @@ export default function RootLayout() {
 /** Sub-component so it sits under the QueryClientProvider context. */
 function ForegroundRefresh() {
   useAppForegroundRefresh();
+  return null;
+}
+
+/** Registers the device for push once signed in (Phase T). */
+function PushRegistration() {
+  usePushRegistration();
   return null;
 }
 

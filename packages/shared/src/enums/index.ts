@@ -6,4 +6,5 @@ export * from './continent';
 export * from './fact-category';
 export * from './friendship-status';
 export * from './learning-path-difficulty';
+export * from './push-platform';
 export * from './question-type';
