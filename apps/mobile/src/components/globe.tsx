@@ -206,9 +206,11 @@ export function Globe({
 
   const drag = Gesture.Pan().onChange((e) => {
     'worklet';
+    // "Grab the surface": drag moves the geography under the finger — so drag
+    // right rotates west (λ down) and drag down tilts north up (φ up).
     rot.value = {
-      lambda: rot.value.lambda + e.changeX * ROTATE_SENSITIVITY,
-      phi: Math.max(-90, Math.min(90, rot.value.phi - e.changeY * ROTATE_SENSITIVITY)),
+      lambda: rot.value.lambda - e.changeX * ROTATE_SENSITIVITY,
+      phi: Math.max(-90, Math.min(90, rot.value.phi + e.changeY * ROTATE_SENSITIVITY)),
     };
   });
 
@@ -242,6 +244,16 @@ export function Globe({
             strokeWidth={0.5}
           />
         </Group>
+        {/* Crisp circumference on top of the clipped land, so the globe reads as
+            a defined sphere even where coastline meets the limb. */}
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={size / 2 - 1}
+          color={theme.colors.content.tertiary}
+          style="stroke"
+          strokeWidth={1}
+        />
       </Canvas>
     </GestureDetector>
   );
