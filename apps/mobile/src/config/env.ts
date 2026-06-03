@@ -26,6 +26,10 @@ export const EnvSchema = z.object({
   EXPO_PUBLIC_SENTRY_DSN: z.string().optional(),
   EXPO_PUBLIC_POSTHOG_KEY: z.string().optional(),
   EXPO_PUBLIC_POSTHOG_HOST: z.string().default('https://app.posthog.com'),
+
+  // Mapbox access token for the journal world map (K-03). Optional — the map
+  // screen falls back to the grid when unset.
+  EXPO_PUBLIC_MAPBOX_TOKEN: z.string().optional(),
 });
 
 export type Env = z.infer<typeof EnvSchema>;
@@ -42,6 +46,7 @@ function readRaw(): Record<string, string | undefined> {
     EXPO_PUBLIC_SENTRY_DSN: process.env.EXPO_PUBLIC_SENTRY_DSN,
     EXPO_PUBLIC_POSTHOG_KEY: process.env.EXPO_PUBLIC_POSTHOG_KEY,
     EXPO_PUBLIC_POSTHOG_HOST: process.env.EXPO_PUBLIC_POSTHOG_HOST,
+    EXPO_PUBLIC_MAPBOX_TOKEN: process.env.EXPO_PUBLIC_MAPBOX_TOKEN,
   };
 }
 

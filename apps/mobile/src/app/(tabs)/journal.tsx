@@ -1,10 +1,10 @@
 // Journal tab — paginated list of saved countries. Per K-02 mobile wiring.
 
-import { FlatList, RefreshControl, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useUnistyles } from 'react-native-unistyles';
-import { Quote } from 'lucide-react-native';
+import { Map as MapIcon, Quote } from 'lucide-react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Continent } from '@wandolo/shared';
 import { CountryListCard } from '@/components/cards/country-list-card';
@@ -65,7 +65,33 @@ export default function JournalScreen() {
           }
           ListHeaderComponent={
             <View style={{ paddingBottom: theme.spacing.base, gap: theme.spacing.xs }}>
-              <Title2>Journal</Title2>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <Title2>Journal</Title2>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="View visited countries on a map"
+                  hitSlop={8}
+                  onPress={() => router.push('/journal-map')}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: theme.spacing.xs,
+                    paddingVertical: theme.spacing.xs,
+                    paddingHorizontal: theme.spacing.sm,
+                    borderRadius: theme.radius.sm,
+                    backgroundColor: theme.colors.surface.inset,
+                  }}
+                >
+                  <MapIcon size={16} color={theme.colors.brand.primary} />
+                  <Caption color={theme.colors.brand.primary}>Map</Caption>
+                </Pressable>
+              </View>
               <Caption color={theme.colors.content.tertiary}>
                 {data.total} saved · tap to revisit
               </Caption>
