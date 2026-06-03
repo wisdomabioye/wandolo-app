@@ -8,7 +8,6 @@
 
 import { useMemo } from 'react';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { runOnJS } from 'react-native-reanimated';
 import { Canvas, Rect } from '@shopify/react-native-skia';
 import { useUnistyles } from 'react-native-unistyles';
 import { countryAtPoint, createFlatProjection, type CountryFeature } from '@/lib/globe-geo';
@@ -41,10 +40,14 @@ export function WorldMap({
     [visitedCodes],
   );
 
-  const tap = Gesture.Tap().onEnd((e) => {
-    const hit = countryAtPoint(projection, features, [e.x, e.y]);
-    if (hit && onSelectCountry) runOnJS(onSelectCountry)(hit.properties.code);
-  });
+  // `runOnJS(true)` runs the handler on the JS thread — required because the
+  // d3-geo hit-test isn't a worklet and can't execute on the UI thread.
+  const tap = Gesture.Tap()
+    .runOnJS(true)
+    .onEnd((e) => {
+      const hit = countryAtPoint(projection, features, [e.x, e.y]);
+      if (hit) onSelectCountry?.(hit.properties.code);
+    });
 
   return (
     <GestureDetector gesture={tap}>
