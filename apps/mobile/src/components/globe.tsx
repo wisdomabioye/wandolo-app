@@ -56,6 +56,13 @@ export function Globe({
   });
 
   const tap = Gesture.Tap().onEnd((e) => {
+    // Orthographic `invert` clamps points outside the globe disk to the rim
+    // instead of returning null, so a corner tap would hit a rim country. Guard
+    // by ignoring taps beyond the sphere radius before hit-testing.
+    const r = size / 2;
+    const dx = e.x - r;
+    const dy = e.y - r;
+    if (dx * dx + dy * dy > r * r) return;
     const hit = countryAtPoint(projection, features, [e.x, e.y]);
     if (hit && onSelectCountry) runOnJS(onSelectCountry)(hit.properties.code);
   });

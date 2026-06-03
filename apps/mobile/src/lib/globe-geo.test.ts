@@ -7,6 +7,9 @@ import type { CountryFeature } from './globe-geo';
 import { countryAtPoint, createFlatProjection, createGlobeProjection } from './globe-geo';
 
 // A square covering the equator/prime-meridian region (lng 0..10, lat 0..10).
+// Wound CLOCKWISE — d3-geo's spherical convention (exterior = small side), which
+// is the OPPOSITE of GeoJSON RFC 7946. scripts/build-geo.mjs rewinds the real
+// Natural Earth asset to match, so this fixture mirrors valid loaded input.
 const SQUARE: CountryFeature = {
   type: 'Feature',
   properties: { code: 'XX' },
@@ -15,9 +18,9 @@ const SQUARE: CountryFeature = {
     coordinates: [
       [
         [0, 0],
-        [10, 0],
-        [10, 10],
         [0, 10],
+        [10, 10],
+        [10, 0],
         [0, 0],
       ],
     ],
