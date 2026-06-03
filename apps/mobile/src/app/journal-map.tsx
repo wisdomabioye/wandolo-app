@@ -1,10 +1,10 @@
-// Journal world-map view (K-03). A flat, equal-area choropleth of your visited
-// countries — same offline Skia + d3-geo + TopoJSON stack as the globe (#113),
-// no Mapbox, no token. The grid view (journal tab) stays the default; this is
-// the visual companion. Tap a country to open its detail.
+// Journal world-map view (K-03). A full-screen, pinch/pan/double-tap-zoomable
+// choropleth of your visited countries — same offline Skia + d3-geo stack as the
+// globe (#113), no Mapbox, no token. The grid view (journal tab) stays the
+// default; this is the visual companion. Tap a visited country to open its detail.
 
-import { useMemo } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
@@ -14,12 +14,8 @@ import { loadWorldFeatures } from '@/lib/world-features';
 import { useVisitedCountryCodes } from '@/query/hooks/useJournal';
 import { useAuthStore } from '@/stores/auth';
 
-// Equal Earth's natural width:height ratio (~2.05:1) — keeps the map undistorted.
-const MAP_ASPECT = 2.05;
-
 export default function JournalMapScreen(): React.ReactElement {
   const { theme } = useUnistyles();
-  const { width: windowWidth } = useWindowDimensions();
   const user = useAuthStore((s) => s.user);
   const { data: visitedCodes = [] } = useVisitedCountryCodes(Boolean(user));
 
@@ -31,38 +27,50 @@ export default function JournalMapScreen(): React.ReactElement {
     [visitedCodes],
   );
 
-  const mapWidth = windowWidth - theme.spacing.base * 2;
-  const mapHeight = mapWidth / MAP_ASPECT;
+  // Measure the body so the Skia canvas fills it exactly (full-screen below header).
+  const [box, setBox] = useState<{ width: number; height: number } | null>(null);
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: theme.colors.surface.background }}
-      edges={['top']}
+      style={{ flex: 1, backgroundColor: theme.colors.surface.inset }}
+      edges={['bottom']}
     >
       <Stack.Screen options={{ headerShown: true, title: 'Visited map' }} />
       <View
-        style={{
-          flex: 1,
-          justifyContent: 'center',
-          alignItems: 'center',
-          gap: theme.spacing.base,
-          padding: theme.spacing.base,
-        }}
+        style={{ flex: 1 }}
+        onLayout={(e) =>
+          setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })
+        }
       >
-        <View style={{ borderRadius: theme.radius.card, overflow: 'hidden' }}>
+        {box ? (
           <WorldMap
-            width={mapWidth}
-            height={mapHeight}
+            width={box.width}
+            height={box.height}
             features={features}
             visitedCodes={visitedCodes}
             onSelectCountry={(code) => {
               if (visitedSet.has(code.toUpperCase())) router.push(`/country/${code}`);
             }}
           />
+        ) : null}
+        {/* Floating hint pill — also surfaces pinch-to-zoom for discoverability. */}
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            bottom: theme.spacing.base,
+            alignSelf: 'center',
+            paddingVertical: theme.spacing.xs,
+            paddingHorizontal: theme.spacing.base,
+            borderRadius: theme.radius.card,
+            backgroundColor: theme.colors.surface.background,
+            opacity: 0.92,
+          }}
+        >
+          <Caption color={theme.colors.content.tertiary}>
+            {visitedCodes.length} visited · pinch to zoom · tap to revisit
+          </Caption>
         </View>
-        <Caption color={theme.colors.content.tertiary}>
-          {visitedCodes.length} visited · tap a country to revisit
-        </Caption>
       </View>
     </SafeAreaView>
   );
