@@ -1,41 +1,172 @@
-// Interactive globe (G-03, per ADR-0004): @shopify/react-native-skia + d3-geo
-// orthographic projection. Country geometry comes from the shared world admin-0
-// GeoJSON (G-02 asset) the PARENT loads + passes as `features`, so this stays
-// asset-agnostic; the geometry math lives in lib/globe-geo.ts (unit-tested) and
-// the fill rendering is shared with the flat journal map via CountryFills.
+// Interactive globe (G-03, per ADR-0004). Projection runs ENTIRELY on the UI
+// thread: the pan gesture writes rotation to a shared value, and a Skia worklet
+// (useDerivedValue) reprojects all countries + rebuilds the paths every frame —
+// React is never involved during a drag, so it's not bound by the JS thread.
 //
-// Smooth-drag architecture: the pan gesture updates a reanimated shared value on
-// the UI THREAD (no per-event hop to JS, no coalescing), and a throttled reaction
-// pushes the latest rotation into React state — at most ONE reprojection in flight
-// at a time, so the d3 rebuild (which must run in JS) never queues up and lags.
-// On release we settle on the exact final rotation.
+// The projection math lives in lib/globe-projection.ts (pure, unit-tested, shared
+// with the tap hit-test so draw + tap agree). The per-vertex forward projection
+// is INLINED in the worklet below (mirrors applyView/project there) to stay
+// allocation-free on the hot path — ~4k vertices/frame.
 //
-// Needs the native deps + the GeoJSON asset + a device — see
+// Limb clipping: country outlines crossing the horizon are pinned to the limb
+// circle; a disk clip is the safety net. Needs device verification — see
 // docs/native-map-globe-setup.md.
 
-import { useCallback, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { runOnJS, useAnimatedReaction, useSharedValue } from 'react-native-reanimated';
-import { Canvas, Circle, Group } from '@shopify/react-native-skia';
+import { useDerivedValue, useSharedValue } from 'react-native-reanimated';
+import { Canvas, Circle, Group, Path, Skia, type SkPath } from '@shopify/react-native-skia';
+import { geoContains } from 'd3-geo';
 import { useUnistyles } from 'react-native-unistyles';
-import {
-  countryAtPoint,
-  createGlobeProjection,
-  type CountryFeature,
-  type GlobeRotation,
-} from '@/lib/globe-geo';
-import { CountryFills, useCountryLayers } from './country-paths';
+import type { CountryFeature, GlobeRotation } from '@/lib/globe-geo';
+import { lonLatToUnit, screenToLonLat, viewTrig } from '@/lib/globe-projection';
 
 export interface GlobeProps {
   size: number;
   features: readonly CountryFeature[];
-  /** ISO-2 codes to highlight (e.g. visited countries). */
+  /** ISO-2 codes to highlight (e.g. visited / explorable countries). */
   highlighted?: readonly string[];
   rotation?: GlobeRotation;
   onSelectCountry?: (code: string) => void;
 }
 
-const ROTATE_SENSITIVITY = 0.3; // degrees of globe rotation per px dragged
+const ROTATE_SENSITIVITY = 0.3; // degrees of rotation per px dragged
+const DEG = Math.PI / 180;
+
+/** One country as unit-sphere geometry: rings flattened to [x,y,z, x,y,z, …]. */
+interface GlobeCountry {
+  highlighted: boolean;
+  rings: number[][];
+}
+
+/** Precompute (JS, once per features/highlight change): lon/lat → unit vectors. */
+function buildGlobeGeometry(
+  features: readonly CountryFeature[],
+  highlightedSet: ReadonlySet<string>,
+): GlobeCountry[] {
+  const out: GlobeCountry[] = [];
+  for (const f of features) {
+    const polys =
+      f.geometry.type === 'Polygon'
+        ? [f.geometry.coordinates]
+        : f.geometry.type === 'MultiPolygon'
+          ? f.geometry.coordinates
+          : null;
+    if (!polys) continue;
+    const rings: number[][] = [];
+    for (const poly of polys) {
+      for (const ring of poly) {
+        const flat: number[] = [];
+        for (const [lon, lat] of ring) {
+          const u = lonLatToUnit(lon, lat);
+          flat.push(u.x, u.y, u.z);
+        }
+        rings.push(flat);
+      }
+    }
+    out.push({ highlighted: highlightedSet.has(f.properties.code.toUpperCase()), rings });
+  }
+  return out;
+}
+
+/** Worklet: reproject every vertex for (lambda, phi) and build the merged base +
+ *  highlight Skia paths. Allocation-free per vertex; the forward projection
+ *  mirrors lib/globe-projection.ts `applyView`/`project` (kept tested there). */
+function buildLayers(
+  geometry: GlobeCountry[],
+  lambda: number,
+  phi: number,
+  size: number,
+): { base: SkPath; hi: SkPath } {
+  'worklet';
+  const l = lambda * DEG;
+  const p = phi * DEG;
+  const cosL = Math.cos(l);
+  const sinL = Math.sin(l);
+  const cosP = Math.cos(p);
+  const sinP = Math.sin(p);
+  const s = size / 2 - 1;
+  const c = size / 2;
+  const base = Skia.Path.Make();
+  const hi = Skia.Path.Make();
+
+  for (let ci = 0; ci < geometry.length; ci++) {
+    const country = geometry[ci];
+    const path = country.highlighted ? hi : base;
+    const rings = country.rings;
+    for (let ri = 0; ri < rings.length; ri++) {
+      const r = rings[ri];
+      let pVx = 0;
+      let pVy = 0;
+      let pVz = 0;
+      let pSx = 0;
+      let pSy = 0;
+      let pFront = false;
+      let has = false;
+      let pen = false;
+      for (let i = 0; i < r.length; i += 3) {
+        const x1 = cosL * r[i] + sinL * r[i + 1];
+        const y1 = -sinL * r[i] + cosL * r[i + 1];
+        const z1 = r[i + 2];
+        const vx = cosP * x1 + sinP * z1;
+        const vy = y1;
+        const vz = -sinP * x1 + cosP * z1;
+        const sx = c + s * vy;
+        const sy = c - s * vz;
+        const front = vx >= 0;
+
+        if (!has) {
+          has = true;
+          if (front) {
+            path.moveTo(sx, sy);
+            pen = true;
+          }
+        } else if (pFront && front) {
+          if (!pen) {
+            path.moveTo(pSx, pSy);
+            pen = true;
+          }
+          path.lineTo(sx, sy);
+        } else if (pFront !== front) {
+          // Crossing the horizon — pin the crossing onto the limb circle.
+          const tt = pVx / (pVx - vx || 1);
+          let by = pVy + tt * (vy - pVy);
+          let bz = pVz + tt * (vz - pVz);
+          const m = Math.sqrt(by * by + bz * bz) || 1;
+          by /= m;
+          bz /= m;
+          const lx = c + s * by;
+          const ly = c - s * bz;
+          if (front) {
+            // back → front: enter at the limb, then continue to the front point.
+            if (!pen) {
+              path.moveTo(lx, ly);
+              pen = true;
+            } else {
+              path.lineTo(lx, ly);
+            }
+            path.lineTo(sx, sy);
+          } else {
+            // front → back: walk out to the limb, then lift.
+            if (!pen) {
+              path.moveTo(pSx, pSy);
+              pen = true;
+            }
+            path.lineTo(lx, ly);
+          }
+        }
+        pVx = vx;
+        pVy = vy;
+        pVz = vz;
+        pSx = sx;
+        pSy = sy;
+        pFront = front;
+      }
+      if (pen) path.close();
+    }
+  }
+  return { base, hi };
+}
 
 export function Globe({
   size,
@@ -45,84 +176,70 @@ export function Globe({
   onSelectCountry,
 }: GlobeProps): React.ReactElement {
   const { theme } = useUnistyles();
-
-  // `rot` is the live rotation, written on the UI thread by the pan gesture.
-  // `spin` is the React-state mirror that drives the (JS-thread) d3 reprojection.
   const rot = useSharedValue<GlobeRotation>(rotation);
-  const [spin, setSpin] = useState<GlobeRotation>(rotation);
-  const renderPending = useSharedValue(false);
 
-  // Apply a rotation, then release the throttle on the NEXT frame (via rAF, not a
-  // React commit — so an equal-value setSpin that React skips can't wedge the
-  // throttle on). This caps reprojections at ~one per frame.
-  const applySpin = useCallback(
-    (next: GlobeRotation) => {
-      setSpin(next);
-      requestAnimationFrame(() => {
-        renderPending.value = false;
-      });
-    },
-    [renderPending],
-  );
-
-  // Throttle UI-thread rotation → JS reprojection: skip while a rebuild is in
-  // flight, then pick up the LATEST rotation on the next frame, instead of
-  // flooding one reprojection per gesture event.
-  useAnimatedReaction(
-    () => rot.value,
-    (current) => {
-      if (renderPending.value) return;
-      renderPending.value = true;
-      runOnJS(applySpin)(current);
-    },
-  );
-
-  const projection = useMemo(() => createGlobeProjection(size, spin), [size, spin]);
   const highlightSet = useMemo(
     () => new Set(highlighted.map((c) => c.toUpperCase())),
     [highlighted],
   );
-  const layers = useCountryLayers(projection, features, highlightSet);
+  const geometry = useMemo(
+    () => buildGlobeGeometry(features, highlightSet),
+    [features, highlightSet],
+  );
+  const geo = useSharedValue<GlobeCountry[]>(geometry);
+  useEffect(() => {
+    geo.value = geometry;
+  }, [geometry, geo]);
 
-  const drag = Gesture.Pan()
-    .onChange((e) => {
-      'worklet';
-      // Drag to rotate: horizontal → longitude, vertical → latitude (clamped).
-      rot.value = {
-        lambda: rot.value.lambda + e.changeX * ROTATE_SENSITIVITY,
-        phi: Math.max(-90, Math.min(90, rot.value.phi - e.changeY * ROTATE_SENSITIVITY)),
-      };
-    })
-    .onEnd(() => {
-      'worklet';
-      runOnJS(setSpin)(rot.value); // settle on the exact final rotation
-    });
+  // Reproject + rebuild on the UI thread whenever rotation changes — 60fps,
+  // React-free. Two thin derived values expose the paths to <Path>.
+  const built = useDerivedValue(() => buildLayers(geo.value, rot.value.lambda, rot.value.phi, size));
+  const basePath = useDerivedValue(() => built.value.base);
+  const highlightPath = useDerivedValue(() => built.value.hi);
 
-  // Tap stays on the JS thread (`runOnJS(true)`) — the d3 hit-test isn't a worklet.
+  // Disk clip — safety net so nothing draws outside the globe at the limb.
+  const clip = useMemo(() => {
+    const p = Skia.Path.Make();
+    p.addCircle(size / 2, size / 2, size / 2 - 1);
+    return p;
+  }, [size]);
+
+  const drag = Gesture.Pan().onChange((e) => {
+    'worklet';
+    rot.value = {
+      lambda: rot.value.lambda + e.changeX * ROTATE_SENSITIVITY,
+      phi: Math.max(-90, Math.min(90, rot.value.phi - e.changeY * ROTATE_SENSITIVITY)),
+    };
+  });
+
+  // Tap stays on the JS thread — invert the screen point with the SAME math the
+  // worklet drew with, then d3 `geoContains` picks the country.
   const tap = Gesture.Tap()
     .runOnJS(true)
     .onEnd((e) => {
-      // Orthographic `invert` clamps points outside the globe disk to the rim
-      // instead of returning null, so a corner tap would hit a rim country. Guard
-      // by ignoring taps beyond the sphere radius before hit-testing.
-      const r = size / 2;
-      const dx = e.x - r;
-      const dy = e.y - r;
-      if (dx * dx + dy * dy > r * r) return;
-      const hit = countryAtPoint(projection, features, [e.x, e.y]);
-      if (hit) onSelectCountry?.(hit.properties.code);
+      const lonLat = screenToLonLat(e.x, e.y, size, viewTrig(rot.value.lambda, rot.value.phi));
+      if (!lonLat) return;
+      for (const f of features) {
+        if (geoContains(f, lonLat)) {
+          onSelectCountry?.(f.properties.code);
+          return;
+        }
+      }
     });
 
   return (
     <GestureDetector gesture={Gesture.Simultaneous(drag, tap)}>
       <Canvas style={{ width: size, height: size }}>
         <Circle cx={size / 2} cy={size / 2} r={size / 2 - 1} color={theme.colors.surface.inset} />
-        <Group>
-          <CountryFills
-            layers={layers}
-            fillColor={theme.colors.surface.background}
-            highlightColor={theme.colors.brand.primary}
-            strokeColor={theme.colors.content.tertiary}
+        <Group clip={clip}>
+          <Path path={basePath} color={theme.colors.surface.background} style="fill" />
+          <Path path={highlightPath} color={theme.colors.brand.primary} style="fill" />
+          <Path path={basePath} color={theme.colors.content.tertiary} style="stroke" strokeWidth={0.5} />
+          <Path
+            path={highlightPath}
+            color={theme.colors.content.tertiary}
+            style="stroke"
+            strokeWidth={0.5}
           />
         </Group>
       </Canvas>
