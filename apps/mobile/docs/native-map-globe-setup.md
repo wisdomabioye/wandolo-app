@@ -29,7 +29,7 @@ once on your machine.
 
 | File | Status |
 | --- | --- |
-| `assets/geo/countries.json` (G-02 asset, ~185KB, 175 countries) | ✅ built + committed |
+| `assets/geo/countries.json` (G-02 asset, ~83KB, 175 countries, simplified) | ✅ built + committed |
 | `scripts/build-geo.mjs` (`pnpm geo:build`) | ✅ reproducible asset generator |
 | `src/lib/globe-geo.ts` (+ `.test.ts`, 5 tests) | ✅ orthographic + equal-area projections, tap hit-test |
 | `src/components/country-paths.tsx` | ✅ shared geoPath→Skia fills (globe + map) |

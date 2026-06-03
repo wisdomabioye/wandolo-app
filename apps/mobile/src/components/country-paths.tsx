@@ -19,12 +19,10 @@ import { geoPath, type GeoContext, type GeoProjection } from 'd3-geo';
 import type { CountryFeature } from '@/lib/globe-geo';
 
 export interface CountryLayers {
-  /** Non-highlighted countries, merged. */
+  /** Non-highlighted countries, merged into one path. */
   base: SkPath;
-  /** Highlighted (visited / explorable) countries, merged. */
+  /** Highlighted (visited / explorable) countries, merged into one path. */
   highlight: SkPath;
-  /** Every country's outline, merged — so neighbours stay visually separated. */
-  borders: SkPath;
 }
 
 /** Adapt a Skia path to d3-geo's canvas-like context so `geoPath` draws straight
@@ -47,9 +45,10 @@ function skiaContext(path: SkPath): GeoContext {
   };
 }
 
-/** Build the merged fill/border paths for `projection`, splitting fills by the
- *  `highlighted` ISO-code set. Features the projection can't render (back-clipped
- *  on the globe) contribute nothing. */
+/** Build the two merged fill paths for `projection`, routing each country to the
+ *  base or highlight path by the `highlighted` ISO-code set. Each feature projects
+ *  STRAIGHT into its target path — no per-feature temp allocation. Borders come
+ *  from stroking these same paths (see CountryFills). */
 export function useCountryLayers(
   projection: GeoProjection,
   features: readonly CountryFeature[],
@@ -58,17 +57,14 @@ export function useCountryLayers(
   return useMemo(() => {
     const base = Skia.Path.Make();
     const highlight = Skia.Path.Make();
-    const borders = Skia.Path.Make();
     const draw = geoPath(projection);
+    const baseCtx = skiaContext(base);
+    const highlightCtx = skiaContext(highlight);
     for (const feature of features) {
-      const path = Skia.Path.Make();
-      draw.context(skiaContext(path))(feature);
-      if (path.isEmpty()) continue;
-      borders.addPath(path);
-      (highlighted.has(feature.properties.code) ? highlight : base).addPath(path);
+      draw.context(highlighted.has(feature.properties.code) ? highlightCtx : baseCtx)(feature);
     }
     draw.context(null);
-    return { base, highlight, borders };
+    return { base, highlight };
   }, [projection, features, highlighted]);
 }
 
@@ -79,7 +75,8 @@ export interface CountryFillsProps {
   strokeColor?: string;
 }
 
-/** Render the merged country layers: base fill, highlight fill, then borders. */
+/** Render the merged country layers: base fill, highlight fill, then borders
+ *  (stroking the same two paths keeps neighbours visually separated). */
 export function CountryFills({
   layers,
   fillColor,
@@ -91,7 +88,10 @@ export function CountryFills({
       <Path path={layers.base} color={fillColor} style="fill" />
       <Path path={layers.highlight} color={highlightColor} style="fill" />
       {strokeColor ? (
-        <Path path={layers.borders} color={strokeColor} style="stroke" strokeWidth={0.5} />
+        <Path path={layers.base} color={strokeColor} style="stroke" strokeWidth={0.5} />
+      ) : null}
+      {strokeColor ? (
+        <Path path={layers.highlight} color={strokeColor} style="stroke" strokeWidth={0.5} />
       ) : null}
     </Group>
   );
