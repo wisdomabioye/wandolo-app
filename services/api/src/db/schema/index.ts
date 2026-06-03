@@ -24,3 +24,4 @@ export * from './usersDeletionLog.js';
 export * from './leagueMemberships.js';
 export * from './leagueResolutions.js';
 export * from './friendships.js';
+export * from './weeklyChallengeResults.js';

@@ -20,6 +20,7 @@ import leaderboardRoutes from './routes/leaderboard/index.js';
 import leaguesRoutes from './routes/leagues/index.js';
 import pathsRoutes from './routes/paths/index.js';
 import usersRoutes from './routes/users/index.js';
+import weeklyChallengeRoutes from './routes/weekly-challenge/index.js';
 
 const isDev = process.env.NODE_ENV !== 'production';
 
@@ -77,6 +78,7 @@ export function buildServer(): FastifyInstance {
   server.register(achievementsRoutes);
   server.register(pathsRoutes);
   server.register(friendsRoutes);
+  server.register(weeklyChallengeRoutes);
 
   server.get('/health', async (req) => {
     const onErr = (component: 'db' | 'redis') => (err: unknown) =>

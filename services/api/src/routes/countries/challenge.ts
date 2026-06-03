@@ -31,6 +31,7 @@ import {
   CHALLENGE_ACTIVE_TTL_SECONDS,
 } from '../../services/cacheKeys.js';
 import { pickChallengeQuestions } from '../../services/challengePicker.js';
+import { toPublicChallengeQuestion } from '../../services/challengeQuestions.js';
 import { buildCountryLookup } from '../../services/countryLookup.js';
 
 const ChallengeParamsSchema = z.object({
@@ -106,17 +107,7 @@ const challengeRoute: FastifyPluginAsync = async (fastify) => {
         CHALLENGE_ACTIVE_TTL_SECONDS,
       );
 
-      const publicQuestions: ChallengeQuestionPublic[] = picked.map((q) => ({
-        id: q.id,
-        countryId: q.countryId,
-        slug: q.slug,
-        type: q.type,
-        difficulty: q.difficulty,
-        question: q.question,
-        options: q.options,
-        imageUrl: q.imageUrl,
-        explanation: q.explanation,
-      }));
+      const publicQuestions: ChallengeQuestionPublic[] = picked.map(toPublicChallengeQuestion);
 
       const response: ChallengeResponse = {
         countryId: countryRow.id,

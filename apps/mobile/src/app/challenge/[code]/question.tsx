@@ -19,7 +19,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import * as Haptics from 'expo-haptics';
 import { CHALLENGE_QUESTION_COUNT } from '@wandolo/shared';
-import { AnswerCard } from '@/components/answer-card';
+import { QuestionOptions } from '@/components/question-options';
 import { ChallengeTimer } from '@/components/challenge-timer';
 import { ErrorState } from '@/components/error-state';
 import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
@@ -153,7 +153,7 @@ export default function ChallengeQuestionScreen() {
           />
         ) : null}
 
-        <AnswerOptions
+        <QuestionOptions
           question={question}
           selectedAnswer={selectedAnswer}
           locked={locked}
@@ -161,57 +161,5 @@ export default function ChallengeQuestionScreen() {
         />
       </ScrollView>
     </SafeAreaView>
-  );
-}
-
-interface AnswerOptionsProps {
-  question: NonNullable<ReturnType<typeof useChallengeStore.getState>['questions'][number]>;
-  selectedAnswer: number;
-  locked: boolean;
-  onSelect: (chosen: number) => void;
-}
-
-function AnswerOptions({ question, selectedAnswer, locked, onSelect }: AnswerOptionsProps) {
-  const { theme } = useUnistyles();
-  const isGrid = question.type === 'flag_match';
-
-  if (isGrid) {
-    return (
-      <View
-        style={{
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          gap: theme.spacing.sm,
-        }}
-      >
-        {question.options.map((opt, i) => (
-          <View key={`${question.id}-${i}`} style={{ width: '48%' }}>
-            <AnswerCard
-              variant="image"
-              label={opt}
-              imageUrl={opt}
-              state={selectedAnswer === i ? 'selected' : 'default'}
-              disabled={locked}
-              onPress={() => onSelect(i)}
-            />
-          </View>
-        ))}
-      </View>
-    );
-  }
-
-  return (
-    <View style={{ gap: theme.spacing.sm }}>
-      {question.options.map((opt, i) => (
-        <AnswerCard
-          key={`${question.id}-${i}`}
-          variant="text"
-          label={opt}
-          state={selectedAnswer === i ? 'selected' : 'default'}
-          disabled={locked}
-          onPress={() => onSelect(i)}
-        />
-      ))}
-    </View>
   );
 }

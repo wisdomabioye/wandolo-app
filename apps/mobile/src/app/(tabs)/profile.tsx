@@ -216,6 +216,14 @@ export default function ProfileScreen() {
             <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
               <SettingRow
                 kind="disclosure"
+                label="Weekly challenge"
+                description="One rotating quiz a week — earn league XP"
+                onPress={() => router.push('/weekly-challenge')}
+              />
+            </View>
+            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
+              <SettingRow
+                kind="disclosure"
                 label="Learning paths"
                 description="Curated country tours"
                 onPress={() => router.push('/paths')}

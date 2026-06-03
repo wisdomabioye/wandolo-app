@@ -14,3 +14,4 @@ export * from './paths';
 export * from './progress';
 export * from './users';
 export * from './waitlist';
+export * from './weekly-challenge';
