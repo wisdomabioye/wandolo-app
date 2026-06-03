@@ -17,7 +17,7 @@ import {
   type CountryFeature,
   type GlobeRotation,
 } from '@/lib/globe-geo';
-import { CountryFills, useCountryPaths } from './country-paths';
+import { CountryFills, useCountryLayers } from './country-paths';
 
 export interface GlobeProps {
   size: number;
@@ -40,11 +40,11 @@ export function Globe({
   const { theme } = useUnistyles();
   const [spin, setSpin] = useState<GlobeRotation>(rotation);
   const projection = useMemo(() => createGlobeProjection(size, spin), [size, spin]);
-  const paths = useCountryPaths(projection, features);
   const highlightSet = useMemo(
     () => new Set(highlighted.map((c) => c.toUpperCase())),
     [highlighted],
   );
+  const layers = useCountryLayers(projection, features, highlightSet);
 
   // `runOnJS(true)` runs the handlers on the JS thread — required because the d3
   // projection update (setSpin → re-render) and the hit-test aren't worklets and
@@ -79,10 +79,10 @@ export function Globe({
         <Circle cx={size / 2} cy={size / 2} r={size / 2 - 1} color={theme.colors.surface.inset} />
         <Group>
           <CountryFills
-            paths={paths}
-            highlighted={highlightSet}
-            fillColor={theme.colors.content.tertiary}
+            layers={layers}
+            fillColor={theme.colors.surface.background}
             highlightColor={theme.colors.brand.primary}
+            strokeColor={theme.colors.content.tertiary}
           />
         </Group>
       </Canvas>

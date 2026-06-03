@@ -1,66 +1,98 @@
 // Shared Skia geometry layer for BOTH the globe (#113) and the flat journal map
 // (#119): turn d3-geo features into Skia paths for the current projection, then
-// render them as fills with the visited set highlighted. Keeping this in one
-// place is why the globe + map don't duplicate the geoPath→Skia loop.
+// render them as fills with the highlighted set picked out.
 //
-// Needs `@shopify/react-native-skia` + `d3-geo` (install per
-// docs/native-map-globe-setup.md). The projection math it consumes lives in
-// lib/globe-geo.ts and is unit-tested dep-free.
+// Perf: the globe reprojects ~175 countries every drag frame, so this is the hot
+// path. Two optimizations keep rotation smooth:
+//   1. geoPath draws STRAIGHT into Skia via a canvas-context adapter — no
+//      SVG-string build+parse round-trip.
+//   2. Countries are MERGED into 3 paths (base fill / highlight fill / all
+//      borders) so each frame renders 3 Skia nodes, not ~350. Tap hit-testing is
+//      unaffected — it uses the d3 features (countryAtPoint), not these paths.
+//
+// Needs `@shopify/react-native-skia` + `d3-geo`. Projection math lives in
+// lib/globe-geo.ts (unit-tested dep-free).
 
 import { useMemo } from 'react';
 import { Group, Path, Skia, type SkPath } from '@shopify/react-native-skia';
-import { geoPath, type GeoProjection } from 'd3-geo';
+import { geoPath, type GeoContext, type GeoProjection } from 'd3-geo';
 import type { CountryFeature } from '@/lib/globe-geo';
 
-export interface CountryPath {
-  code: string;
-  path: SkPath;
+export interface CountryLayers {
+  /** Non-highlighted countries, merged. */
+  base: SkPath;
+  /** Highlighted (visited / explorable) countries, merged. */
+  highlight: SkPath;
+  /** Every country's outline, merged — so neighbours stay visually separated. */
+  borders: SkPath;
 }
 
-/** Build one Skia path per feature for `projection`. Features the projection
- *  can't render (fully back-clipped on the globe) are dropped. */
-export function useCountryPaths(
+/** Adapt a Skia path to d3-geo's canvas-like context so `geoPath` draws straight
+ *  into it, skipping the SVG-string build + parse. */
+function skiaContext(path: SkPath): GeoContext {
+  return {
+    beginPath() {},
+    moveTo(x, y) {
+      path.moveTo(x, y);
+    },
+    lineTo(x, y) {
+      path.lineTo(x, y);
+    },
+    arc(x, y, r) {
+      path.addCircle(x, y, r); // only hit for Point geometries; countries are polygons
+    },
+    closePath() {
+      path.close();
+    },
+  };
+}
+
+/** Build the merged fill/border paths for `projection`, splitting fills by the
+ *  `highlighted` ISO-code set. Features the projection can't render (back-clipped
+ *  on the globe) contribute nothing. */
+export function useCountryLayers(
   projection: GeoProjection,
   features: readonly CountryFeature[],
-): CountryPath[] {
+  highlighted: ReadonlySet<string>,
+): CountryLayers {
   return useMemo(() => {
-    const toSvg = geoPath(projection);
-    const out: CountryPath[] = [];
+    const base = Skia.Path.Make();
+    const highlight = Skia.Path.Make();
+    const borders = Skia.Path.Make();
+    const draw = geoPath(projection);
     for (const feature of features) {
-      const d = toSvg(feature);
-      if (!d) continue;
-      const path = Skia.Path.MakeFromSVGString(d);
-      if (path) out.push({ code: feature.properties.code, path });
+      const path = Skia.Path.Make();
+      draw.context(skiaContext(path))(feature);
+      if (path.isEmpty()) continue;
+      borders.addPath(path);
+      (highlighted.has(feature.properties.code) ? highlight : base).addPath(path);
     }
-    return out;
-  }, [projection, features]);
+    draw.context(null);
+    return { base, highlight, borders };
+  }, [projection, features, highlighted]);
 }
 
 export interface CountryFillsProps {
-  paths: readonly CountryPath[];
-  /** Uppercased ISO-2 codes to paint with `highlightColor`. */
-  highlighted: ReadonlySet<string>;
+  layers: CountryLayers;
   fillColor: string;
   highlightColor: string;
   strokeColor?: string;
 }
 
-/** Render the country fills, highlighting the visited set. */
+/** Render the merged country layers: base fill, highlight fill, then borders. */
 export function CountryFills({
-  paths,
-  highlighted,
+  layers,
   fillColor,
   highlightColor,
   strokeColor,
 }: CountryFillsProps): React.ReactElement {
   return (
     <Group>
-      {paths.map(({ code, path }) => (
-        <Group key={code}>
-          <Path path={path} color={highlighted.has(code) ? highlightColor : fillColor} style="fill" />
-          {strokeColor ? <Path path={path} color={strokeColor} style="stroke" strokeWidth={0.5} /> : null}
-        </Group>
-      ))}
+      <Path path={layers.base} color={fillColor} style="fill" />
+      <Path path={layers.highlight} color={highlightColor} style="fill" />
+      {strokeColor ? (
+        <Path path={layers.borders} color={strokeColor} style="stroke" strokeWidth={0.5} />
+      ) : null}
     </Group>
   );
 }

@@ -11,7 +11,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Canvas, Rect } from '@shopify/react-native-skia';
 import { useUnistyles } from 'react-native-unistyles';
 import { countryAtPoint, createFlatProjection, type CountryFeature } from '@/lib/globe-geo';
-import { CountryFills, useCountryPaths } from './country-paths';
+import { CountryFills, useCountryLayers } from './country-paths';
 
 export interface WorldMapProps {
   width: number;
@@ -34,11 +34,11 @@ export function WorldMap({
     () => createFlatProjection(width, height, features),
     [width, height, features],
   );
-  const paths = useCountryPaths(projection, features);
   const visitedSet = useMemo(
     () => new Set(visitedCodes.map((c) => c.toUpperCase())),
     [visitedCodes],
   );
+  const layers = useCountryLayers(projection, features, visitedSet);
 
   // `runOnJS(true)` runs the handler on the JS thread — required because the
   // d3-geo hit-test isn't a worklet and can't execute on the UI thread.
@@ -54,8 +54,7 @@ export function WorldMap({
       <Canvas style={{ width, height }}>
         <Rect x={0} y={0} width={width} height={height} color={theme.colors.surface.inset} />
         <CountryFills
-          paths={paths}
-          highlighted={visitedSet}
+          layers={layers}
           fillColor={theme.colors.surface.background}
           highlightColor={theme.colors.brand.primary}
           strokeColor={theme.colors.content.tertiary}
