@@ -1,0 +1,122 @@
+{
+  "countries/cn/hero.jpg": {
+    "key": "countries/cn/hero.jpg",
+    "source": "wikimedia",
+    "query": "China scenic landscape",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jinshanling_Great_Wall,_Pan_Long_Shan_Scenic_Area,_Hebei,_China_(2014).jpg",
+    "author": "William L. Farr",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/cn/gallery-1.jpg": {
+    "key": "countries/cn/gallery-1.jpg",
+    "source": "wikimedia",
+    "query": "Great Wall of China mountain ridges",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_walls_of_Sintra%27s_Moorish_Castle_(27752107300).jpg",
+    "author": "travelmag.com",
+    "license": "CC BY 2.0"
+  },
+  "countries/cn/gallery-2.jpg": {
+    "key": "countries/cn/gallery-2.jpg",
+    "source": "wikimedia",
+    "query": "giant panda bamboo mountain forest China",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:General_guide_to_the_exhibition_halls_of_the_American_Museum_of_Natural_History_(1939)_(14595106098).jpg",
+    "author": "Internet Archive Book Images",
+    "license": "Public domain"
+  },
+  "countries/cn/gallery-3.jpg": {
+    "key": "countries/cn/gallery-3.jpg",
+    "source": "unsplash",
+    "query": "Forbidden City golden roofs Beijing China",
+    "sourceUrl": "https://unsplash.com/photos/brown-pagoda-temple-jRJwr2ulXNw",
+    "author": "Gigi",
+    "license": "Unsplash License"
+  },
+  "countries/cn/gallery-4.jpg": {
+    "key": "countries/cn/gallery-4.jpg",
+    "source": "wikimedia",
+    "query": "Terracotta Army pit Xi'an China",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Terracotta_Army_-_Pit_1,_Xi%27an,_China_(14148051282).jpg",
+    "author": "Joe Hart from Southampton, United Kingdom",
+    "license": "CC BY 2.0"
+  },
+  "countries/cn/gallery-5.jpg": {
+    "key": "countries/cn/gallery-5.jpg",
+    "source": "wikimedia",
+    "query": "steamer baskets dumplings dim sum China",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Three_dim_sum_in_steamer_basket.jpg",
+    "author": "Mshuang2",
+    "license": "CC0"
+  },
+  "countries/cn/gallery-6.jpg": {
+    "key": "countries/cn/gallery-6.jpg",
+    "source": "unsplash",
+    "query": "karst peaks Guilin Li River reflection",
+    "sourceUrl": "https://unsplash.com/photos/body-of-water-near-mountain-during-daytime-uEgMBRhJ0eQ",
+    "author": "Mikey",
+    "license": "Unsplash License"
+  },
+  "countries/cn/gallery-7.jpg": {
+    "key": "countries/cn/gallery-7.jpg",
+    "source": "wikimedia",
+    "query": "Shanghai Pudong skyline neon river",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Far_view_of_Shanghai_Financial_Tower_(36396493196).jpg",
+    "author": "shankar s. from Dubai, united arab emirates",
+    "license": "CC BY 2.0"
+  },
+  "countries/cn/gallery-8.jpg": {
+    "key": "countries/cn/gallery-8.jpg",
+    "source": "wikimedia",
+    "query": "red lanterns street Lunar New Year China",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Taipei_Lunar_New_Year_Festival_paper_lanterns_in_front_of_Zhengxin_Chinese_Medicine_Store_20240225.jpg",
+    "author": "Allervous",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/cn/gallery-9.jpg": {
+    "key": "countries/cn/gallery-9.jpg",
+    "source": "unsplash",
+    "query": "high-speed train modern station China",
+    "sourceUrl": "https://unsplash.com/photos/a-bullet-train-pulling-into-a-train-station-g9HjCDS6f_I",
+    "author": "Nilanka Kariyawasam",
+    "license": "Unsplash License"
+  },
+  "countries/cn/landmark-great-wall.jpg": {
+    "key": "countries/cn/landmark-great-wall.jpg",
+    "source": "wikimedia",
+    "query": "Great Wall of China",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Badaling_China_Great-Wall-of-China-01.jpg",
+    "author": "CEphoto, Uwe Aranas",
+    "license": "CC BY-SA 3.0"
+  },
+  "countries/cn/landmark-forbidden-city.jpg": {
+    "key": "countries/cn/landmark-forbidden-city.jpg",
+    "source": "wikimedia",
+    "query": "Forbidden City Beijing China",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Beijing_forbidden_city_Belvedere_of_Embodying_Benevolence-20071018-RM-142403.jpg",
+    "author": "Ermell",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/cn/landmark-terracotta-army.jpg": {
+    "key": "countries/cn/landmark-terracotta-army.jpg",
+    "source": "wikimedia",
+    "query": "Terracotta Army Xi'an China",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Terracotta_Army_-_Pit_1,_Xi%27an,_China_(14148051222).jpg",
+    "author": "Joe Hart from Southampton, United Kingdom",
+    "license": "CC BY 2.0"
+  },
+  "countries/cn/fact-great-wall.jpg": {
+    "key": "countries/cn/fact-great-wall.jpg",
+    "source": "wikimedia",
+    "query": "Great Wall of China",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Great_Wall_of_China_July_2006.JPG",
+    "author": "Velatrix",
+    "license": "CC0"
+  },
+  "countries/cn/fact-panda.jpg": {
+    "key": "countries/cn/fact-panda.jpg",
+    "source": "wikimedia",
+    "query": "giant panda China",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ailuropoda_melanoleuca_(Panda_g%C3%A9ant)_-_445.jpg",
+    "author": "Another one of my pictures: This photograph was taken by Medium69 (William Crochot) and released under the license stated below. You are free to use it for any purpose as long as you credit the author (William Crochot), the Source (Wikimedia Commons) and the license (CC-BY-SA 4.0) in close relation to the image. Please do not upload an updated image here without consultation with the Author. The author would like to make corrections only at his own source RAW. This ensures that the changes are preserved. Please if you think that any changes should be required, please inform the author. Otherwise you can upload a new image with a new name. Please use one of the templates derivative or extract .",
+    "license": "CC BY-SA 4.0"
+  }
+}

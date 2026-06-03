@@ -1,0 +1,122 @@
+{
+  "countries/za/hero.jpg": {
+    "key": "countries/za/hero.jpg",
+    "source": "unsplash",
+    "query": "South Africa landscape",
+    "sourceUrl": "https://unsplash.com/photos/landscape-photography-of-mountains-under-blue-sky-04-C1NZk1hE",
+    "author": "Lina Loos",
+    "license": "Unsplash License"
+  },
+  "countries/za/gallery-1.jpg": {
+    "key": "countries/za/gallery-1.jpg",
+    "source": "wikimedia",
+    "query": "https://commons.wikimedia.org/wiki/File:Cape_Town_(ZA),_Table_Mountain_--_2024_--_2794%2B96%2B98%2B2800%2B01.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cape_Town_(ZA),_Table_Mountain_--_2024_--_2794%2B96%2B98%2B2800%2B01.jpg",
+    "author": "Dietmar Rabich",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/za/gallery-2.jpg": {
+    "key": "countries/za/gallery-2.jpg",
+    "source": "wikimedia",
+    "query": "lion Kruger National Park South Africa",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:LIon,_Kruger_National_Park,_South_Africa_(14985725281).jpg",
+    "author": "flowcomm",
+    "license": "CC BY 2.0"
+  },
+  "countries/za/gallery-3.jpg": {
+    "key": "countries/za/gallery-3.jpg",
+    "source": "wikimedia",
+    "query": "https://commons.wikimedia.org/wiki/File:Boulders_Beach_2019_4.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boulders_Beach_2019_4.jpg",
+    "author": "kallerna",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/za/gallery-4.jpg": {
+    "key": "countries/za/gallery-4.jpg",
+    "source": "wikimedia",
+    "query": "https://commons.wikimedia.org/wiki/File:Cape_of_Good_Hope_2014_6.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cape_of_Good_Hope_2014_6.jpg",
+    "author": "Photograph by Mike Peel ( www.mikepeel.net ).",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/za/gallery-5.jpg": {
+    "key": "countries/za/gallery-5.jpg",
+    "source": "unsplash",
+    "query": "smoking braai loaded",
+    "sourceUrl": "https://unsplash.com/photos/grilled-meat-on-black-grill-9ZJOs9hmuKs",
+    "author": "Nico Smit",
+    "license": "Unsplash License"
+  },
+  "countries/za/gallery-6.jpg": {
+    "key": "countries/za/gallery-6.jpg",
+    "source": "wikimedia",
+    "query": "Drakensberg South Africa",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Amphitheatre_Drakensberg_View.jpg",
+    "author": "PhilippN",
+    "license": "CC BY-SA 3.0"
+  },
+  "countries/za/gallery-8.jpg": {
+    "key": "countries/za/gallery-8.jpg",
+    "source": "unsplash",
+    "query": "Vineyards stretching Cape",
+    "sourceUrl": "https://unsplash.com/photos/a-bunch-of-birds-that-are-standing-in-the-grass-oQh5zRF3FoM",
+    "author": "Matthew Courtney",
+    "license": "Unsplash License"
+  },
+  "countries/za/gallery-9.jpg": {
+    "key": "countries/za/gallery-9.jpg",
+    "source": "wikimedia",
+    "query": "Cape Town South Africa",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cape_Town_(ZA),_Wale_Street_--_2024_--_3536.jpg",
+    "author": "Dietmar Rabich",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/za/landmark-table-mountain.jpg": {
+    "key": "countries/za/landmark-table-mountain.jpg",
+    "source": "wikimedia",
+    "query": "Table Mountain, South Africa",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cape_Town_(ZA),_Table_Mountain,_Seilbahn,_Gedenkplatte_--_2024_--_2870.jpg",
+    "author": "Dietmar Rabich",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/za/landmark-kruger.jpg": {
+    "key": "countries/za/landmark-kruger.jpg",
+    "source": "wikimedia",
+    "query": "Kruger National Park, South Africa",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kruger_National_Park_(ZA),_Elefant_--_2024_--_0649.jpg",
+    "author": "Dietmar Rabich",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/za/landmark-cape-of-good-hope.jpg": {
+    "key": "countries/za/landmark-cape-of-good-hope.jpg",
+    "source": "wikimedia",
+    "query": "Cape of Good Hope, South Africa",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Coin-operated_binocular_at_Cape_of_Good_Hope_(01).jpg",
+    "author": "Moheen Reeyad",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/za/fact-kruger.jpg": {
+    "key": "countries/za/fact-kruger.jpg",
+    "source": "wikimedia",
+    "query": "kruger, South Africa",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kruger_National_Park_(ZA),_Elefant_--_2024_--_0649.jpg",
+    "author": "Dietmar Rabich",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/za/fact-table-mountain.jpg": {
+    "key": "countries/za/fact-table-mountain.jpg",
+    "source": "wikimedia",
+    "query": "table mountain, South Africa",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cape_Town_(ZA),_Table_Mountain_--_2024_--_2822.jpg",
+    "author": "Dietmar Rabich",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/za/gallery-7.jpg": {
+    "key": "countries/za/gallery-7.jpg",
+    "source": "wikimedia",
+    "query": "https://commons.wikimedia.org/wiki/File:Little_world,_Aichi_prefecture_-_Ndebele_House_in_South_Africa.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Little_world,_Aichi_prefecture_-_Ndebele_House_in_South_Africa.jpg",
+    "author": "Yanajin33",
+    "license": "CC BY-SA 3.0"
+  }
+}

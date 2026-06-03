@@ -1,0 +1,122 @@
+{
+  "countries/br/hero.jpg": {
+    "key": "countries/br/hero.jpg",
+    "source": "wikimedia",
+    "query": "Brazil landscape scenic",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Scenic_Sunset_of_Rio_de_Janeiro.jpg",
+    "author": "Donatas Dabravolskas",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/br/gallery-1.jpg": {
+    "key": "countries/br/gallery-1.jpg",
+    "source": "wikimedia",
+    "query": "Christ the Redeemer Rio de Janeiro dusk",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rio_de_Janeiro_-_14939104083.jpg",
+    "author": "Rillke",
+    "license": "GFDL 1.2"
+  },
+  "countries/br/gallery-2.jpg": {
+    "key": "countries/br/gallery-2.jpg",
+    "source": "wikimedia",
+    "query": "samba dancer Rio Carnival",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Carnival_of_Rio_de_Janeiro_2011_-_Samba_dancer_(6776023124).jpg",
+    "author": "Ian Gampon from NYC, USA",
+    "license": "CC BY 2.0"
+  },
+  "countries/br/gallery-3.jpg": {
+    "key": "countries/br/gallery-3.jpg",
+    "source": "wikimedia",
+    "query": "Amazon River rainforest Brazil",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Big_river_in_manacapur_city_amazon_rainforest_in_brazil_-_panoramio.jpg",
+    "author": "James Martins",
+    "license": "CC BY 3.0"
+  },
+  "countries/br/gallery-4.jpg": {
+    "key": "countries/br/gallery-4.jpg",
+    "source": "wikimedia",
+    "query": "Iguazú Falls Brazil",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Iguaz%C3%BA_Falls_05.jpg",
+    "author": "Bernard Gagnon",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/br/gallery-5.jpg": {
+    "key": "countries/br/gallery-5.jpg",
+    "source": "wikimedia",
+    "query": "Copacabana beach Sugarloaf Mountain Rio de Janeiro",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rio_de_Janeiro-Urca.jpg",
+    "author": "Breogan67",
+    "license": "CC BY-SA 3.0"
+  },
+  "countries/br/gallery-6.jpg": {
+    "key": "countries/br/gallery-6.jpg",
+    "source": "unsplash",
+    "query": "churrasco grill skewered meats Brazil",
+    "sourceUrl": "https://unsplash.com/photos/selective-focus-photography-of-meat-patty-with-cheese-on-grill-4wD4S4wDQJA",
+    "author": "Fábio  Alves",
+    "license": "Unsplash License"
+  },
+  "countries/br/gallery-7.jpg": {
+    "key": "countries/br/gallery-7.jpg",
+    "source": "wikimedia",
+    "query": "Brasília Cathedral modernist architecture Brazil",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Museu_Oscar_Niemeyer_-_Flickr_-_xiquinhosilva.jpg",
+    "author": "xiquinhosilva",
+    "license": "CC BY 4.0"
+  },
+  "countries/br/gallery-8.jpg": {
+    "key": "countries/br/gallery-8.jpg",
+    "source": "unsplash",
+    "query": "scarlet macaw flight",
+    "sourceUrl": "https://unsplash.com/photos/flying-birds-beside-tree-dYAttjqg-VI",
+    "author": "Lucas Law",
+    "license": "Unsplash License"
+  },
+  "countries/br/gallery-9.jpg": {
+    "key": "countries/br/gallery-9.jpg",
+    "source": "unsplash",
+    "query": "Capoeira roda street circle Brazil",
+    "sourceUrl": "https://unsplash.com/photos/a-group-of-people-that-are-standing-in-the-street-me2X2pfRhXU",
+    "author": "Nigel SB Photography",
+    "license": "Unsplash License"
+  },
+  "countries/br/landmark-christ-redeemer.jpg": {
+    "key": "countries/br/landmark-christ-redeemer.jpg",
+    "source": "wikimedia",
+    "query": "Christ the Redeemer Rio de Janeiro Brazil",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Christ_the_Redeemer_-_Cristo_Redentor.jpg",
+    "author": "Arne Müseler",
+    "license": "CC BY-SA 3.0 de"
+  },
+  "countries/br/landmark-sugarloaf.jpg": {
+    "key": "countries/br/landmark-sugarloaf.jpg",
+    "source": "wikimedia",
+    "query": "Sugarloaf Mountain Rio de Janeiro Brazil",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sugarloaf_Mountain,_Rio_de_Janeiro,_Brazil.jpg",
+    "author": "Wilfredor",
+    "license": "CC0"
+  },
+  "countries/br/landmark-iguazu.jpg": {
+    "key": "countries/br/landmark-iguazu.jpg",
+    "source": "wikimedia",
+    "query": "Iguazu Falls Brazil",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Iguazu-Falls-January-2013.jpg",
+    "author": "Acediscovery",
+    "license": "CC BY 4.0"
+  },
+  "countries/br/fact-amazon.jpg": {
+    "key": "countries/br/fact-amazon.jpg",
+    "source": "wikimedia",
+    "query": "Amazon rainforest Brazil",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Amazon_Rainforest,_Brazil_Timelapse_1984-2018.gif",
+    "author": "Google Earth Timelapse (Google, Landsat, Copernicus)",
+    "license": "CC BY 2.5"
+  },
+  "countries/br/fact-carnival.jpg": {
+    "key": "countries/br/fact-carnival.jpg",
+    "source": "wikimedia",
+    "query": "Brazil Carnival",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Samba_school_parades_2004.jpg",
+    "author": "Alan Betensley ( Abetens at en.wikipedia )",
+    "license": "Public domain"
+  }
+}

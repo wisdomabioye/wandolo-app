@@ -1,0 +1,122 @@
+{
+  "countries/mx/hero.jpg": {
+    "key": "countries/mx/hero.jpg",
+    "source": "wikimedia",
+    "query": "Mexico scenic landscape",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Scenic_Rocky_Landscape_in_Toluca.jpg",
+    "author": "Lihevis893",
+    "license": "CC0"
+  },
+  "countries/mx/gallery-1.jpg": {
+    "key": "countries/mx/gallery-1.jpg",
+    "source": "wikimedia",
+    "query": "Pyramid of Kukulcán Chichen Itza Mexico",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chichen_Itza_3.jpg",
+    "author": "Daniel Schwen",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/mx/gallery-2.jpg": {
+    "key": "countries/mx/gallery-2.jpg",
+    "source": "wikimedia",
+    "query": "marigolds candles Day of the Dead altar Mexico",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Altardediademuertos.jpg",
+    "author": "Eneas de Troya",
+    "license": "CC BY 2.0"
+  },
+  "countries/mx/gallery-3.jpg": {
+    "key": "countries/mx/gallery-3.jpg",
+    "source": "wikimedia",
+    "query": "Pyramid of the Sun Teotihuacan Mexico",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pyramid_of_the_Sun,_Teotihuacan,_from_path_to_parking_lot.jpg",
+    "author": "Daniel Case",
+    "license": "CC BY-SA 3.0"
+  },
+  "countries/mx/gallery-4.jpg": {
+    "key": "countries/mx/gallery-4.jpg",
+    "source": "wikimedia",
+    "query": "street tacos Mexico lime salsa",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Al_pastor_tacos_(34965815632).jpg",
+    "author": "T.Tseng",
+    "license": "CC BY 2.0"
+  },
+  "countries/mx/gallery-5.jpg": {
+    "key": "countries/mx/gallery-5.jpg",
+    "source": "wikimedia",
+    "query": "Tulum archaeological site Mexico",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tulum_Archaeological_Zone_Mexico_03.jpg",
+    "author": "Nosferattus",
+    "license": "CC0"
+  },
+  "countries/mx/gallery-6.jpg": {
+    "key": "countries/mx/gallery-6.jpg",
+    "source": "wikimedia",
+    "query": "mariachi band performing Mexico",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:USMC-100514-M-6457M-006.jpg",
+    "author": "Wikimedia Commons",
+    "license": "Public domain"
+  },
+  "countries/mx/gallery-7.jpg": {
+    "key": "countries/mx/gallery-7.jpg",
+    "source": "wikimedia",
+    "query": "Yucatán cenote swimmers",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cenote_Zaci,_Valladolid_de_Yucatan,_Julio_2012_04.jpg",
+    "author": "Kirt Edblom",
+    "license": "CC BY-SA 2.0"
+  },
+  "countries/mx/gallery-8.jpg": {
+    "key": "countries/mx/gallery-8.jpg",
+    "source": "wikimedia",
+    "query": "Monarch butterflies Mexico forest",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paper_monarch_butterflies_(25226203727).jpg",
+    "author": "U.S. Fish and Wildlife Service - Midwest Region",
+    "license": "Public domain"
+  },
+  "countries/mx/gallery-9.jpg": {
+    "key": "countries/mx/gallery-9.jpg",
+    "source": "wikimedia",
+    "query": "trajinera boats Xochimilco canals Mexico",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Xochimilco_Trajinera_-_Canal_Boats_(46540572725).jpg",
+    "author": "Nan Palmero from San Antonio, TX, USA",
+    "license": "CC BY 2.0"
+  },
+  "countries/mx/landmark-chichen-itza.jpg": {
+    "key": "countries/mx/landmark-chichen-itza.jpg",
+    "source": "wikimedia",
+    "query": "Chichen Itza Mexico",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Templo_el_Castillo_-_Chichen_Itza-Yucatan-Mexico0222.jpg",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/mx/landmark-teotihuacan.jpg": {
+    "key": "countries/mx/landmark-teotihuacan.jpg",
+    "source": "wikimedia",
+    "query": "Teotihuacan Mexico",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:15-07-13-Teotihuacan-RalfR-WMA_0255.jpg",
+    "author": "Ralf Roletschek",
+    "license": "GFDL 1.2"
+  },
+  "countries/mx/landmark-tulum.jpg": {
+    "key": "countries/mx/landmark-tulum.jpg",
+    "source": "wikimedia",
+    "query": "Tulum Mexico",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:White-nosed_coati_(Nasua_narica)_relaxing_in_a_tree_in_Tulum,_Quintana_Roo,_Mexico.png",
+    "author": "Chuck Homler, Focus On Wildlife",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/mx/fact-day-of-the-dead.jpg": {
+    "key": "countries/mx/fact-day-of-the-dead.jpg",
+    "source": "wikimedia",
+    "query": "Day of the Dead Mexico",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Calaveras_of_day_of_the_dead_in_mexico.jpg",
+    "author": "Tomascastelazo",
+    "license": "CC BY 4.0"
+  },
+  "countries/mx/fact-chichen-itza.jpg": {
+    "key": "countries/mx/fact-chichen-itza.jpg",
+    "source": "wikimedia",
+    "query": "Chichen Itza",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chichen_Itza_2.jpg",
+    "author": "Daniel Schwen",
+    "license": "CC BY-SA 4.0"
+  }
+}

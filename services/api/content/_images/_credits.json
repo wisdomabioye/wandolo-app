@@ -1,0 +1,130 @@
+{
+  "countries/ng/landmark-zuma-rock.jpg": {
+    "key": "countries/ng/landmark-zuma-rock.jpg",
+    "source": "wikimedia",
+    "query": "Zuma Rock, Nigeria",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Zuma_Rock.jpg",
+    "author": "Jeff Attaway",
+    "license": "CC BY 2.0"
+  },
+  "countries/ng/landmark-olumo-rock.jpg": {
+    "key": "countries/ng/landmark-olumo-rock.jpg",
+    "source": "wikimedia",
+    "query": "Olumo Rock, Nigeria",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Olumo_Rock,_Abeokuta.jpg",
+    "author": "Adedayo Adesilola",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/ng/landmark-yankari.jpg": {
+    "key": "countries/ng/landmark-yankari.jpg",
+    "source": "wikimedia",
+    "query": "Yankari National Park, Nigeria",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Plantation_in_yankari_national_park_at_Bauchi_Nigeria.jpg",
+    "author": "Sani Ahmad Usman",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/ng/fact-benin-bronzes.jpg": {
+    "key": "countries/ng/fact-benin-bronzes.jpg",
+    "source": "wikimedia",
+    "query": "benin bronzes, Nigeria",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ancestral_shrine_Royal_Palace,_Benin_City,_1891_(cropped).jpg",
+    "author": "Cyril Punch (1857-1932) [1]",
+    "license": "Public domain"
+  },
+  "countries/ng/fact-chappal-waddi.jpg": {
+    "key": "countries/ng/fact-chappal-waddi.jpg",
+    "source": "wikimedia",
+    "query": "chappal waddi, Nigeria",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chappal_Waddi%27_is_a_mountain.jpg",
+    "author": "Nuredeenn",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/ng/fact-cross-river-gorilla.jpg": {
+    "key": "countries/ng/fact-cross-river-gorilla.jpg",
+    "source": "wikimedia",
+    "query": "cross river gorilla, Nigeria",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cross-River-Gorilla-Gorilla-gorilla-diehli).jpg",
+    "author": "Julielangford",
+    "license": "CC BY-SA 3.0"
+  },
+  "countries/ng/gallery-3.jpg": {
+    "key": "countries/ng/gallery-3.jpg",
+    "source": "unsplash",
+    "query": "market stall heaped",
+    "sourceUrl": "https://unsplash.com/photos/a-person-selling-food-at-a-street-market-aOam17JhNp0",
+    "author": "Bruno Martins",
+    "license": "Unsplash License"
+  },
+  "countries/ng/gallery-4.jpg": {
+    "key": "countries/ng/gallery-4.jpg",
+    "source": "unsplash",
+    "query": "Olumo Rock rising",
+    "sourceUrl": "https://unsplash.com/photos/person-standing-on-rock-near-ocean-during-daytime-jZ-t6RRv5ZE",
+    "author": "Winggo Tse",
+    "license": "Unsplash License"
+  },
+  "countries/ng/gallery-6.jpg": {
+    "key": "countries/ng/gallery-6.jpg",
+    "source": "unsplash",
+    "query": "plate smoky deep-orange",
+    "sourceUrl": "https://unsplash.com/photos/a-plate-with-a-fork-and-knife-on-it-_2KiLVROy-c",
+    "author": "Jonathan Greenaway",
+    "license": "Unsplash License"
+  },
+  "countries/ng/gallery-7.jpg": {
+    "key": "countries/ng/gallery-7.jpg",
+    "source": "unsplash",
+    "query": "Horsemen brilliant regalia",
+    "sourceUrl": "https://unsplash.com/photos/dj-performing-with-laptops-and-equipment-at-event-op5WU2FkjXM",
+    "author": "Ronnzy Moto",
+    "license": "Unsplash License"
+  },
+  "countries/ng/hero.jpg": {
+    "key": "countries/ng/hero.jpg",
+    "source": "unsplash",
+    "query": "Nigeria landscape",
+    "sourceUrl": "https://unsplash.com/photos/aerial-view-of-city-buildings-during-daytime-67ruAEYmp4c",
+    "author": "Nupo Deyon Daniel",
+    "license": "Unsplash License"
+  },
+  "countries/ng/gallery-1.jpg": {
+    "key": "countries/ng/gallery-1.jpg",
+    "source": "unsplash",
+    "query": "Lagos skyline glowing",
+    "sourceUrl": "https://unsplash.com/photos/aerial-photography-of-city-6UqJTfoXIq8",
+    "author": "Namnso Ukpanah",
+    "license": "Unsplash License"
+  },
+  "countries/ng/gallery-2.jpg": {
+    "key": "countries/ng/gallery-2.jpg",
+    "source": "unsplash",
+    "query": "Zuma Rock looming",
+    "sourceUrl": "https://unsplash.com/photos/person-standing-on-rock-near-ocean-during-daytime-jZ-t6RRv5ZE",
+    "author": "Winggo Tse",
+    "license": "Unsplash License"
+  },
+  "countries/ng/gallery-5.jpg": {
+    "key": "countries/ng/gallery-5.jpg",
+    "source": "unsplash",
+    "query": "Elephants gathering waterhole",
+    "sourceUrl": "https://unsplash.com/photos/elephant-and-zebras-in-a-dry-grassy-savanna-landscape-0mrZoppWZoI",
+    "author": "Jeroen Overschie",
+    "license": "Unsplash License"
+  },
+  "countries/ng/gallery-8.jpg": {
+    "key": "countries/ng/gallery-8.jpg",
+    "source": "unsplash",
+    "query": "Hand-woven Aso Oke",
+    "sourceUrl": "https://unsplash.com/photos/man-in-white-long-sleeve-shirt-and-brown-hat-standing-near-brown-wooden-table-ktDSSPC2AEE",
+    "author": "Nino Kojo",
+    "license": "Unsplash License"
+  },
+  "countries/ng/gallery-9.jpg": {
+    "key": "countries/ng/gallery-9.jpg",
+    "source": "unsplash",
+    "query": "Fishing canoes threading",
+    "sourceUrl": "https://unsplash.com/photos/silhouette-of-three-person-riding-on-boat-on-body-of-water-OGZon8fMkp0",
+    "author": "Jed Owen",
+    "license": "Unsplash License"
+  }
+}

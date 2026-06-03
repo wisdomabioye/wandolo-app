@@ -1,0 +1,122 @@
+{
+  "countries/ke/hero.jpg": {
+    "key": "countries/ke/hero.jpg",
+    "source": "wikimedia",
+    "query": "Kenya landscape scenic",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Earth_from_Space-_Southeast_Kenya_ESA25993536.jpg",
+    "author": "European Space Agency",
+    "license": "Attribution"
+  },
+  "countries/ke/gallery-1.jpg": {
+    "key": "countries/ke/gallery-1.jpg",
+    "source": "wikimedia",
+    "query": "Wildebeest crossing river Great Migration Kenya",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wildebeest_Jumping_Into_the_Mara_River.jpg",
+    "author": "Danijel Mihajlovic",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/ke/gallery-2.jpg": {
+    "key": "countries/ke/gallery-2.jpg",
+    "source": "wikimedia",
+    "query": "lioness Maasai Mara Kenya",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lioness_in_landscape,_Maasai_Mara_National_Reserve,_Kenya.jpg",
+    "author": "Daniel Case",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/ke/gallery-3.jpg": {
+    "key": "countries/ke/gallery-3.jpg",
+    "source": "wikimedia",
+    "query": "Elephants Kilimanjaro Amboseli Kenya",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Elephants_and_mt_kilimanjaro.jpg",
+    "author": "Amoghavarsha",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/ke/gallery-4.jpg": {
+    "key": "countries/ke/gallery-4.jpg",
+    "source": "unsplash",
+    "query": "flamingos Rift Valley lake Kenya",
+    "sourceUrl": "https://unsplash.com/photos/flock-of-birds-flying-over-the-sea-during-daytime-3QPNiZ_Nqjs",
+    "author": "Bibhash (Polygon.Cafe) Banerjee",
+    "license": "Unsplash License"
+  },
+  "countries/ke/gallery-5.jpg": {
+    "key": "countries/ke/gallery-5.jpg",
+    "source": "unsplash",
+    "query": "Maasai warriors adumu dance red shukas Kenya",
+    "sourceUrl": "https://unsplash.com/photos/a-group-of-african-men-standing-next-to-each-other-Lv4YiAxwqiU",
+    "author": "Keyur Nandaniya",
+    "license": "Unsplash License"
+  },
+  "countries/ke/gallery-6.jpg": {
+    "key": "countries/ke/gallery-6.jpg",
+    "source": "wikimedia",
+    "query": "nyama choma ugali kachumbari Kenya",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jay_nyama_Choma.jpg",
+    "author": "Jayquins",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/ke/gallery-7.jpg": {
+    "key": "countries/ke/gallery-7.jpg",
+    "source": "unsplash",
+    "query": "Mount Kenya glaciers peaks dawn",
+    "sourceUrl": "https://unsplash.com/photos/a-mountain-with-a-snow-capped-peak-in-the-distance-3GEyU1IYfzM",
+    "author": "ALCOCK MULLER",
+    "license": "Unsplash License"
+  },
+  "countries/ke/gallery-8.jpg": {
+    "key": "countries/ke/gallery-8.jpg",
+    "source": "wikimedia",
+    "query": "dhow Swahili Kenya",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Unloading_of_gravel_from_the_dhow.jpg",
+    "author": "Abdulhakim2022",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/ke/gallery-9.jpg": {
+    "key": "countries/ke/gallery-9.jpg",
+    "source": "wikimedia",
+    "query": "tea plantation workers Kenya",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2009.12-363-1071ap_tea,basket,harvesting(picking)_tea-zone_N_of_Embu(C_Highlands),KE_mon14dec2009-1100h.jpg",
+    "author": "Rik Schuiling / TropCrop-TCS",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/ke/landmark-maasai-mara.jpg": {
+    "key": "countries/ke/landmark-maasai-mara.jpg",
+    "source": "unsplash",
+    "query": "Maasai Mara Kenya",
+    "sourceUrl": "https://unsplash.com/photos/two-hot-air-balloons-in-the-wild-89IBtfoz3Vw",
+    "author": "sutirta budiman",
+    "license": "Unsplash License"
+  },
+  "countries/ke/landmark-mount-kenya.jpg": {
+    "key": "countries/ke/landmark-mount-kenya.jpg",
+    "source": "wikimedia",
+    "query": "Mount Kenya",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mount_kenya.JPG",
+    "author": "Ruud Zwart",
+    "license": "CC BY-SA 2.5 nl"
+  },
+  "countries/ke/landmark-amboseli.jpg": {
+    "key": "countries/ke/landmark-amboseli.jpg",
+    "source": "wikimedia",
+    "query": "Amboseli National Park, Kenya",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Elephants_at_Amboseli_national_park_against_Mount_Kilimanjaro.jpg",
+    "author": "Amoghavarsha JS amoghavarsha.com",
+    "license": "CC BY-SA 3.0"
+  },
+  "countries/ke/fact-migration.jpg": {
+    "key": "countries/ke/fact-migration.jpg",
+    "source": "wikimedia",
+    "query": "wildebeest migration Kenya",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2017_Wildebeest_migration_Kenya_19.jpg",
+    "author": "flightlog",
+    "license": "CC BY 2.0"
+  },
+  "countries/ke/fact-mount-kenya.jpg": {
+    "key": "countries/ke/fact-mount-kenya.jpg",
+    "source": "wikimedia",
+    "query": "Mount Kenya",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mount_Kenya_stitched.jpg",
+    "author": "Franco Pecchio",
+    "license": "CC BY 2.0"
+  }
+}

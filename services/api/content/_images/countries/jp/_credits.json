@@ -1,0 +1,122 @@
+{
+  "countries/jp/hero.jpg": {
+    "key": "countries/jp/hero.jpg",
+    "source": "wikimedia",
+    "query": "Japanese landscape scenery",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Scenery_of_Okago-Kuriishi_202511.jpg",
+    "author": "とらもん192",
+    "license": "CC BY 4.0"
+  },
+  "countries/jp/gallery-1.jpg": {
+    "key": "countries/jp/gallery-1.jpg",
+    "source": "unsplash",
+    "query": "Mount Fuji dawn pink lake Japan",
+    "sourceUrl": "https://unsplash.com/photos/a-snow-covered-mountain-towering-over-a-lake-5P0lI61BIj8",
+    "author": "Perry Merrity II",
+    "license": "Unsplash License"
+  },
+  "countries/jp/gallery-2.jpg": {
+    "key": "countries/jp/gallery-2.jpg",
+    "source": "wikimedia",
+    "query": "Shibuya Crossing Tokyo neon night",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shibuya_Crossing_2015_(20641063821).jpg",
+    "author": "mcgarrett88",
+    "license": "CC BY 2.0"
+  },
+  "countries/jp/gallery-3.jpg": {
+    "key": "countries/jp/gallery-3.jpg",
+    "source": "wikimedia",
+    "query": "Fushimi Inari torii gates Kyoto",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Torii_path_with_lantern_at_Fushimi_Inari_Taisha_Shrine,_Kyoto,_Japan.jpg",
+    "author": "Basile Morin",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/jp/gallery-4.jpg": {
+    "key": "countries/jp/gallery-4.jpg",
+    "source": "unsplash",
+    "query": "cherry blossoms temple path Japan spring",
+    "sourceUrl": "https://unsplash.com/photos/blooming-cherry-blossom-tree-in-front-of-temple-ZGpijJnQ0D4",
+    "author": "Lex Brogan",
+    "license": "Unsplash License"
+  },
+  "countries/jp/gallery-5.jpg": {
+    "key": "countries/jp/gallery-5.jpg",
+    "source": "wikimedia",
+    "query": "tonkotsu ramen Japan",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tonkotsu_ramen_in_Kochi.jpg",
+    "author": "ノボホショコロトソ",
+    "license": "CC BY 4.0"
+  },
+  "countries/jp/gallery-6.jpg": {
+    "key": "countries/jp/gallery-6.jpg",
+    "source": "wikimedia",
+    "query": "Shinkansen bullet train Mount Fuji Japan",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mount_Fuji_and_Bullet_Train_view_location.jpg",
+    "author": "Manishprabhunejapan",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/jp/gallery-7.jpg": {
+    "key": "countries/jp/gallery-7.jpg",
+    "source": "wikimedia",
+    "query": "Snow monkeys hot spring Japan",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jigokudani_hotspring_in_Nagano_Japan_001.jpg",
+    "author": "Yosemite",
+    "license": "CC BY-SA 3.0"
+  },
+  "countries/jp/gallery-8.jpg": {
+    "key": "countries/jp/gallery-8.jpg",
+    "source": "wikimedia",
+    "query": "Itsukushima floating torii gate high tide",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:20100723_Miyajima_5116.jpg",
+    "author": "Jakub Hałun",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/jp/gallery-9.jpg": {
+    "key": "countries/jp/gallery-9.jpg",
+    "source": "unsplash",
+    "query": "chef plating delicate",
+    "sourceUrl": "https://unsplash.com/photos/a-person-holding-a-chopstick-over-a-plate-of-food-KDVGz-qnHfc",
+    "author": "Lucas Law",
+    "license": "Unsplash License"
+  },
+  "countries/jp/landmark-fuji.jpg": {
+    "key": "countries/jp/landmark-fuji.jpg",
+    "source": "wikimedia",
+    "query": "Mount Fuji Japan",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:View_towards_Mount_Fuji_from_Arakurayama_Sengen_Park_in_Fujiyoshida,_Yamanashi,_Japan,_2024_May_-_2.jpg",
+    "author": "Ximonic (Simo Räsänen)",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/jp/landmark-fushimi-inari.jpg": {
+    "key": "countries/jp/landmark-fushimi-inari.jpg",
+    "source": "unsplash",
+    "query": "Fushimi Inari Shrine Japan",
+    "sourceUrl": "https://unsplash.com/photos/orange-and-black-tunnel-with-orange-lights-62IRMCiDaPY",
+    "author": "Stefan K",
+    "license": "Unsplash License"
+  },
+  "countries/jp/landmark-itsukushima.jpg": {
+    "key": "countries/jp/landmark-itsukushima.jpg",
+    "source": "wikimedia",
+    "query": "Itsukushima Shrine Japan",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Itsukushima-jinja_torii_at_sunset,_Miyajima,_Japan,_20240816_1812_4144.jpg",
+    "author": "Jakub Hałun",
+    "license": "CC BY 4.0"
+  },
+  "countries/jp/fact-mount-fuji.jpg": {
+    "key": "countries/jp/fact-mount-fuji.jpg",
+    "source": "wikimedia",
+    "query": "Mount Fuji Japan",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mount_Fuji_at_sunset,_March_2025.jpg",
+    "author": "Romain Guy from San Francisco, USA",
+    "license": "CC0"
+  },
+  "countries/jp/fact-snow-monkeys.jpg": {
+    "key": "countries/jp/fact-snow-monkeys.jpg",
+    "source": "wikimedia",
+    "query": "snow monkeys Japan",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Juveniler_Japanmakak_(Macaca_fuscata)_im_Jigokudani_Yaen_K%C5%8Den.jpg",
+    "author": "Frank Schulenburg",
+    "license": "CC BY-SA 4.0"
+  }
+}

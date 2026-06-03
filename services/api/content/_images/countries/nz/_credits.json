@@ -1,0 +1,114 @@
+{
+  "countries/nz/gallery-1.jpg": {
+    "key": "countries/nz/gallery-1.jpg",
+    "source": "unsplash",
+    "query": "Mitre Peak rising",
+    "sourceUrl": "https://unsplash.com/photos/a-black-and-white-photo-of-a-mountain-in-the-clouds--Ge3dDSIW5I",
+    "author": "Braden Hopkins",
+    "license": "Unsplash License"
+  },
+  "countries/nz/gallery-5.jpg": {
+    "key": "countries/nz/gallery-5.jpg",
+    "source": "wikimedia",
+    "query": "geyser erupting geothermal pools Rotorua New Zealand",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hot_springs_(46871753355).jpg",
+    "author": "scott1346 from Mechanicsville, MD, USA",
+    "license": "CC BY 2.0"
+  },
+  "countries/nz/gallery-6.jpg": {
+    "key": "countries/nz/gallery-6.jpg",
+    "source": "wikimedia",
+    "query": "flightless kiwi bird New Zealand",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Okarito_kiwi_2.jpg",
+    "author": "Mark Anderson",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/nz/gallery-7.jpg": {
+    "key": "countries/nz/gallery-7.jpg",
+    "source": "wikimedia",
+    "query": "bungee jumping Queenstown New Zealand",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pipeline_Bungy_Bridge_Queenstown,_New_Zealand_216.jpg",
+    "author": "DAVID HOLT",
+    "license": "CC BY-SA 2.0"
+  },
+  "countries/nz/gallery-8.jpg": {
+    "key": "countries/nz/gallery-8.jpg",
+    "source": "unsplash",
+    "query": "flock sheep grazing",
+    "sourceUrl": "https://unsplash.com/photos/herd-of-sheep-on-grass-field-xsIOCYmlI1g",
+    "author": "Martin Bisof",
+    "license": "Unsplash License"
+  },
+  "countries/nz/gallery-9.jpg": {
+    "key": "countries/nz/gallery-9.jpg",
+    "source": "wikimedia",
+    "query": "Māori meeting house wharenui carved New Zealand",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tamatekapua_Meeting_House,_Ohinemutu._ATLIB_286348.png",
+    "author": "Godber, Albert Percy, 1875-1949",
+    "license": "Public domain"
+  },
+  "countries/nz/landmark-hobbiton.jpg": {
+    "key": "countries/nz/landmark-hobbiton.jpg",
+    "source": "unsplash",
+    "query": "Hobbiton New Zealand",
+    "sourceUrl": "https://unsplash.com/photos/reflection-of-green-trees-and-grass-on-body-of-water-joHhAjbmRcw",
+    "author": "Tobias Stonjeck",
+    "license": "Unsplash License"
+  },
+  "countries/nz/hero.jpg": {
+    "key": "countries/nz/hero.jpg",
+    "source": "unsplash",
+    "query": "New Zealand landscape",
+    "sourceUrl": "https://unsplash.com/photos/landscape-photography-of-lake-and-mountain-73F4pKoUkM0",
+    "author": "Tobias Keller",
+    "license": "Unsplash License"
+  },
+  "countries/nz/gallery-3.jpg": {
+    "key": "countries/nz/gallery-3.jpg",
+    "source": "wikimedia",
+    "query": "Rugby players performing New Zealand",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nas_and_Damian_Marley_performing_in_Wellington_Photo_By_Brady_Dyer.jpg",
+    "author": "Brady.dyer",
+    "license": "CC BY 3.0"
+  },
+  "countries/nz/gallery-4.jpg": {
+    "key": "countries/nz/gallery-4.jpg",
+    "source": "wikimedia",
+    "query": "Aoraki Mount Cook New Zealand",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mt_Sefton_massif,_Aoraki_-_Mount_Cook_National_Park,_New_Zealand.jpg",
+    "author": "Michal Klajban",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/nz/landmark-milford-sound.jpg": {
+    "key": "countries/nz/landmark-milford-sound.jpg",
+    "source": "wikimedia",
+    "query": "Milford Sound New Zealand",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Milford_Sound_in_Fiordland_National_Park_01.jpg",
+    "author": "Krzysztof Golik",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/nz/landmark-mount-cook.jpg": {
+    "key": "countries/nz/landmark-mount-cook.jpg",
+    "source": "wikimedia",
+    "query": "Aoraki Mount Cook New Zealand",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aoraki_-_Mt_Cook,_Aoraki_-_Mount_Cook_National_Park,_New_Zealand.jpg",
+    "author": "Michal Klajban",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/nz/fact-haka.jpg": {
+    "key": "countries/nz/fact-haka.jpg",
+    "source": "wikimedia",
+    "query": "haka New Zealand",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kiwi_Haka,_Queenstown,_New_Zealand.jpg",
+    "author": "Lotus15992",
+    "license": "CC BY-SA 4.0"
+  },
+  "countries/nz/fact-hobbiton.jpg": {
+    "key": "countries/nz/fact-hobbiton.jpg",
+    "source": "wikimedia",
+    "query": "Hobbiton Movie Set New Zealand",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Garden_and_Hobbit_Holes_--Hobbiton_Movie_Set,_Matamata,_New_Zealand_2016_(50797357806).jpg",
+    "author": "Joe Ross from Lansing, Michigan",
+    "license": "CC BY-SA 2.0"
+  }
+}

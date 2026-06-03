@@ -37,7 +37,15 @@ yarn-error.log*
 .DS_Store
 *.pem
 
-# E-09 image staging — curated locally, uploaded to R2, never committed
-services/api/content/_images/
+# E-09 image staging — the curated BINARIES go to R2, never to git (211MB+ and
+# they'd grow git history forever; R2 is the durable copy). Ignore them by
+# extension so the small `_credits.json` attribution files (text, legally
+# important) still get committed.
+services/api/content/_images/**/*.jpg
+services/api/content/_images/**/*.jpeg
+services/api/content/_images/**/*.png
+services/api/content/_images/**/*.webp
+services/api/content/_images/**/*.avif
+services/api/content/_images/**/*.gif
 # Image-fetch HTTP cache — runtime artifact, regenerated on demand
 services/api/content/.cache/
