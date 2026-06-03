@@ -36,6 +36,7 @@ import {
 import { checkAndConsumeDailyExploration } from '../../services/dailyExploreLimit.js';
 import { recordXpForLeaderboard } from '../../services/leaderboard.js';
 import { starStatsForUser } from '../../services/challengeStars.js';
+import { logXpAward } from '../../services/forensicLog.js';
 import { recordLeagueXp } from '../../services/leagues.js';
 import { awardPathCompletions } from '../../services/pathCompletion.js';
 import { db } from '../../db/client.js';
@@ -260,6 +261,12 @@ const exploreRoute: FastifyPluginAsync = async (fastify) => {
       // key shape used by `detail.ts` (single source of truth in cacheKeys.ts)
       // so a future format change can't leave invalidation behind.
       const { country } = txOutcome;
+      logXpAward(req.log, {
+        userId,
+        source: 'explore',
+        amount: txOutcome.response.xpEarned,
+        newTotal: txOutcome.response.newXpTotal,
+      });
       await Promise.all([
         ...countryDetailCacheAliases(country, userId).map((k) => cacheDelete(k)),
         // Stats payload depends on every counter the explore tx updated.

@@ -40,6 +40,7 @@ import { trackEvent } from '../../services/analytics.js';
 import { buildCountryLookup } from '../../services/countryLookup.js';
 import { toCountrySummary } from '../../services/countrySummary.js';
 import { recordXpForLeaderboard } from '../../services/leaderboard.js';
+import { logXpAward } from '../../services/forensicLog.js';
 import { recordLeagueXp } from '../../services/leagues.js';
 
 const journalRoutes: FastifyPluginAsync = async (fastify) => {
@@ -152,6 +153,12 @@ const journalRoutes: FastifyPluginAsync = async (fastify) => {
       });
 
       const { country } = txOutcome;
+      logXpAward(req.log, {
+        userId,
+        source: 'journal',
+        amount: txOutcome.response.xpEarned,
+        newTotal: txOutcome.response.newXpTotal,
+      });
       await Promise.all([
         ...countryDetailCacheAliases(country, userId).map((k) => cacheDelete(k)),
         cacheDelete(progressStatsCacheKey(userId)),

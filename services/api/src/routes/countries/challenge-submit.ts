@@ -52,6 +52,7 @@ import {
   recentChallengeResultsCacheKey,
 } from '../../services/cacheKeys.js';
 import { trackEvent } from '../../services/analytics.js';
+import { logXpAward } from '../../services/forensicLog.js';
 import { starStatsForUser } from '../../services/challengeStars.js';
 import { buildCountryLookup } from '../../services/countryLookup.js';
 import { recordXpForLeaderboard } from '../../services/leaderboard.js';
@@ -243,6 +244,13 @@ const challengeSubmitRoute: FastifyPluginAsync = async (fastify) => {
           results,
         };
         return response;
+      });
+
+      logXpAward(req.log, {
+        userId,
+        source: 'challenge',
+        amount: txOutcome.xpEarned,
+        newTotal: txOutcome.newXpTotal,
       });
 
       await Promise.all([
