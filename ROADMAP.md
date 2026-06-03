@@ -56,17 +56,37 @@ No E2E layer exists yet (no Maestro/Detox/Playwright). Two layers:
       `EXPLORE_DAILY_LIMIT=5`** so the daily cap becomes the premium relief valve.
 - [ ] **Content expansion (Phase Y)** — 20 → 50 → 195 countries / 750+ questions (same
       AI-draft → human-review pipeline).
-- [ ] **Push notifications (Phase T)**
-- [ ] **Social features (Phase V)**
-- [ ] **Weekly challenge (Phase W)**
-- [ ] **Journal map view (K-03)** — flat Skia + d3-geo choropleth (shares the globe
-      stack; no Mapbox/token). Grid view ships in V1.
-- [ ] **Leaderboard scopes** — friends / continental (J-02; enum kept, not built).
-- [ ] **Continent-chip multi-select** API (F-12 multi-toggle; single-select ships in V1).
+- [x] **Push notifications (Phase T)** — shipped.
+- [x] **Social features (Phase V)** — friendships + requests; shipped.
+- [x] **Weekly challenge (Phase W)** — shipped.
+- [x] **Journal map view (K-03)** — full-screen, pinch/pan/zoomable flat Skia + d3-geo
+      choropleth (shares the globe stack; no Mapbox/token). Device-verified.
+- [x] **Leaderboard: friends scope (J-02)** — DB-backed board of caller + accepted
+      friends, ranked by XP; Global/Friends scope chips on mobile. Shipped 2026-06-03.
+- [ ] **Leaderboard: continental scope (J-02)** — **DEFERRED (decision below).**
+- [x] **Continent-chip multi-select** API (F-12 multi-toggle) — shipped.
+- [x] **Interactive globe (Phase G)** — UI-thread Skia + d3 orthographic, 60fps, tap-to-explore.
+
+### Deferred decisions (rationale)
+
+**Continental leaderboard (J-02) — deferred 2026-06-03.**
+- *Why deferred:* it's a large *anonymous* cohort — less motivating than the friends
+  board (you don't know these people) and less aspirational than global. Its only real
+  upside is making rank feel attainable ("#40 in Africa" vs "#6,000 globally"), and that
+  only materializes once continents are populated. At current scale cohorts are sparse,
+  so the cost (region-selection UX + column + edge cases) outruns the payoff. Revisit
+  when user volume per continent is meaningful, or for a "regional pride" engagement hook.
+- *How to determine continent when built — NOT IP.* IP is volatile location-tracking
+  (travel / mobile / VPN); a leaderboard cohort must be a **stable identity/affiliation**.
+  Use a **user-set `users.continent` profile field, defaulted from device locale**
+  (`expo-localization` region → continent via the existing CONTINENT enum), user-overridable
+  in settings. Treat "not set" as scope-unavailable with a prompt.
+- *Cheap implementation* (when built): a Postgres continent-filtered top-N query mirroring
+  `friendsLeaderboard`. Defer per-continent Redis sorted sets (+ move-on-change migration)
+  until scale actually demands them.
 
 ### Post-launch polish / hardening
-- [ ] **Anti-cheat wiring (O-07)** — sliding-window detector built; wiring waits on a
-      persistent event store.
-- [ ] **O-02 remainder** — per-service child loggers + per-XP-award forensic logs.
+- [x] **Anti-cheat wiring (O-07)** — sliding-window rate guard wired into challenge submit.
+- [x] **O-02 remainder** — per-service child loggers + per-XP-award forensic logs.
 - [ ] **esbuild → distroless image** — bundle entry points, drop `tsx` at runtime (~300MB
       image). Infra optimization, not a bug.
