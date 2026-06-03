@@ -3,8 +3,8 @@
 // calls out as the unit-testable core. The Skia rendering (components/globe.tsx)
 // is device-verified; THIS file is unit-tested once `d3-geo` is installed.
 //
-// Install: `npx expo install d3-geo topojson-client` (+ @types/d3-geo
-// @types/topojson-client), and bundle a world admin-0 TopoJSON (G-02 asset).
+// Install: `npx expo install d3-geo` (+ @types/d3-geo @types/geojson), and
+// bundle a world admin-0 GeoJSON (G-02 asset) — see docs/native-map-globe-setup.md.
 
 import { geoContains, geoEqualEarth, geoOrthographic, type GeoProjection } from 'd3-geo';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
