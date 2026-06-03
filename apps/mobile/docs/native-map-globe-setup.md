@@ -52,6 +52,14 @@ npx expo install @shopify/react-native-skia d3-geo
 pnpm --filter @wandolo/mobile add -D @types/d3-geo @types/geojson
 ```
 
+> **pnpm 10 blocks build scripts.** Skia's `postinstall` downloads its prebuilt
+> native binaries; pnpm 10 skips it by default, and the native build then fails
+> with *"Skia prebuilt binaries not found"*. The allowlist is committed in
+> `pnpm-workspace.yaml` (`onlyBuiltDependencies: ['@shopify/react-native-skia']`),
+> so a fresh `pnpm install` runs it — if you'd already installed before that
+> landed, force it once: `pnpm rebuild @shopify/react-native-skia` (downloads the
+> binaries), then re-run prebuild.
+
 Skia needs a custom dev client (not Expo Go):
 
 ```bash

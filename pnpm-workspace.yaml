@@ -7,3 +7,9 @@ packages:
 # pnpm + Metro: hoisted layout sidesteps Metro's symlink resolution edge cases.
 # Pattern matches Tenda's working monorepo setup.
 nodeLinker: hoisted
+
+# pnpm 10 blocks dependency build scripts by default. Skia's postinstall downloads
+# its prebuilt native binaries — without this allowlist the Android/iOS build fails
+# with "Skia prebuilt binaries not found". Reinstall after editing to run the script.
+onlyBuiltDependencies:
+  - "@shopify/react-native-skia"
