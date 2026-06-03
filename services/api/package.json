@@ -14,6 +14,8 @@
     "content:fetch": "tsx src/content/fetch.cli.ts",
     "content:schema": "tsx src/content/schema.cli.ts",
     "content:images": "tsx --env-file-if-exists=.env src/content/images.cli.ts",
+    "content:images:pull": "tsx --env-file-if-exists=.env src/content/images-pull.cli.ts",
+    "content:images:optimize": "node scripts/optimize-images.mjs",
     "content:images:fetch": "tsx --env-file-if-exists=.env src/content/images-fetch.cli.ts",
     "content:images:grab": "tsx --env-file-if-exists=.env src/content/images-grab.cli.ts",
     "env:example": "tsx src/config/env.cli.ts",

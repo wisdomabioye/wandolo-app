@@ -67,3 +67,57 @@ export async function uploadPathImages(args: {
 }): Promise<UploadResult> {
   return uploadKeys(collectPathImageKeys(args.path), args.stagingDir, args.uploader);
 }
+
+// ── Sync-down (restore local staging from R2) ───────────────────────────────
+// The mirror of upload: pull each key's bytes from R2 back to `<stagingDir>/<key>`
+// so the curated images can be restored on a fresh machine (R2 is the durable
+// copy; git only holds the attribution).
+
+/** Fetches `key`'s bytes from R2, or null if the object doesn't exist. */
+export type Downloader = (key: string) => Promise<Uint8Array | null>;
+
+export interface DownloadResult {
+  /** Keys written to local staging this run. */
+  downloaded: string[];
+  /** Keys with no object on R2 (never uploaded). */
+  missingRemote: string[];
+}
+
+/** Download each key from R2 into `<stagingDir>/<key>`, creating directories as
+ *  needed. Keys absent on R2 are reported as `missingRemote`. */
+export async function downloadKeys(
+  keys: readonly string[],
+  stagingDir: string,
+  downloader: Downloader,
+): Promise<DownloadResult> {
+  const downloaded: string[] = [];
+  const missingRemote: string[] = [];
+  for (const key of keys) {
+    const body = await downloader(key);
+    if (body === null) {
+      missingRemote.push(key);
+      continue;
+    }
+    const file = path.join(stagingDir, key);
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, body);
+    downloaded.push(key);
+  }
+  return { downloaded, missingRemote };
+}
+
+export async function downloadCountryImages(args: {
+  country: CountryContent;
+  stagingDir: string;
+  downloader: Downloader;
+}): Promise<DownloadResult> {
+  return downloadKeys(collectImageKeys(args.country), args.stagingDir, args.downloader);
+}
+
+export async function downloadPathImages(args: {
+  path: { coverImageUrl?: string | null };
+  stagingDir: string;
+  downloader: Downloader;
+}): Promise<DownloadResult> {
+  return downloadKeys(collectPathImageKeys(args.path), args.stagingDir, args.downloader);
+}

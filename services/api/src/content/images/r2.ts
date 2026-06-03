@@ -49,7 +49,8 @@ export function requireR2(): R2Config {
   };
 }
 
-/** PUT a single object to the bucket. Throws on a non-2xx response. */
+/** PUT a single object to the bucket. Re-PUTting an existing key OVERWRITES it
+ *  (S3 last-write-wins). Throws on a non-2xx response. */
 export async function putObject(
   target: R2Target,
   key: string,
@@ -65,4 +66,18 @@ export async function putObject(
     const detail = await res.text().catch(() => '');
     throw new Error(`R2 PUT ${key} failed: ${res.status} ${res.statusText} ${detail}`.trim());
   }
+}
+
+/** GET a single object's bytes, or null if it doesn't exist (404). Throws on any
+ *  other non-2xx. Used by the sync-down tool to restore local staging from R2. */
+export async function getObject(target: R2Target, key: string): Promise<Uint8Array | null> {
+  const res = await target.client.fetch(`${target.endpoint}/${target.bucket}/${encodeURI(key)}`, {
+    method: 'GET',
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '');
+    throw new Error(`R2 GET ${key} failed: ${res.status} ${res.statusText} ${detail}`.trim());
+  }
+  return new Uint8Array(await res.arrayBuffer());
 }

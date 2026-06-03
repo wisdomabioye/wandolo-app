@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AwsClient } from 'aws4fetch';
-import { putObject, requireR2 } from './r2.js';
+import { getObject, putObject, requireR2 } from './r2.js';
 import { resetEnvCache } from '../../config/env.js';
 
 afterEach(() => {
@@ -61,5 +61,36 @@ describe('putObject', () => {
     await expect(
       putObject({ client: c, endpoint: 'https://e', bucket: 'b' }, 'k.jpg', new Uint8Array([1]), 'image/jpeg'),
     ).rejects.toThrow(/403/);
+  });
+});
+
+describe('getObject', () => {
+  function client(): AwsClient {
+    return new AwsClient({ accessKeyId: 'x', secretAccessKey: 'y', region: 'auto', service: 's3' });
+  }
+
+  it('GETs endpoint/bucket/key and returns the bytes', async () => {
+    const c = client();
+    const spy = vi.spyOn(c, 'fetch').mockResolvedValue(new Response(new Uint8Array([1, 2, 3]), { status: 200 }));
+    const body = await getObject({ client: c, endpoint: 'https://e', bucket: 'b' }, 'countries/ng/hero.jpg');
+    expect(spy).toHaveBeenCalledWith(
+      'https://e/b/countries/ng/hero.jpg',
+      expect.objectContaining({ method: 'GET' }),
+    );
+    expect(body && [...body]).toEqual([1, 2, 3]);
+  });
+
+  it('returns null when the object is absent (404)', async () => {
+    const c = client();
+    vi.spyOn(c, 'fetch').mockResolvedValue(new Response('no such key', { status: 404 }));
+    expect(await getObject({ client: c, endpoint: 'https://e', bucket: 'b' }, 'k.jpg')).toBeNull();
+  });
+
+  it('throws on any other non-2xx', async () => {
+    const c = client();
+    vi.spyOn(c, 'fetch').mockResolvedValue(new Response('boom', { status: 500, statusText: 'Server Error' }));
+    await expect(
+      getObject({ client: c, endpoint: 'https://e', bucket: 'b' }, 'k.jpg'),
+    ).rejects.toThrow(/500/);
   });
 });

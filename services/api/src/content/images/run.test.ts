@@ -3,7 +3,14 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { CountryContent } from '@wandolo/shared';
-import { uploadCountryImages, uploadKeys, uploadPathImages } from './run.js';
+import {
+  downloadCountryImages,
+  downloadKeys,
+  downloadPathImages,
+  uploadCountryImages,
+  uploadKeys,
+  uploadPathImages,
+} from './run.js';
 
 function country(): CountryContent {
   return {
@@ -169,5 +176,67 @@ describe('uploadPathImages', () => {
     expect(uploader).not.toHaveBeenCalled();
     expect(res.uploaded).toHaveLength(0);
     expect(res.missingLocal).toEqual(['paths/world-tour/cover.jpg']);
+  });
+});
+
+describe('downloadKeys', () => {
+  it('writes downloaded bytes to staging (creating dirs) and reports 404s as missing-remote', async () => {
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'wandolo-img-'));
+    const downloader = vi.fn(async (key: string) =>
+      key === 'countries/ng/hero.jpg' ? new Uint8Array([1, 2, 3]) : null,
+    );
+    const res = await downloadKeys(
+      ['countries/ng/hero.jpg', 'countries/ng/missing.jpg'],
+      tmp,
+      downloader,
+    );
+    expect(res.downloaded).toEqual(['countries/ng/hero.jpg']);
+    expect(res.missingRemote).toEqual(['countries/ng/missing.jpg']);
+    const written = await fs.readFile(path.join(tmp, 'countries/ng/hero.jpg'));
+    expect([...written]).toEqual([1, 2, 3]);
+  });
+
+  it('is a no-op for an empty key list', async () => {
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'wandolo-img-'));
+    const downloader = vi.fn(async () => null);
+    const res = await downloadKeys([], tmp, downloader);
+    expect(downloader).not.toHaveBeenCalled();
+    expect(res).toEqual({ downloaded: [], missingRemote: [] });
+  });
+});
+
+describe('downloadCountryImages', () => {
+  it('restores the country’s keys, skipping the external flag', async () => {
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'wandolo-img-'));
+    const downloader = vi.fn(async (key: string) =>
+      key === 'countries/ng/hero.jpg' ? new Uint8Array([9]) : null,
+    );
+    const res = await downloadCountryImages({ country: country(), stagingDir: tmp, downloader });
+    expect(res.downloaded).toEqual(['countries/ng/hero.jpg']);
+    expect(res.missingRemote).toHaveLength(12); // 13 R2 keys − 1 present
+    // the external flag URL is never requested
+    expect(downloader).not.toHaveBeenCalledWith('https://flagcdn.com/ng.svg');
+    expect(await fs.readFile(path.join(tmp, 'countries/ng/hero.jpg'))).toHaveLength(1);
+  });
+});
+
+describe('downloadPathImages', () => {
+  it('restores a cover key and ignores an external cover URL', async () => {
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'wandolo-img-'));
+    const downloader = vi.fn(async () => new Uint8Array([1]));
+    const staged = await downloadPathImages({
+      path: { coverImageUrl: 'paths/world-tour/cover.jpg' },
+      stagingDir: tmp,
+      downloader,
+    });
+    expect(staged.downloaded).toEqual(['paths/world-tour/cover.jpg']);
+
+    const external = await downloadPathImages({
+      path: { coverImageUrl: 'https://cdn.example.com/cover.jpg' },
+      stagingDir: tmp,
+      downloader,
+    });
+    expect(external.downloaded).toHaveLength(0);
+    expect(downloader).toHaveBeenCalledTimes(1); // only the staged key
   });
 });
