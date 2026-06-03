@@ -39,13 +39,13 @@ export default function SearchScreen() {
   const { theme } = useUnistyles();
   const [query, setQuery] = useState('');
   const [recent, setRecent] = useState(() => getRecentSearches());
-  const [continent, setContinent] = useState<Continent | null>(null);
+  const [continents, setContinents] = useState<Continent[]>([]);
   const debounced = useDebouncedValue(query.trim(), DEBOUNCE_MS);
   const hasQuery = debounced.length > 0;
 
   const { data, isFetching, isError, refetch } = useCountriesList(
     hasQuery
-      ? { search: debounced, limit: 20, ...(continent ? { continent } : {}) }
+      ? { search: debounced, limit: 20, ...(continents.length > 0 ? { continent: continents } : {}) }
       : {},
     hasQuery,
   );
@@ -56,7 +56,7 @@ export default function SearchScreen() {
   }
 
   function toggleContinent(c: Continent): void {
-    setContinent((prev) => (prev === c ? null : c));
+    setContinents((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]));
   }
 
   return (
@@ -89,7 +89,7 @@ export default function SearchScreen() {
               <Chip
                 key={c}
                 label={c}
-                selected={continent === c}
+                selected={continents.includes(c)}
                 onPress={() => toggleContinent(c)}
               />
             ))}
@@ -147,7 +147,11 @@ export default function SearchScreen() {
       ) : !data || data.items.length === 0 ? (
         <EmptyState
           {...EMPTY_STATE_PRESETS.noSearchResults}
-          title={continent ? `No ${continent} matches for "${debounced}"` : 'No matches'}
+          title={
+            continents.length > 0
+              ? `No ${continents.join(', ')} matches for "${debounced}"`
+              : 'No matches'
+          }
         />
       ) : (
         <FlatList

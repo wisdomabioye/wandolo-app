@@ -28,7 +28,7 @@ export default function ContinentScreen() {
   const name = decodeURIComponent(params.name ?? '');
   const continent = isContinent(name) ? name : null;
   const { data, isLoading, isError, refetch } = useCountriesList(
-    continent ? { continent, limit: 100 } : {},
+    continent ? { continent: [continent], limit: 100 } : {},
     continent !== null,
   );
   const { refreshing, onRefresh } = usePullRefresh(refetch);

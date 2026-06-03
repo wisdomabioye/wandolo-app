@@ -10,7 +10,9 @@ import { authHeaders, request, type ApiClientOptions } from './client';
 
 function buildListQuery(q: Partial<CountriesListQuery>): string {
   const usp = new URLSearchParams();
-  if (q.continent) usp.set('continent', q.continent);
+  // Multi-select: one repeated `continent` key per value (the server accepts
+  // single or repeated keys → array).
+  for (const c of q.continent ?? []) usp.append('continent', c);
   if (q.search) usp.set('search', q.search);
   if (q.page) usp.set('page', String(q.page));
   if (q.limit) usp.set('limit', String(q.limit));

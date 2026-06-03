@@ -25,19 +25,28 @@ describe('getCountriesList', () => {
     expect(out.total).toBe(0);
   });
 
-  it('serializes continent + search + pagination', async () => {
+  it('serializes a single continent + search + pagination', async () => {
     const fetch = stubFetch(async (input) => {
       const url = new URL(String(input));
-      expect(url.searchParams.get('continent')).toBe('Asia');
+      expect(url.searchParams.getAll('continent')).toEqual(['Asia']);
       expect(url.searchParams.get('search')).toBe('japan');
       expect(url.searchParams.get('page')).toBe('2');
       expect(url.searchParams.get('limit')).toBe('10');
       return jsonOk({ items: [], total: 0, page: 2, limit: 10, hasMore: false });
     });
     await getCountriesList(
-      { continent: 'Asia', search: 'japan', page: 2, limit: 10 },
+      { continent: ['Asia'], search: 'japan', page: 2, limit: 10 },
       { baseUrl: BASE, fetch },
     );
+  });
+
+  it('serializes MULTIPLE continents as repeated keys', async () => {
+    const fetch = stubFetch(async (input) => {
+      const url = new URL(String(input));
+      expect(url.searchParams.getAll('continent')).toEqual(['Africa', 'Asia']);
+      return jsonOk({ items: [], total: 0, page: 1, limit: 50, hasMore: false });
+    });
+    await getCountriesList({ continent: ['Africa', 'Asia'] }, { baseUrl: BASE, fetch });
   });
 });
 

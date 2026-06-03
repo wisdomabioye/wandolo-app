@@ -26,3 +26,14 @@ export const TOUCHABLE_CONTINENTS = [
 ] as const satisfies readonly Continent[];
 
 export type TouchableContinent = (typeof TOUCHABLE_CONTINENTS)[number];
+
+/**
+ * Dedupe a list of continents and return them in canonical `CONTINENTS` order,
+ * so the same SET of continents always serializes identically — keeping cache
+ * keys (server) and React Query keys (client) stable regardless of input order
+ * or repeats. Used by the multi-select country filter (F-12).
+ */
+export function normalizeContinents(values: readonly Continent[]): Continent[] {
+  const set = new Set(values);
+  return CONTINENTS.filter((c) => set.has(c));
+}

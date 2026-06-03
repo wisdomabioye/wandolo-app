@@ -120,6 +120,28 @@ describe.skipIf(!integrationTestsEnabled)('GET /countries', () => {
     expect(body.data.total).toBe(1);
   });
 
+  // F-12 multi-select: repeated `?continent=` keys return the UNION.
+  it('filters by MULTIPLE continents (repeated keys → union)', async () => {
+    await createCountry({ name: 'Kenya', continent: 'Africa' });
+    await createCountry({ name: 'Japan', continent: 'Asia' });
+    await createCountry({ name: 'France', continent: 'Europe' });
+
+    const res = await app.inject({
+      method: 'GET',
+      url: '/countries?continent=Africa&continent=Asia',
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as ListEnvelope;
+    expect(body.data.items.map((c) => c.name).sort()).toEqual(['Japan', 'Kenya']);
+    expect(body.data.total).toBe(2);
+    expect(body.data.items.some((c) => c.name === 'France')).toBe(false);
+  });
+
+  it('rejects an invalid continent value (negative)', async () => {
+    const res = await app.inject({ method: 'GET', url: '/countries?continent=Atlantis' });
+    expect(res.statusCode).toBe(400);
+  });
+
   it('search is case- and accent-insensitive', async () => {
     await createCountry({ name: 'México', continent: 'North America' });
     await createCountry({ name: 'Morocco', continent: 'Africa' });

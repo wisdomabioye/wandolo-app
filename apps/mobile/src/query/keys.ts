@@ -5,7 +5,7 @@
 // its keys — consumers use it for `invalidateQueries` so a refactor of the
 // key shape stays a single-file change.
 
-import type { CountriesListQuery, LeaderboardScope } from '@wandolo/shared';
+import { normalizeContinents, type CountriesListQuery, type LeaderboardScope } from '@wandolo/shared';
 
 const COUNTRIES_LIST_PREFIX = ['countries', 'list'] as const;
 const COUNTRIES_DETAIL_PREFIX = ['countries', 'detail'] as const;
@@ -61,7 +61,9 @@ export const queryKeys = {
     list: (q: Partial<CountriesListQuery> = {}) =>
       [
         ...COUNTRIES_LIST_PREFIX,
-        q.continent ?? null,
+        // Normalize so the same continent SET keys identically regardless of
+        // toggle order; empty/absent collapses to null (same key as no filter).
+        q.continent && q.continent.length > 0 ? normalizeContinents(q.continent) : null,
         q.search ?? null,
         q.page ?? 1,
         q.limit ?? 50,

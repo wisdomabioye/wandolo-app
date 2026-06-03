@@ -1,11 +1,11 @@
 // GET /countries — list + filter + Redis cache. Per F-02.
 //
-// Filters: continent (enum), search (accent/case-insensitive substring).
+// Filters: continent (multi-select enum), search (accent/case-insensitive substring).
 // Pagination: page/limit per shared `PaginationQuerySchema` (default 50, max 100).
 // Cache: 24h per (continent, search, page, limit) tuple — catalog churn is rare.
 
 import type { FastifyPluginAsync } from 'fastify';
-import { and, asc, eq, sql as drizzleSql } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql as drizzleSql } from 'drizzle-orm';
 import {
   COUNTRIES_PATHS,
   CountriesListQuerySchema,
@@ -33,7 +33,11 @@ const listCountriesRoute: FastifyPluginAsync = async (fastify) => {
     // Build WHERE: is_active = true ∧ (continent?) ∧ (search?)
     // Accent-insensitive search uses the `unaccent` extension (installed in B-01).
     const conditions = [eq(countries.isActive, true)];
-    if (continent) conditions.push(eq(countries.continent, continent));
+    // Guard on non-empty: `inArray(col, [])` compiles to `IN ()` → matches
+    // nothing. The schema already normalizes (absent/empty → undefined).
+    if (continent && continent.length > 0) {
+      conditions.push(inArray(countries.continent, continent));
+    }
     if (search) {
       conditions.push(
         drizzleSql`unaccent(${countries.name}) ILIKE unaccent(${'%' + search + '%'})`,

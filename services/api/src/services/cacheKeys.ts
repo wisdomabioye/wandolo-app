@@ -23,7 +23,9 @@ function prefix(rest: string): string {
 export function countriesListCacheKey(
   q: Pick<CountriesListQuery, 'continent' | 'search' | 'page' | 'limit'>,
 ): string {
-  const continent = q.continent ?? '';
+  // The schema normalizes `continent` to a deduped + canonically-sorted array,
+  // so joining is order-stable → the same filter always hits the same key.
+  const continent = (q.continent ?? []).join(',');
   const search = (q.search ?? '').toLowerCase();
   return prefix(`countries:list:${continent}:${search}:${q.page}:${q.limit}`);
 }

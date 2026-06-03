@@ -1,7 +1,7 @@
 // /countries request + response schemas. Per F-02 + F-03.
 
 import { z } from 'zod';
-import { CONTINENTS } from '../../enums/continent';
+import { CONTINENTS, normalizeContinents } from '../../enums/continent';
 import { CountrySchema } from '../entities/country';
 import { UserProgressSchema } from '../entities/userProgress';
 import { PaginatedListSchema, PaginationQuerySchema } from './pagination';
@@ -15,7 +15,19 @@ export const COUNTRIES_PATHS = {
 // ─── GET /countries (F-02) ─────────────────────────────────────────────────
 
 export const CountriesListQuerySchema = PaginationQuerySchema.extend({
-  continent: z.enum(CONTINENTS).optional(),
+  /**
+   * Multi-select continent filter (F-12). Accepts a single value
+   * (`?continent=Africa`) OR repeated keys (`?continent=Africa&continent=Asia`).
+   * Empty/absent → no filter; values are validated against the enum, deduped,
+   * and sorted into canonical order so the filter is order-stable everywhere.
+   */
+  continent: z
+    .preprocess((v: unknown) => {
+      if (v === undefined || v === null || v === '') return undefined;
+      const arr: unknown[] = Array.isArray(v) ? v : [v];
+      const filtered = arr.filter((s) => s !== '');
+      return filtered.length > 0 ? filtered : undefined;
+    }, z.array(z.enum(CONTINENTS)).transform(normalizeContinents).optional()),
   /** Min 1 char so empty `?search=` is rejected. */
   search: z.string().min(1).max(64).optional(),
 });

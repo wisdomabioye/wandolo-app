@@ -11,17 +11,27 @@ import {
 
 describe('cacheKeys', () => {
   it('every builder prepends CACHE_VERSION', () => {
-    expect(countriesListCacheKey({ continent: 'Asia', search: 'japan', page: 1, limit: 50 })).toMatch(
-      new RegExp(`^${CACHE_VERSION}:`),
-    );
+    expect(
+      countriesListCacheKey({ continent: ['Asia'], search: 'japan', page: 1, limit: 50 }),
+    ).toMatch(new RegExp(`^${CACHE_VERSION}:`));
     expect(countryDetailCacheKey('BR', 'u1')).toMatch(new RegExp(`^${CACHE_VERSION}:`));
     expect(dailyCacheKey('2026-05-24')).toMatch(new RegExp(`^${CACHE_VERSION}:`));
   });
 
   it('countriesListCacheKey is stable for the same inputs', () => {
-    const a = countriesListCacheKey({ continent: 'Africa', search: undefined, page: 1, limit: 50 });
-    const b = countriesListCacheKey({ continent: 'Africa', search: undefined, page: 1, limit: 50 });
+    const a = countriesListCacheKey({ continent: ['Africa'], search: undefined, page: 1, limit: 50 });
+    const b = countriesListCacheKey({ continent: ['Africa'], search: undefined, page: 1, limit: 50 });
     expect(a).toBe(b);
+  });
+
+  it('countriesListCacheKey joins multi-continent filters (already normalized → order-stable)', () => {
+    expect(
+      countriesListCacheKey({ continent: ['Africa', 'Asia'], search: undefined, page: 1, limit: 50 }),
+    ).toBe(`${CACHE_VERSION}:countries:list:Africa,Asia::1:50`);
+    // empty array behaves exactly like "no filter"
+    expect(
+      countriesListCacheKey({ continent: [], search: undefined, page: 1, limit: 50 }),
+    ).toBe(`${CACHE_VERSION}:countries:list:::1:50`);
   });
 
   it('countriesListCacheKey lowercases search', () => {
