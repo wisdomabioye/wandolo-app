@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { CountryFeature } from './globe-geo';
-import { countryAtPoint, createGlobeProjection } from './globe-geo';
+import { countryAtPoint, createFlatProjection, createGlobeProjection } from './globe-geo';
 
 // A square covering the equator/prime-meridian region (lng 0..10, lat 0..10).
 const SQUARE: CountryFeature = {
@@ -43,5 +43,24 @@ describe('globe hit-test', () => {
 
   it('returns null when invert yields nothing (off-globe tap)', () => {
     expect(countryAtPoint(projection, [SQUARE], [-9999, -9999])).toBeNull();
+  });
+});
+
+describe('flat map hit-test', () => {
+  const projection = createFlatProjection(400, 300, [SQUARE]);
+
+  it('fits the feature inside the box and round-trips a tap back to it', () => {
+    const screen = projection([5, 5]); // centre of the square
+    expect(screen).not.toBeNull();
+    const [x, y] = screen!;
+    expect(x).toBeGreaterThanOrEqual(0);
+    expect(x).toBeLessThanOrEqual(400);
+    expect(y).toBeGreaterThanOrEqual(0);
+    expect(y).toBeLessThanOrEqual(300);
+    expect(countryAtPoint(projection, [SQUARE], screen!)?.properties.code).toBe('XX');
+  });
+
+  it('returns null for a tap clearly outside the fitted feature', () => {
+    expect(countryAtPoint(projection, [SQUARE], [399, 1])).toBeNull();
   });
 });

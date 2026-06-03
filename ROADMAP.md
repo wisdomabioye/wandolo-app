@@ -59,7 +59,8 @@ No E2E layer exists yet (no Maestro/Detox/Playwright). Two layers:
 - [ ] **Push notifications (Phase T)**
 - [ ] **Social features (Phase V)**
 - [ ] **Weekly challenge (Phase W)**
-- [ ] **Journal map view (K-03)** + Mapbox — grid view ships in V1.
+- [ ] **Journal map view (K-03)** — flat Skia + d3-geo choropleth (shares the globe
+      stack; no Mapbox/token). Grid view ships in V1.
 - [ ] **Leaderboard scopes** — friends / continental (J-02; enum kept, not built).
 - [ ] **Continent-chip multi-select** API (F-12 multi-toggle; single-select ships in V1).
 

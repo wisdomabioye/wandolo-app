@@ -1,23 +1,36 @@
-// Journal world-map view (K-03). Highlights visited countries on Mapbox. The
-// grid view (journal tab) remains the default; this is the visual companion.
-// Requires @rnmapbox/maps + EXPO_PUBLIC_MAPBOX_TOKEN (falls back to a hint).
+// Journal world-map view (K-03). A flat, equal-area choropleth of your visited
+// countries — same offline Skia + d3-geo + TopoJSON stack as the globe (#113),
+// no Mapbox, no token. The grid view (journal tab) stays the default; this is
+// the visual companion. Tap a country to open its detail.
 
-import { Stack } from 'expo-router';
-import { Map as MapIcon } from 'lucide-react-native';
+import { useMemo } from 'react';
+import { useWindowDimensions, View } from 'react-native';
+import { router, Stack } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
-import { EmptyState } from '@/components/empty-state';
+import { Caption } from '@/components/typography';
 import { WorldMap } from '@/components/world-map';
-import { getEnv } from '@/config/env';
+import { loadWorldFeatures } from '@/lib/world-features';
 import { useJournalList } from '@/query/hooks/useJournal';
 import { useAuthStore } from '@/stores/auth';
 
+// Equal Earth's natural width:height ratio (~2.05:1) — keeps the map undistorted.
+const MAP_ASPECT = 2.05;
+
 export default function JournalMapScreen(): React.ReactElement {
   const { theme } = useUnistyles();
+  const { width: windowWidth } = useWindowDimensions();
   const user = useAuthStore((s) => s.user);
   const { data } = useJournalList(1, 200, Boolean(user));
-  const visitedCodes = (data?.items ?? []).map((e) => e.country.code);
-  const hasToken = Boolean(getEnv().EXPO_PUBLIC_MAPBOX_TOKEN);
+
+  const features = useMemo(() => loadWorldFeatures(), []);
+  const visitedCodes = useMemo(
+    () => (data?.items ?? []).map((e) => e.country.code),
+    [data],
+  );
+
+  const mapWidth = windowWidth - theme.spacing.base * 2;
+  const mapHeight = mapWidth / MAP_ASPECT;
 
   return (
     <SafeAreaView
@@ -25,15 +38,28 @@ export default function JournalMapScreen(): React.ReactElement {
       edges={['top']}
     >
       <Stack.Screen options={{ headerShown: true, title: 'Visited map' }} />
-      {hasToken ? (
-        <WorldMap visitedCodes={visitedCodes} />
-      ) : (
-        <EmptyState
-          Icon={MapIcon}
-          title="Map not configured"
-          description="Set EXPO_PUBLIC_MAPBOX_TOKEN to see your visited countries on the world map."
-        />
-      )}
+      <View
+        style={{
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+          gap: theme.spacing.base,
+          padding: theme.spacing.base,
+        }}
+      >
+        <View style={{ borderRadius: theme.radius.card, overflow: 'hidden' }}>
+          <WorldMap
+            width={mapWidth}
+            height={mapHeight}
+            features={features}
+            visitedCodes={visitedCodes}
+            onSelectCountry={(code) => router.push(`/country/${code}`)}
+          />
+        </View>
+        <Caption color={theme.colors.content.tertiary}>
+          {visitedCodes.length} visited · tap a country to revisit
+        </Caption>
+      </View>
     </SafeAreaView>
   );
 }

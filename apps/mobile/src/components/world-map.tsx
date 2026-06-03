@@ -1,45 +1,63 @@
-// World map of visited countries (K-03). Highlights the visited set on Mapbox's
-// built-in admin-0 boundaries — no own geometry needed; we just supply the ISO
-// filter (see lib/visited-filter, unit-tested). The pure filter is verified;
-// THIS component needs `@rnmapbox/maps` + EXPO_PUBLIC_MAPBOX_TOKEN + a device.
+// Journal world map (K-03): a flat, equal-area choropleth that fills the
+// countries you've visited. Same Skia + d3-geo + TopoJSON stack as the globe
+// (#113) — NO Mapbox, no access token, fully offline. The geometry math lives
+// in lib/globe-geo.ts (unit-tested) and the fills are shared via CountryFills.
 //
-// Install: `npx expo install @rnmapbox/maps`, add its config plugin to
-// app.config.ts, set EXPO_PUBLIC_MAPBOX_TOKEN, rebuild the dev client.
+// Needs `@shopify/react-native-skia` + `d3-geo` + the G-02 TopoJSON asset — see
+// docs/native-map-globe-setup.md.
 
-import Mapbox, { Camera, FillLayer, MapView, VectorSource } from '@rnmapbox/maps';
-import { View } from 'react-native';
+import { useMemo } from 'react';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { runOnJS } from 'react-native-reanimated';
+import { Canvas, Rect } from '@shopify/react-native-skia';
 import { useUnistyles } from 'react-native-unistyles';
-import { getEnv } from '@/config/env';
-import {
-  MAPBOX_COUNTRY_SOURCE,
-  MAPBOX_COUNTRY_SOURCE_LAYER,
-  visitedCountriesFilter,
-} from '@/lib/visited-filter';
-
-// Module-init: Mapbox needs the access token before any map mounts.
-Mapbox.setAccessToken(getEnv().EXPO_PUBLIC_MAPBOX_TOKEN ?? null);
+import { countryAtPoint, createFlatProjection, type CountryFeature } from '@/lib/globe-geo';
+import { CountryFills, useCountryPaths } from './country-paths';
 
 export interface WorldMapProps {
+  width: number;
+  height: number;
+  features: readonly CountryFeature[];
   /** ISO-3166-1 alpha-2 codes of visited countries (e.g. `country.code`). */
   visitedCodes: readonly string[];
+  onSelectCountry?: (code: string) => void;
 }
 
-export function WorldMap({ visitedCodes }: WorldMapProps): React.ReactElement {
+export function WorldMap({
+  width,
+  height,
+  features,
+  visitedCodes,
+  onSelectCountry,
+}: WorldMapProps): React.ReactElement {
   const { theme } = useUnistyles();
+  const projection = useMemo(
+    () => createFlatProjection(width, height, features),
+    [width, height, features],
+  );
+  const paths = useCountryPaths(projection, features);
+  const visitedSet = useMemo(
+    () => new Set(visitedCodes.map((c) => c.toUpperCase())),
+    [visitedCodes],
+  );
+
+  const tap = Gesture.Tap().onEnd((e) => {
+    const hit = countryAtPoint(projection, features, [e.x, e.y]);
+    if (hit && onSelectCountry) runOnJS(onSelectCountry)(hit.properties.code);
+  });
+
   return (
-    <View style={{ flex: 1 }}>
-      <MapView style={{ flex: 1 }} styleURL={Mapbox.StyleURL.Light} compassEnabled={false}>
-        <Camera zoomLevel={0.8} centerCoordinate={[0, 20]} animationDuration={0} />
-        <VectorSource id="country-boundaries" url={MAPBOX_COUNTRY_SOURCE}>
-          <FillLayer
-            id="visited-fill"
-            sourceID="country-boundaries"
-            sourceLayerID={MAPBOX_COUNTRY_SOURCE_LAYER}
-            filter={visitedCountriesFilter(visitedCodes)}
-            style={{ fillColor: theme.colors.brand.primary, fillOpacity: 0.55 }}
-          />
-        </VectorSource>
-      </MapView>
-    </View>
+    <GestureDetector gesture={tap}>
+      <Canvas style={{ width, height }}>
+        <Rect x={0} y={0} width={width} height={height} color={theme.colors.surface.inset} />
+        <CountryFills
+          paths={paths}
+          highlighted={visitedSet}
+          fillColor={theme.colors.surface.background}
+          highlightColor={theme.colors.brand.primary}
+          strokeColor={theme.colors.content.tertiary}
+        />
+      </Canvas>
+    </GestureDetector>
   );
 }
