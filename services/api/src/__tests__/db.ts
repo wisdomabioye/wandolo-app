@@ -13,7 +13,7 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
 import { expect } from 'vitest';
-import { CHALLENGE_QUESTION_COUNT } from '@wandolo/shared';
+import { CHALLENGE_QUESTION_COUNT, type FriendshipStatus } from '@wandolo/shared';
 import * as schema from '../db/schema/index.js';
 
 const TEST_DB_URL = process.env.DATABASE_URL_TEST;
@@ -56,7 +56,7 @@ export function db(): ReturnType<typeof drizzle<typeof schema>> {
  */
 export async function truncateAll(): Promise<void> {
   await db().execute(
-    sql`TRUNCATE TABLE user_progress_visits, user_progress, user_achievements, challenge_results, challenge_questions, daily_discoveries, path_completions, users_deletion_log, league_memberships, league_resolutions, learning_paths, users, achievements, countries`,
+    sql`TRUNCATE TABLE user_progress_visits, user_progress, user_achievements, challenge_results, challenge_questions, daily_discoveries, path_completions, users_deletion_log, league_memberships, league_resolutions, friendships, learning_paths, users, achievements, countries`,
   );
   userCounter = 0;
   countryCounter = 0;
@@ -107,6 +107,28 @@ export async function createUser(overrides: Partial<schema.NewUser> = {}): Promi
       authProviderUid: `test-uid-${Date.now()}-${userCounter}`,
       authProvider: 'anonymous',
       ...overrides,
+    })
+    .returning();
+  return row!;
+}
+
+/** Insert a friendship between two users, applying the canonical `user_a < user_b`
+ *  ordering. Defaults to an accepted friendship requested by the first user. */
+export async function createFriendship(
+  u1: string,
+  u2: string,
+  opts: { status?: FriendshipStatus; requestedBy?: string } = {},
+): Promise<schema.Friendship> {
+  const [userA, userB] = u1 < u2 ? [u1, u2] : [u2, u1];
+  const status = opts.status ?? 'accepted';
+  const [row] = await db()
+    .insert(schema.friendships)
+    .values({
+      userA,
+      userB,
+      requestedBy: opts.requestedBy ?? userA,
+      status,
+      respondedAt: status === 'pending' ? null : new Date(),
     })
     .returning();
   return row!;

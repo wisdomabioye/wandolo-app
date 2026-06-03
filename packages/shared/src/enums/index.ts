@@ -4,5 +4,6 @@ export * from './achievement-tier';
 export * from './auth-provider';
 export * from './continent';
 export * from './fact-category';
+export * from './friendship-status';
 export * from './learning-path-difficulty';
 export * from './question-type';

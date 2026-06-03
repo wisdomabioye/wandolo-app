@@ -15,6 +15,7 @@ import authRoutes from './routes/auth/index.js';
 import countriesRoutes from './routes/countries/index.js';
 import progressRoutes from './routes/progress/index.js';
 import dailyRoutes from './routes/daily/index.js';
+import friendsRoutes from './routes/friends/index.js';
 import leaderboardRoutes from './routes/leaderboard/index.js';
 import leaguesRoutes from './routes/leagues/index.js';
 import pathsRoutes from './routes/paths/index.js';
@@ -75,6 +76,7 @@ export function buildServer(): FastifyInstance {
   server.register(leaguesRoutes);
   server.register(achievementsRoutes);
   server.register(pathsRoutes);
+  server.register(friendsRoutes);
 
   server.get('/health', async (req) => {
     const onErr = (component: 'db' | 'redis') => (err: unknown) =>

@@ -6,6 +6,7 @@ export * from './countries';
 export * from './country-summary';
 export * from './daily';
 export * from './envelope';
+export * from './friends';
 export * from './leaderboard';
 export * from './leagues';
 export * from './pagination';

@@ -17,6 +17,7 @@ const CHALLENGE_PREFIX = ['challenge'] as const;
 const JOURNAL_LIST_PREFIX = ['progress', 'journal', 'list'] as const;
 const LEADERBOARD_PREFIX = ['leaderboard'] as const;
 const LEAGUE_ME_KEY = ['leagues', 'me'] as const;
+const FRIENDS_KEY = ['friends'] as const;
 const PATHS_PREFIX = ['paths'] as const;
 const ACHIEVEMENTS_LIST_KEY = ['achievements', 'list'] as const;
 
@@ -47,6 +48,9 @@ export const queryKeys = {
   },
   leagues: {
     me: () => LEAGUE_ME_KEY,
+  },
+  friends: {
+    all: () => FRIENDS_KEY,
   },
   paths: {
     prefix: () => PATHS_PREFIX,

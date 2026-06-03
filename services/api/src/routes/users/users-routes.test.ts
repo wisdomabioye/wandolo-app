@@ -124,6 +124,27 @@ describe.skipIf(!integrationTestsEnabled)('PATCH /users/me', () => {
     expect(row!.displayName).toBeNull();
   });
 
+  it('claims a username (normalized to lowercase) — Phase V', async () => {
+    const user = await createUser();
+    const res = await authed('PATCH', freshToken(user.id), { username: 'GeoMaster' });
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as { data: { user: { username: string | null } } };
+    expect(body.data.user.username).toBe('geomaster');
+  });
+
+  it('rejects a username already taken by another user (VALIDATION_ERROR, not 500)', async () => {
+    await createUser({ username: 'taken' });
+    const user = await createUser();
+    const res = await authed('PATCH', freshToken(user.id), { username: 'taken' });
+    expect(res.statusCode).toBe(400);
+    expect((res.json() as { error: { code: string } }).error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('rejects an invalid username format', async () => {
+    const user = await createUser();
+    expect((await authed('PATCH', freshToken(user.id), { username: '9bad' })).statusCode).toBe(400);
+  });
+
   it('does not wipe avatarUrl when only displayName is sent', async () => {
     const user = await createUser({ avatarUrl: 'https://x/y.png' });
     await authed('PATCH', freshToken(user.id), { displayName: 'Keep avatar' });

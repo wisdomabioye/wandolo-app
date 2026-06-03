@@ -229,6 +229,14 @@ export default function ProfileScreen() {
                 onPress={() => router.push('/achievements')}
               />
             </View>
+            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
+              <SettingRow
+                kind="disclosure"
+                label="Friends"
+                description="Add explorers by @username"
+                onPress={() => router.push('/friends')}
+              />
+            </View>
           </Card>
         </Section>
 

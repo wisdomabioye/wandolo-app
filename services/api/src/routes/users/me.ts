@@ -79,16 +79,26 @@ const usersRoutes: FastifyPluginAsync = async (fastify) => {
       const patch: Partial<typeof users.$inferInsert> = {};
       if (body.displayName !== undefined) patch.displayName = body.displayName;
       if (body.avatarUrl !== undefined) patch.avatarUrl = body.avatarUrl;
+      if (body.username !== undefined) patch.username = body.username;
 
       // Filter on `deletedAt IS NULL` so a concurrent soft-delete can't be
       // overwritten by a PATCH that already passed `authenticate`. If no row
       // matches, the user was deleted between token issuance and this call —
-      // surface as AUTH_REQUIRED.
-      const [updated] = await db()
-        .update(users)
-        .set(patch)
-        .where(and(eq(users.id, userId), isNull(users.deletedAt)))
-        .returning();
+      // surface as AUTH_REQUIRED. A username collision (partial-unique index)
+      // surfaces as a friendly VALIDATION_ERROR rather than a 500.
+      let updated: typeof users.$inferSelect | undefined;
+      try {
+        [updated] = await db()
+          .update(users)
+          .set(patch)
+          .where(and(eq(users.id, userId), isNull(users.deletedAt)))
+          .returning();
+      } catch (err) {
+        if ((err as { cause?: { code?: string } } | null)?.cause?.code === '23505') {
+          throw new AppError('VALIDATION_ERROR', `The username "${body.username}" is taken.`, 'username');
+        }
+        throw err;
+      }
       if (!updated) {
         throw new AppError('AUTH_REQUIRED', 'User no longer exists; re-authenticate');
       }

@@ -21,6 +21,22 @@ export const DISPLAY_NAME_MAX = 50;
 /** Avatar URL hard cap — Cloudflare R2 keys are well under this. */
 export const AVATAR_URL_MAX = 2048;
 
+/** Public, URL-safe, case-insensitive-unique handle (Phase V social discovery).
+ *  Normalized to lowercase; must start with a letter, then letters/digits/`_`. */
+export const USERNAME_MIN = 3;
+export const USERNAME_MAX = 20;
+export const USERNAME_REGEX = /^[a-z][a-z0-9_]*$/;
+export const UsernameSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(USERNAME_MIN)
+  .max(USERNAME_MAX)
+  .regex(
+    USERNAME_REGEX,
+    'Username must start with a letter and use only lowercase letters, numbers, or underscores.',
+  );
+
 export const UpdateUserMeRequestSchema = z
   .object({
     /** Pass `null` to clear; omit to leave unchanged. */
@@ -32,10 +48,12 @@ export const UpdateUserMeRequestSchema = z
       .nullable()
       .optional(),
     avatarUrl: z.string().url().max(AVATAR_URL_MAX).nullable().optional(),
+    /** Claim/change the public handle. Not clearable (omit to leave unchanged). */
+    username: UsernameSchema.optional(),
   })
   .refine(
-    (v) => v.displayName !== undefined || v.avatarUrl !== undefined,
-    { message: 'At least one of displayName or avatarUrl is required.' },
+    (v) => v.displayName !== undefined || v.avatarUrl !== undefined || v.username !== undefined,
+    { message: 'At least one of displayName, avatarUrl, or username is required.' },
   );
 export type UpdateUserMeRequest = z.infer<typeof UpdateUserMeRequestSchema>;
 
