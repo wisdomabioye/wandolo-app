@@ -41,9 +41,14 @@ vi.mock('react-native', () => ({
 }));
 
 vi.mock('expo-notifications', () => ({
-  getPermissionsAsync: vi.fn(async () => ({ status: 'undetermined', canAskAgain: true })),
-  requestPermissionsAsync: vi.fn(async () => ({ status: 'granted', canAskAgain: true })),
+  getPermissionsAsync: vi.fn(async () => ({ status: 'undetermined', canAskAgain: true, granted: false })),
+  requestPermissionsAsync: vi.fn(async () => ({ status: 'granted', canAskAgain: true, granted: true })),
+  getExpoPushTokenAsync: vi.fn(async () => ({ data: 'ExponentPushToken[test]' })),
 }));
+
+// Not a physical device under test → push-token helpers short-circuit to null.
+vi.mock('expo-device', () => ({ isDevice: false }));
+vi.mock('expo-constants', () => ({ default: { expoConfig: { extra: {} } } }));
 
 vi.mock('expo-location', () => ({
   getForegroundPermissionsAsync: vi.fn(async () => ({ status: 'undetermined', canAskAgain: true })),

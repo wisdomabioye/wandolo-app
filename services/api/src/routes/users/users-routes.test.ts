@@ -140,6 +140,16 @@ describe.skipIf(!integrationTestsEnabled)('PATCH /users/me', () => {
     expect((res.json() as { error: { code: string } }).error.code).toBe('VALIDATION_ERROR');
   });
 
+  it('frees a soft-deleted account’s username for another user to re-claim', async () => {
+    const ghost = await createUser({ username: 'ghost' });
+    await testDb().update(users).set({ deletedAt: new Date() }).where(eq(users.id, ghost.id));
+    // The partial unique index excludes soft-deleted rows → the handle is free.
+    const live = await createUser();
+    const res = await authed('PATCH', freshToken(live.id), { username: 'ghost' });
+    expect(res.statusCode).toBe(200);
+    expect((res.json() as { data: { user: { username: string } } }).data.user.username).toBe('ghost');
+  });
+
   it('rejects an invalid username format', async () => {
     const user = await createUser();
     expect((await authed('PATCH', freshToken(user.id), { username: '9bad' })).statusCode).toBe(400);

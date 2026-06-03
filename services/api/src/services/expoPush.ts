@@ -43,14 +43,33 @@ export interface ExpoPushDeps {
   fetch: typeof globalThis.fetch;
 }
 
-/** POST the messages to Expo in chunks. Returns the count actually sent.
- *  Best-effort: a failed chunk is skipped (logged by the caller), never thrown,
- *  so one bad token can't abort a whole broadcast. */
+/** One push ticket from Expo's `data[]` array (parallel to the messages sent). */
+interface ExpoPushTicket {
+  status: 'ok' | 'error';
+  details?: { error?: string };
+}
+
+interface ExpoPushResponseBody {
+  data?: ExpoPushTicket[];
+}
+
+export interface ExpoPushResult {
+  /** Tickets Expo accepted. */
+  sent: number;
+  /** Tokens Expo rejected as `DeviceNotRegistered` — caller should prune them so
+   *  future broadcasts stop re-sending to uninstalled apps. */
+  invalidTokens: string[];
+}
+
+/** POST the messages to Expo in chunks and inspect the per-ticket receipts.
+ *  Best-effort: a failed/unparseable chunk is skipped (never thrown), so one bad
+ *  token can't abort a whole broadcast. Tickets line up with the messages sent. */
 export async function sendExpoPush(
   messages: readonly ExpoPushMessage[],
   deps: ExpoPushDeps,
-): Promise<number> {
+): Promise<ExpoPushResult> {
   let sent = 0;
+  const invalidTokens: string[] = [];
   for (const chunk of chunkMessages(messages)) {
     try {
       const res = await deps.fetch(EXPO_PUSH_URL, {
@@ -58,10 +77,19 @@ export async function sendExpoPush(
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(chunk),
       });
-      if (res.ok) sent += chunk.length;
+      if (!res.ok) continue;
+      const body = (await res.json()) as ExpoPushResponseBody;
+      const tickets = body.data ?? [];
+      tickets.forEach((ticket, i) => {
+        if (ticket.status === 'ok') {
+          sent += 1;
+        } else if (ticket.details?.error === 'DeviceNotRegistered' && chunk[i]) {
+          invalidTokens.push(chunk[i]!.to);
+        }
+      });
     } catch {
       // best-effort — skip this chunk
     }
   }
-  return sent;
+  return { sent, invalidTokens };
 }

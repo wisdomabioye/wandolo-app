@@ -3,7 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   XP_RULES,
+  WEEKLY_CHALLENGE_BY_SCORE,
   challengeXp,
+  weeklyChallengeXp,
   streakBonusXp,
   LEVEL_TABLE,
   MAX_LEVEL,
@@ -38,6 +40,28 @@ describe('challengeXp', () => {
     expect(challengeXp(-3)).toBe(10);
     expect(challengeXp(99)).toBe(30);
     expect(challengeXp(3.7)).toBe(20);
+  });
+});
+
+describe('weeklyChallengeXp', () => {
+  it('scales monotonically across the full 0..10 set (every question matters)', () => {
+    // The bug this guards: scores 5..10 must NOT all collapse to one value.
+    expect(weeklyChallengeXp(5)).toBe(35); // half ≈ a perfect country challenge (+a bit)
+    expect(weeklyChallengeXp(10)).toBe(60); // perfect week ≈ 2x a country challenge
+    for (let n = 1; n <= 10; n++) {
+      expect(weeklyChallengeXp(n)).toBeGreaterThan(weeklyChallengeXp(n - 1));
+    }
+  });
+
+  it('matches the table and clamps out-of-range values', () => {
+    expect(weeklyChallengeXp(0)).toBe(WEEKLY_CHALLENGE_BY_SCORE[0]);
+    expect(weeklyChallengeXp(-3)).toBe(WEEKLY_CHALLENGE_BY_SCORE[0]);
+    expect(weeklyChallengeXp(99)).toBe(WEEKLY_CHALLENGE_BY_SCORE[10]);
+    expect(weeklyChallengeXp(6.9)).toBe(WEEKLY_CHALLENGE_BY_SCORE[6]);
+  });
+
+  it('covers exactly the weekly question count + 1', () => {
+    expect(WEEKLY_CHALLENGE_BY_SCORE).toHaveLength(10 + 1);
   });
 });
 

@@ -4,7 +4,7 @@
 
 import type { db } from '../db/client.js';
 import { buildExpoPushMessages, sendExpoPush } from '../services/expoPush.js';
-import { tokensForUsers, usersDueForStreakReminder } from '../services/push.js';
+import { pruneDeviceTokens, tokensForUsers, usersDueForStreakReminder } from '../services/push.js';
 
 /** Notification copy — single source so a wording change is one edit. */
 export const STREAK_REMINDER_CONTENT = {
@@ -20,11 +20,13 @@ export interface StreakReminderDeps {
 
 export async function runStreakReminders(
   deps: StreakReminderDeps,
-): Promise<{ users: number; sent: number }> {
+): Promise<{ users: number; sent: number; pruned: number }> {
   const userIds = await usersDueForStreakReminder(deps.database, deps.now);
-  if (userIds.length === 0) return { users: 0, sent: 0 };
+  if (userIds.length === 0) return { users: 0, sent: 0, pruned: 0 };
   const tokens = await tokensForUsers(deps.database, userIds);
   const messages = buildExpoPushMessages(tokens, STREAK_REMINDER_CONTENT);
-  const sent = await sendExpoPush(messages, { fetch: deps.fetch });
-  return { users: userIds.length, sent };
+  const { sent, invalidTokens } = await sendExpoPush(messages, { fetch: deps.fetch });
+  // Reap tokens Expo rejected (uninstalled apps) so they stop costing future sends.
+  await pruneDeviceTokens(deps.database, invalidTokens);
+  return { users: userIds.length, sent, pruned: invalidTokens.length };
 }

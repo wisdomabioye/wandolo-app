@@ -16,11 +16,30 @@
 //
 // Apple has no explicit native sign-out (the system manages identity).
 
+import { removePushToken } from '../api/push';
+import { getExpoPushTokenIfGranted } from '../lib/expoPushToken';
 import { useAuthStore } from '../stores/auth';
 import { bootstrapSession, type BootstrapDeps } from './session';
 import { signOutFromGoogle } from './google';
-import { clearToken } from './token';
+import { clearToken, readToken } from './token';
 import { clearCachedUser } from './userCache';
+
+/** Best-effort: tell the server to drop this device's push token BEFORE the JWT
+ *  is cleared (the DELETE is authenticated), so a streak reminder for the
+ *  signed-out user never reaches this device. Never throws — sign-out must
+ *  proceed regardless; a lingering token also self-corrects when the next user
+ *  signs in here (the upsert reassigns it). */
+async function deregisterPush(deps: BootstrapDeps): Promise<void> {
+  try {
+    const [authToken, expoToken] = await Promise.all([
+      readToken(deps.secureStore),
+      getExpoPushTokenIfGranted(),
+    ]);
+    if (authToken && expoToken) await removePushToken(authToken, expoToken, deps);
+  } catch {
+    // swallow — deregistration is best-effort
+  }
+}
 
 /** `deps` mirror bootstrapSession's — injectable secure-store / fetch / baseUrl
  *  for tests; production calls `signOut()` with no args. */
@@ -28,6 +47,7 @@ export async function signOut(deps: BootstrapDeps = {}): Promise<void> {
   // Block the UI first so the stale signed-in affordances never flash while we
   // tear the session down and rebuild it.
   useAuthStore.getState().beginLoading();
+  await deregisterPush(deps); // while the JWT is still valid
   await Promise.all([clearToken(deps.secureStore), signOutFromGoogle()]);
   clearCachedUser();
   // Token is gone → bootstrapSession creates a fresh anonymous identity.

@@ -6,7 +6,8 @@ import { z } from 'zod';
 import { PUSH_PLATFORMS } from '../../enums/push-platform';
 
 export const PUSH_PATHS = {
-  /** POST — register/refresh this device's Expo push token. */
+  /** POST — register/refresh this device's Expo push token; DELETE — remove it
+   *  (sign-out). */
   tokens: '/push/tokens',
 } as const;
 
@@ -23,6 +24,3 @@ export type RegisterPushTokenRequest = z.infer<typeof RegisterPushTokenRequestSc
 /** Sign-out path — remove just this device's token. */
 export const RemovePushTokenRequestSchema = z.object({ token: ExpoPushTokenSchema });
 export type RemovePushTokenRequest = z.infer<typeof RemovePushTokenRequestSchema>;
-
-export const PushTokenResponseSchema = z.object({ ok: z.literal(true) });
-export type PushTokenResponse = z.infer<typeof PushTokenResponseSchema>;

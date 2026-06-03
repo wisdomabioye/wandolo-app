@@ -34,3 +34,19 @@ export function challengeXp(correctCount: number): number {
   const clamped = Math.max(0, Math.min(5, Math.floor(correctCount)));
   return XP_RULES.challengeByScore[clamped]!;
 }
+
+/** Per-attempt weekly-challenge XP, indexed by correct-count 0..10. The country
+ *  `challengeByScore` only covers 0..5, so a 10-question weekly needs its own
+ *  curve — a floor for showing up, +5 per correct, so every one of the 10
+ *  questions matters and a perfect week is worth ~2x a country challenge. Tunable
+ *  here as the single source of truth. Length MUST stay WEEKLY count + 1. */
+export const WEEKLY_CHALLENGE_BY_SCORE = [
+  10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60,
+] as const;
+
+/** XP for one weekly-challenge attempt. `correct` is clamped to 0..10. */
+export function weeklyChallengeXp(correctCount: number): number {
+  const max = WEEKLY_CHALLENGE_BY_SCORE.length - 1;
+  const clamped = Math.max(0, Math.min(max, Math.floor(correctCount)));
+  return WEEKLY_CHALLENGE_BY_SCORE[clamped]!;
+}

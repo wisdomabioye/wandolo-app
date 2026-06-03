@@ -28,11 +28,16 @@ vi.mock('../storage/mmkv', () => ({
 // Native Google module — no-op the native sign-out so we can assert it ran.
 vi.mock('./google', () => ({ signOutFromGoogle: vi.fn(async () => {}) }));
 
+// No device token by default (matches simulator/no-permission); a test overrides
+// it to exercise the deregistration call.
+vi.mock('../lib/expoPushToken', () => ({ getExpoPushTokenIfGranted: vi.fn(async () => null) }));
+
 import { MMKV_KEYS, SECURE_KEYS } from '../storage/keys';
 import { useAuthStore } from '../stores/auth';
 import { fakeUser } from '../__tests__/fixtures/user';
 import { ApiError } from './api';
 import { signOutFromGoogle } from './google';
+import { getExpoPushTokenIfGranted } from '../lib/expoPushToken';
 import { signOut } from './signOut';
 
 function makeSecureStore() {
@@ -95,6 +100,26 @@ describe('signOut — re-establishes a fresh anonymous session', () => {
     // Cache reflects the anonymous user.
     expect(mmkvStorage.get(MMKV_KEYS.authIsAnonymous)).toBe(true);
     expect(JSON.parse(mmkvStorage.get(MMKV_KEYS.authUser) as string).id).toBe('anon-1');
+  });
+
+  it('deregisters this device’s push token (DELETE) while the JWT is still valid', async () => {
+    const { impl: secureStore } = makeSecureStore();
+    await secureStore.setItemAsync(SECURE_KEYS.authToken, 'old-google-jwt');
+    vi.mocked(getExpoPushTokenIfGranted).mockResolvedValueOnce('ExponentPushToken[dev]');
+
+    const anon = fakeUser({ id: 'anon-1', authProvider: 'anonymous', email: null, displayName: null });
+    const fetch = vi.fn(async () =>
+      jsonResponse(200, { success: true, data: { token: 'jwt-anon', user: anon } }),
+    ) as unknown as typeof globalThis.fetch;
+
+    await signOut({ secureStore, baseUrl: 'http://t', fetch });
+
+    const calls = (fetch as unknown as { mock: { calls: [string, { method?: string }][] } }).mock.calls;
+    const del = calls.find(([, init]) => init?.method === 'DELETE');
+    expect(del).toBeDefined();
+    expect(del![0]).toContain('/push/tokens');
+    // Sign-out still completes normally afterward.
+    expect(useAuthStore.getState().status).toBe('anonymous');
   });
 });
 

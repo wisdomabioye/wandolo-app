@@ -7,15 +7,16 @@ import { and, eq, sql } from 'drizzle-orm';
 import {
   WEEKLY_CHALLENGE_QUESTION_COUNT,
   calculateLevel,
-  challengeXp,
   levelUpResult,
   starsForScore,
+  weeklyChallengeXp,
   type ChallengeAnswerResult,
   type WeeklyChallengeResponse,
   type WeeklyChallengeResult,
   type WeeklyChallengeSubmitResponse,
 } from '@wandolo/shared';
 import { db } from '../db/client.js';
+import { isUniqueViolation } from '../db/pgErrors.js';
 import { challengeQuestions, type ChallengeQuestion } from '../db/schema/challengeQuestions.js';
 import { users } from '../db/schema/users.js';
 import {
@@ -28,11 +29,11 @@ import { leagueWeekId } from './leagues.js';
 
 type Database = ReturnType<typeof db>;
 
-const PG_UNIQUE_VIOLATION = '23505';
-
 /** The current ISO week's deterministic question set (full rows, with the
- *  server-only `correctIndex`). Ordered by a hash of (question id, week id), so
- *  it's the same for everyone that week and re-derivable for scoring. */
+ *  server-only `correctIndex`). Restricted to ACTIVE questions (so a retired
+ *  question can't be served/scored — matching the country challenge), ordered by
+ *  a hash of (question id, week id) so it's the same for everyone that week and
+ *  re-derivable for scoring. */
 export async function selectWeeklyQuestions(
   database: Database,
   weekId: string,
@@ -40,6 +41,7 @@ export async function selectWeeklyQuestions(
   return database
     .select()
     .from(challengeQuestions)
+    .where(eq(challengeQuestions.isActive, true))
     .orderBy(sql`md5(${challengeQuestions.id}::text || ${weekId})`)
     .limit(WEEKLY_CHALLENGE_QUESTION_COUNT);
 }
@@ -112,7 +114,7 @@ export async function submitWeeklyChallenge(
     return { questionId: q.id, correct: chosen === q.correctIndex, correctAnswer: q.correctIndex };
   });
   const score = results.filter((r) => r.correct).length;
-  const xpEarned = challengeXp(score);
+  const xpEarned = weeklyChallengeXp(score);
   const stars = starsForScore(score, questions.length);
 
   const [user] = await database
@@ -135,7 +137,7 @@ export async function submitWeeklyChallenge(
         .where(eq(users.id, userId));
     });
   } catch (err) {
-    if ((err as { cause?: { code?: string } } | null)?.cause?.code === PG_UNIQUE_VIOLATION) {
+    if (isUniqueViolation(err)) {
       throw new AppError('VALIDATION_ERROR', "You've already done this week's challenge.");
     }
     throw err;
@@ -143,7 +145,7 @@ export async function submitWeeklyChallenge(
 
   const response: WeeklyChallengeSubmitResponse = {
     score,
-    totalQuestions: WEEKLY_CHALLENGE_QUESTION_COUNT,
+    totalQuestions: questions.length,
     stars,
     xpEarned,
     newXpTotal,

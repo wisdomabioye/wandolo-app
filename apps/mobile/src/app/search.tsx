@@ -1,11 +1,7 @@
 // Search screen — F-08 + F-12. Autocomplete via /countries?search=, recent
-// searches when empty, continent chip filter row (single-select), prepended
-// on selection.
-//
-// Multi-select chips deferred: `/countries?continent=` accepts a single
-// enum today. When the API gains array support (post-V1) the chip row can
-// switch to multi-toggle without screen refactor — `selectedContinent`
-// becomes `Set<Continent>` and the query passes the array.
+// searches when empty, and a MULTI-select continent chip row: `/countries`
+// accepts repeated `continent=` keys, so `continents: Continent[]` toggles
+// independently and the query passes the whole set.
 
 import { Stack, router } from 'expo-router';
 import { useState } from 'react';

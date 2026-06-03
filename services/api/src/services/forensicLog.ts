@@ -7,14 +7,11 @@
 
 import type { FastifyBaseLogger } from 'fastify';
 
-/** The XP-granting surfaces — the canonical `source` set for an award event. */
-export const XP_SOURCES = [
-  'explore',
-  'challenge',
-  'weekly_challenge',
-  'journal',
-  'achievement',
-] as const;
+/** The XP-granting surfaces — the canonical `source` set for an award event.
+ *  Achievement XP is intentionally absent: it's folded into the `challenge` /
+ *  `explore` award that unlocked it (and logged under that source), so there's no
+ *  separate `achievement` grant to record. */
+export const XP_SOURCES = ['explore', 'challenge', 'weekly_challenge', 'journal'] as const;
 export type XpSource = (typeof XP_SOURCES)[number];
 
 export interface XpAwardEvent {

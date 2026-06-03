@@ -13,11 +13,26 @@ import {
 import { deviceTokens } from '../db/schema/deviceTokens.js';
 import { runStreakReminders } from '../jobs/streakReminders.js';
 import {
+  pruneDeviceTokens,
   registerDeviceToken,
   removeDeviceToken,
   tokensForUsers,
   usersDueForStreakReminder,
 } from './push.js';
+
+/** A fetch stub returning one ticket per posted message; `invalid` tokens come
+ *  back as DeviceNotRegistered, the rest ok. */
+function ticketFetch(invalid: Set<string> = new Set<string>()) {
+  return vi.fn(async (_url: string, init: { body: string }) => {
+    const chunk = JSON.parse(init.body) as { to: string }[];
+    const data = chunk.map((m) =>
+      invalid.has(m.to)
+        ? { status: 'error', details: { error: 'DeviceNotRegistered' } }
+        : { status: 'ok' },
+    );
+    return new Response(JSON.stringify({ data }), { status: 200 });
+  }) as unknown as typeof globalThis.fetch;
+}
 
 beforeAll(async () => {
   if (integrationTestsEnabled) await initTestDb();
@@ -67,6 +82,16 @@ describe.skipIf(!integrationTestsEnabled)('push registry', () => {
     expect((await tokensForUsers(testDb(), [a.id])).sort()).toEqual(['tok-1', 'tok-2']);
     expect(await tokensForUsers(testDb(), [])).toEqual([]);
   });
+
+  it('pruneDeviceTokens deletes the given tokens regardless of owner', async () => {
+    const a = await createUser();
+    await registerDeviceToken(testDb(), a.id, 'keep', 'ios');
+    await registerDeviceToken(testDb(), a.id, 'drop', 'android');
+    await pruneDeviceTokens(testDb(), ['drop', 'never-existed']);
+    expect((await testDb().select().from(deviceTokens)).map((r) => r.token)).toEqual(['keep']);
+    await pruneDeviceTokens(testDb(), []); // empty → no-op
+    expect(await testDb().select().from(deviceTokens)).toHaveLength(1);
+  });
 });
 
 describe.skipIf(!integrationTestsEnabled)('usersDueForStreakReminder', () => {
@@ -79,17 +104,37 @@ describe.skipIf(!integrationTestsEnabled)('usersDueForStreakReminder', () => {
     const ids = await usersDueForStreakReminder(testDb(), NOW);
     expect(ids).toEqual([due.id]);
   });
+
+  it('computes "yesterday" in UTC even for a late-UTC-day run (tz-independent)', async () => {
+    // The job runs near UTC midnight; both sides of the comparison must be UTC so
+    // the result never depends on the db session timezone.
+    const lateNow = new Date('2026-06-03T23:30:00Z');
+    const due = await createUser({ streakDays: 4, streakLastDate: new Date('2026-06-02T02:00:00Z') });
+    await createUser({ streakDays: 4, streakLastDate: new Date('2026-06-03T02:00:00Z') }); // today UTC
+    const ids = await usersDueForStreakReminder(testDb(), lateNow);
+    expect(ids).toEqual([due.id]);
+  });
 });
 
 describe.skipIf(!integrationTestsEnabled)('runStreakReminders', () => {
   it('pushes to at-risk users’ devices and reports counts', async () => {
     const due = await createUser({ streakDays: 5, streakLastDate: YESTERDAY });
     await registerDeviceToken(testDb(), due.id, 'tok-due', 'ios');
-    const fetch = vi.fn(async () => new Response('{}', { status: 200 })) as unknown as typeof globalThis.fetch;
+    const fetch = ticketFetch();
 
     const result = await runStreakReminders({ database: testDb(), fetch, now: NOW });
-    expect(result).toEqual({ users: 1, sent: 1 });
+    expect(result).toEqual({ users: 1, sent: 1, pruned: 0 });
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('reaps tokens Expo reports as DeviceNotRegistered', async () => {
+    const due = await createUser({ streakDays: 5, streakLastDate: YESTERDAY });
+    await registerDeviceToken(testDb(), due.id, 'dead-tok', 'ios');
+    const fetch = ticketFetch(new Set(['dead-tok']));
+
+    const result = await runStreakReminders({ database: testDb(), fetch, now: NOW });
+    expect(result).toEqual({ users: 1, sent: 0, pruned: 1 });
+    expect(await testDb().select().from(deviceTokens)).toHaveLength(0); // dead token gone
   });
 
   it('no-ops when nobody is at risk', async () => {
@@ -97,6 +142,7 @@ describe.skipIf(!integrationTestsEnabled)('runStreakReminders', () => {
     expect(await runStreakReminders({ database: testDb(), fetch, now: NOW })).toEqual({
       users: 0,
       sent: 0,
+      pruned: 0,
     });
     expect(fetch).not.toHaveBeenCalled();
   });

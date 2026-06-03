@@ -83,7 +83,7 @@ function submit(userId: string, answers: Array<{ questionId: string; answer: num
     method: 'POST',
     url: '/weekly-challenge/submit',
     headers: authHeader(userId),
-    payload: { answers, timeSeconds: 30 },
+    payload: { answers },
   });
 }
 
@@ -182,8 +182,63 @@ describe.skipIf(!integrationTestsEnabled)('/weekly-challenge', () => {
       method: 'POST',
       url: '/weekly-challenge/submit',
       headers: authHeader(randomUUID()),
-      payload: { answers, timeSeconds: 30 },
+      payload: { answers },
     });
     expect(res.statusCode).toBe(401);
+  });
+
+  it('scales XP with score across the full 10-question set (perfect > half)', async () => {
+    // Guards the bug where challengeXp clamped every score 5..10 to one value.
+    const bank = await seedBank();
+    const ace = await createUser();
+    const half = await createUser();
+    const served = (await getWeekly(ace.id)).questions; // same set for everyone this week
+
+    const allCorrect = served.map((q) => ({ questionId: q.id, answer: bank.get(q.id)! }));
+    const fiveCorrect = served.map((q, i) => ({
+      questionId: q.id,
+      answer: i < 5 ? bank.get(q.id)! : (bank.get(q.id)! + 1) % 4,
+    }));
+
+    const aceOut = (await submit(ace.id, allCorrect)).json() as { data: WeeklyChallengeSubmitResponse };
+    const halfOut = (await submit(half.id, fiveCorrect)).json() as { data: WeeklyChallengeSubmitResponse };
+    expect(aceOut.data.score).toBe(WEEKLY_CHALLENGE_QUESTION_COUNT);
+    expect(halfOut.data.score).toBe(5);
+    expect(aceOut.data.xpEarned).toBeGreaterThan(halfOut.data.xpEarned);
+  });
+
+  it('never serves an inactive (retired) question', async () => {
+    const country = await createCountry({ name: 'Quizland', continent: 'Africa' });
+    const active = new Set<string>();
+    for (let i = 0; i < WEEKLY_CHALLENGE_QUESTION_COUNT; i += 1) {
+      active.add((await createChallengeQuestion(country.id, { correctIndex: 0 })).id);
+    }
+    const inactive = new Set<string>();
+    for (let i = 0; i < 5; i += 1) {
+      inactive.add((await createChallengeQuestion(country.id, { correctIndex: 0, isActive: false })).id);
+    }
+    const served = (await getWeekly((await createUser()).id)).questions;
+    expect(served).toHaveLength(WEEKLY_CHALLENGE_QUESTION_COUNT);
+    for (const q of served) {
+      expect(active.has(q.id)).toBe(true);
+      expect(inactive.has(q.id)).toBe(false);
+    }
+  });
+
+  it('degrades gracefully when the active bank is smaller than the target count', async () => {
+    const country = await createCountry({ name: 'Quizland', continent: 'Africa' });
+    const bank = new Map<string, number>();
+    for (let i = 0; i < 4; i += 1) {
+      const q = await createChallengeQuestion(country.id, { correctIndex: i % 3 });
+      bank.set(q.id, q.correctIndex);
+    }
+    const user = await createUser();
+    const served = (await getWeekly(user.id)).questions;
+    expect(served).toHaveLength(4); // not the full 10
+
+    const answers = served.map((q) => ({ questionId: q.id, answer: bank.get(q.id)! }));
+    const out = (await submit(user.id, answers)).json() as { data: WeeklyChallengeSubmitResponse };
+    expect(out.data.score).toBe(4);
+    expect(out.data.totalQuestions).toBe(4); // reflects the served set, not a hardcoded 10
   });
 });

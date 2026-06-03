@@ -6,7 +6,7 @@
 //   geojson/ne_110m_admin_0_countries.geojson
 // The raw source (~838KB, 168 props/feature) is NOT committed; this script
 // strips it to an alpha-2 `code`, rounds coordinates, and rewinds rings to
-// d3-geo's winding convention (~185KB output).
+// d3-geo's winding convention, and simplifies (Douglas-Peucker) → ~84KB output.
 //
 //   node scripts/build-geo.mjs [path-to-raw.geojson]
 //

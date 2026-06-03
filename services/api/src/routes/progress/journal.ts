@@ -153,12 +153,16 @@ const journalRoutes: FastifyPluginAsync = async (fastify) => {
       });
 
       const { country } = txOutcome;
-      logXpAward(req.log, {
-        userId,
-        source: 'journal',
-        amount: txOutcome.response.xpEarned,
-        newTotal: txOutcome.response.newXpTotal,
-      });
+      // Only record actual grants — a journal toggle is 0 XP on every removal and
+      // every re-save, and logging +0 "awards" would dilute the forensic trail.
+      if (txOutcome.response.xpEarned > 0) {
+        logXpAward(req.log, {
+          userId,
+          source: 'journal',
+          amount: txOutcome.response.xpEarned,
+          newTotal: txOutcome.response.newXpTotal,
+        });
+      }
       await Promise.all([
         ...countryDetailCacheAliases(country, userId).map((k) => cacheDelete(k)),
         cacheDelete(progressStatsCacheKey(userId)),

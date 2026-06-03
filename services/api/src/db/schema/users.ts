@@ -80,11 +80,15 @@ export const users = pgTable(
     // could repeat across providers (e.g. same email signed in via Google AND
     // Apple is two distinct rows). C-08 link flow merges them.
     uniqueIndex('users_provider_uid_uniq').on(t.authProvider, t.authProviderUid),
-    // Username is globally unique when set. The partial index (WHERE username IS
-    // NOT NULL) lets unlimited rows keep a NULL username while ensuring a claimed
-    // handle like `geomaster` is taken only once. Case-insensitive uniqueness is
-    // upheld by `UsernameSchema` lowercasing every value before it's written.
-    uniqueIndex('users_username_uniq').on(t.username).where(sql`${t.username} IS NOT NULL`),
+    // Username is globally unique among LIVE accounts. The partial predicate lets
+    // unlimited rows keep a NULL username, and — crucially — excludes soft-deleted
+    // rows so a deleted account stops squatting its handle: the name stays on the
+    // row for audit/retention, but another user can re-claim it (and it's already
+    // undiscoverable via friend search, which filters `deletedAt`). Case-insensitive
+    // uniqueness is upheld by `UsernameSchema` lowercasing every value before write.
+    uniqueIndex('users_username_uniq')
+      .on(t.username)
+      .where(sql`${t.username} IS NOT NULL AND ${t.deletedAt} IS NULL`),
     // No xp_total index: leaderboard reads are served from Redis (J-01).
     // Removing it enables HOT updates on the hottest-written column.
     index('users_streak_last_date_idx').on(t.streakLastDate),

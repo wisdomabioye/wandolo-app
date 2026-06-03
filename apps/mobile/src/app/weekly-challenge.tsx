@@ -37,7 +37,6 @@ export default function WeeklyChallengeScreen(): React.ReactElement {
         questionId: q.id,
         answer: answers[q.id] ?? UNANSWERED_ANSWER,
       })),
-      timeSeconds: 60,
     });
   }
 

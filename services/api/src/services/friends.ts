@@ -15,14 +15,12 @@ import type {
   SendFriendRequestResponse,
 } from '@wandolo/shared';
 import { db } from '../db/client.js';
+import { isUniqueViolation } from '../db/pgErrors.js';
 import { friendships, type Friendship } from '../db/schema/friendships.js';
 import { users } from '../db/schema/users.js';
 import { AppError } from '../plugins/errorHandler.js';
 
 type Database = ReturnType<typeof db>;
-
-/** Postgres unique-violation SQLSTATE — a racing duplicate friend request. */
-const PG_UNIQUE_VIOLATION = '23505';
 
 /** Public columns safe to expose for another user. */
 const publicUserColumns = {
@@ -42,10 +40,6 @@ function orderPair(u1: string, u2: string): { userA: string; userB: string } {
 /** The member of a friendship that ISN'T the caller. */
 function otherMember(f: Pick<Friendship, 'userA' | 'userB'>, me: string): string {
   return f.userA === me ? f.userB : f.userA;
-}
-
-function isUniqueViolation(err: unknown): boolean {
-  return (err as { cause?: { code?: string } } | null)?.cause?.code === PG_UNIQUE_VIOLATION;
 }
 
 /** Fetch the public profiles for a set of (non-deleted) user ids, keyed by id. */

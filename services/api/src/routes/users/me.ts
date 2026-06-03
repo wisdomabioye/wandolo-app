@@ -30,6 +30,7 @@ import {
   type UserResponse,
 } from '@wandolo/shared';
 import { db } from '../../db/client.js';
+import { isUniqueViolation } from '../../db/pgErrors.js';
 import { achievements as achievementsTable } from '../../db/schema/achievements.js';
 import { challengeResults } from '../../db/schema/challengeResults.js';
 import { countries } from '../../db/schema/countries.js';
@@ -106,7 +107,7 @@ const usersRoutes: FastifyPluginAsync = async (fastify) => {
           .where(and(eq(users.id, userId), isNull(users.deletedAt)))
           .returning();
       } catch (err) {
-        if ((err as { cause?: { code?: string } } | null)?.cause?.code === '23505') {
+        if (isUniqueViolation(err)) {
           throw new AppError('VALIDATION_ERROR', `The username "${body.username}" is taken.`, 'username');
         }
         throw err;

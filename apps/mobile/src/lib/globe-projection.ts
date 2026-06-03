@@ -42,7 +42,7 @@ export function viewTrig(lambdaDeg: number, phiDeg: number): ViewTrig {
   return { cosL: Math.cos(l), sinL: Math.sin(l), cosP: Math.cos(p), sinP: Math.sin(p) };
 }
 
-/** Rotate a world unit vector into view space (V = R_Y(-φ)·R_Z(-λ)·P). */
+/** Rotate a world unit vector into view space (V = R_Y(φ)·R_Z(-λ)·P). */
 export function applyView(P: Vec3, t: ViewTrig): Vec3 {
   'worklet';
   const x1 = t.cosL * P.x + t.sinL * P.y;

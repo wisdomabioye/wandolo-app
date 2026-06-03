@@ -4,32 +4,19 @@
 // (the ref resets so the next mount retries).
 
 import { useEffect, useRef } from 'react';
-import { Platform } from 'react-native';
-import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
-import type { PushPlatform } from '@wandolo/shared';
 import { registerPushToken } from '../api/push';
 import { readToken } from '../auth/token';
+import { getExpoPushTokenIfGranted, pushPlatform } from '../lib/expoPushToken';
 import { useAuthStore } from '../stores/auth';
-
-function currentPlatform(): PushPlatform | null {
-  if (Platform.OS === 'ios') return 'ios';
-  if (Platform.OS === 'android') return 'android';
-  return null;
-}
-
-function easProjectId(): string | undefined {
-  const id = Constants.expoConfig?.extra?.eas?.projectId;
-  return typeof id === 'string' ? id : undefined;
-}
 
 export function usePushRegistration(): void {
   const user = useAuthStore((s) => s.user);
   const done = useRef(false);
 
   useEffect(() => {
-    const platform = currentPlatform();
+    const platform = pushPlatform();
     if (!user || done.current || !Device.isDevice || !platform) return;
     done.current = true;
 
@@ -41,12 +28,13 @@ export function usePushRegistration(): void {
           done.current = false; // let a later mount re-ask
           return;
         }
-        const projectId = easProjectId();
-        const { data: expoToken } = await Notifications.getExpoPushTokenAsync(
-          projectId ? { projectId } : undefined,
-        );
-        const authToken = await readToken();
-        if (authToken) await registerPushToken(authToken, expoToken, platform);
+        // Permission is granted now → the shared helper returns the token.
+        const [expoToken, authToken] = await Promise.all([
+          getExpoPushTokenIfGranted(),
+          readToken(),
+        ]);
+        if (expoToken && authToken) await registerPushToken(authToken, expoToken, platform);
+        else done.current = false; // couldn't get the token → retry next mount
       } catch {
         done.current = false; // network/permission hiccup → retry next mount
       }

@@ -30,7 +30,7 @@ describe('logXpAward', () => {
     );
   });
 
-  it('exposes every XP-granting source', () => {
-    expect(XP_SOURCES).toEqual(['explore', 'challenge', 'weekly_challenge', 'journal', 'achievement']);
+  it('exposes every XP-granting source (achievement XP folds into challenge/explore)', () => {
+    expect(XP_SOURCES).toEqual(['explore', 'challenge', 'weekly_challenge', 'journal']);
   });
 });
