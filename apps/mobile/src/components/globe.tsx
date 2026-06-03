@@ -1,14 +1,21 @@
 // Interactive globe (G-03, per ADR-0004): @shopify/react-native-skia + d3-geo
 // orthographic projection. Country geometry comes from the shared world admin-0
-// TopoJSON (G-02 asset) the PARENT loads + passes as `features`, so this stays
+// GeoJSON (G-02 asset) the PARENT loads + passes as `features`, so this stays
 // asset-agnostic; the geometry math lives in lib/globe-geo.ts (unit-tested) and
 // the fill rendering is shared with the flat journal map via CountryFills.
 //
-// Needs the native deps + the TopoJSON asset + a device — see
+// Smooth-drag architecture: the pan gesture updates a reanimated shared value on
+// the UI THREAD (no per-event hop to JS, no coalescing), and a throttled reaction
+// pushes the latest rotation into React state — at most ONE reprojection in flight
+// at a time, so the d3 rebuild (which must run in JS) never queues up and lags.
+// On release we settle on the exact final rotation.
+//
+// Needs the native deps + the GeoJSON asset + a device — see
 // docs/native-map-globe-setup.md.
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { runOnJS, useAnimatedReaction, useSharedValue } from 'react-native-reanimated';
 import { Canvas, Circle, Group } from '@shopify/react-native-skia';
 import { useUnistyles } from 'react-native-unistyles';
 import {
@@ -38,7 +45,38 @@ export function Globe({
   onSelectCountry,
 }: GlobeProps): React.ReactElement {
   const { theme } = useUnistyles();
+
+  // `rot` is the live rotation, written on the UI thread by the pan gesture.
+  // `spin` is the React-state mirror that drives the (JS-thread) d3 reprojection.
+  const rot = useSharedValue<GlobeRotation>(rotation);
   const [spin, setSpin] = useState<GlobeRotation>(rotation);
+  const renderPending = useSharedValue(false);
+
+  // Apply a rotation, then release the throttle on the NEXT frame (via rAF, not a
+  // React commit — so an equal-value setSpin that React skips can't wedge the
+  // throttle on). This caps reprojections at ~one per frame.
+  const applySpin = useCallback(
+    (next: GlobeRotation) => {
+      setSpin(next);
+      requestAnimationFrame(() => {
+        renderPending.value = false;
+      });
+    },
+    [renderPending],
+  );
+
+  // Throttle UI-thread rotation → JS reprojection: skip while a rebuild is in
+  // flight, then pick up the LATEST rotation on the next frame, instead of
+  // flooding one reprojection per gesture event.
+  useAnimatedReaction(
+    () => rot.value,
+    (current) => {
+      if (renderPending.value) return;
+      renderPending.value = true;
+      runOnJS(applySpin)(current);
+    },
+  );
+
   const projection = useMemo(() => createGlobeProjection(size, spin), [size, spin]);
   const highlightSet = useMemo(
     () => new Set(highlighted.map((c) => c.toUpperCase())),
@@ -46,19 +84,21 @@ export function Globe({
   );
   const layers = useCountryLayers(projection, features, highlightSet);
 
-  // `runOnJS(true)` runs the handlers on the JS thread — required because the d3
-  // projection update (setSpin → re-render) and the hit-test aren't worklets and
-  // can't execute on the UI thread.
   const drag = Gesture.Pan()
-    .runOnJS(true)
     .onChange((e) => {
+      'worklet';
       // Drag to rotate: horizontal → longitude, vertical → latitude (clamped).
-      setSpin((prev) => ({
-        lambda: prev.lambda + e.changeX * ROTATE_SENSITIVITY,
-        phi: Math.max(-90, Math.min(90, prev.phi - e.changeY * ROTATE_SENSITIVITY)),
-      }));
+      rot.value = {
+        lambda: rot.value.lambda + e.changeX * ROTATE_SENSITIVITY,
+        phi: Math.max(-90, Math.min(90, rot.value.phi - e.changeY * ROTATE_SENSITIVITY)),
+      };
+    })
+    .onEnd(() => {
+      'worklet';
+      runOnJS(setSpin)(rot.value); // settle on the exact final rotation
     });
 
+  // Tap stays on the JS thread (`runOnJS(true)`) — the d3 hit-test isn't a worklet.
   const tap = Gesture.Tap()
     .runOnJS(true)
     .onEnd((e) => {
