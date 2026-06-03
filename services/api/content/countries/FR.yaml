@@ -30,7 +30,7 @@ timezones:
 facts:
   - id: fr-eco-1
     title: The most visited country on Earth
-    content: France welcomes more international tourists than any other country — around 90 million a year, more than its own population.
+    content: France welcomes more international tourists than any other country — around 100 million a year, more than its own population.
     category: economy
   - id: fr-geo-1
     title: A nation in twelve time zones

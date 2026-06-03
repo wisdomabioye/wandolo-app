@@ -47,7 +47,7 @@ facts:
     content: With its endless inlets and Arctic islands, Canada has the longest coastline of any country — over 200,000 kilometres.
     category: geography
   - id: ca-cul-1
-    title: A nation of two languages
+    title: Where hello comes with bonjour
     content: Canada is officially bilingual in English and French — and in the province of Quebec, French is the language of everyday life.
     category: culture
   - id: ca-eco-1
@@ -64,7 +64,7 @@ facts:
     content: The town of Churchill, on Hudson Bay, is famous as the "polar bear capital of the world," where the great bears wander near the streets in autumn.
     category: nature
   - id: ca-cul-3
-    title: A passion for the ice
+    title: A country raised on ice
     content: Ice hockey is Canada's beloved national winter sport, played on frozen ponds and in arenas from coast to coast.
     category: culture
   - id: ca-geo-3
