@@ -59,6 +59,11 @@ npx expo prebuild --clean   # if using prebuild
 npx expo run:ios            # or run:android
 ```
 
+> **Do NOT add `@shopify/react-native-skia` (or `d3-geo`) to `plugins` in
+> `app.config.ts`.** Skia has no Expo config plugin — it's autolinked through the
+> native build. Listing it there fails prebuild with
+> `Unable to resolve a valid config plugin for @shopify/react-native-skia`.
+
 ## 2. G-02 asset — already built
 
 `assets/geo/countries.json` is committed (175 countries, alpha-2 `code`,
