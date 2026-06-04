@@ -34,10 +34,10 @@
   "countries/pe/gallery-4.jpg": {
     "key": "countries/pe/gallery-4.jpg",
     "source": "wikimedia",
-    "query": "ceviche sweet potato corn Peru",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ceviche_de_lenguado_2.JPG",
-    "author": "Dtarazona",
-    "license": "CC BY-SA 3.0"
+    "query": "https://commons.wikimedia.org/wiki/File:Ceviche_Lima_2011.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ceviche_Lima_2011.jpg",
+    "author": "Jorge Gobbi",
+    "license": "CC BY 2.0"
   },
   "countries/pe/gallery-5.jpg": {
     "key": "countries/pe/gallery-5.jpg",

@@ -1,11 +1,11 @@
 {
   "countries/nz/gallery-1.jpg": {
     "key": "countries/nz/gallery-1.jpg",
-    "source": "unsplash",
-    "query": "Mitre Peak rising",
-    "sourceUrl": "https://unsplash.com/photos/a-black-and-white-photo-of-a-mountain-in-the-clouds--Ge3dDSIW5I",
-    "author": "Braden Hopkins",
-    "license": "Unsplash License"
+    "source": "wikimedia",
+    "query": "https://commons.wikimedia.org/wiki/File:Milford_Sound._Mitre_Peak._(15638710175).jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Milford_Sound._Mitre_Peak._(15638710175).jpg",
+    "author": "Bernard Spragg. NZ from Christchurch, New Zealand",
+    "license": "CC0"
   },
   "countries/nz/gallery-5.jpg": {
     "key": "countries/nz/gallery-5.jpg",
@@ -108,6 +108,14 @@
     "source": "wikimedia",
     "query": "Hobbiton Movie Set New Zealand",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Garden_and_Hobbit_Holes_--Hobbiton_Movie_Set,_Matamata,_New_Zealand_2016_(50797357806).jpg",
+    "author": "Joe Ross from Lansing, Michigan",
+    "license": "CC BY-SA 2.0"
+  },
+  "countries/nz/gallery-2.jpg": {
+    "key": "countries/nz/gallery-2.jpg",
+    "source": "wikimedia",
+    "query": "https://commons.wikimedia.org/wiki/File:Hobbit_Hole_--_Hobbiton_Movie_Set,_Matamata,_New_Zealand_2016_(50797436707).jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hobbit_Hole_--_Hobbiton_Movie_Set,_Matamata,_New_Zealand_2016_(50797436707).jpg",
     "author": "Joe Ross from Lansing, Michigan",
     "license": "CC BY-SA 2.0"
   }
