@@ -22,8 +22,9 @@ No E2E layer exists yet (no Maestro/Detox/Playwright). Two layers:
       journal save → daily card → leagues/leaderboard render → sign-in upgrade keeps progress.
 
 ### Content finalization (the long pole)
-- [ ] **Images: 12 countries remain** — AR AU BR CA DE FR GB IT MX NZ PE US (8 done:
-      cn eg in jp ke ng th za). Via the AI fetch → vision-pick → review loop.
+- [ ] **Images: curated + staged for all 20 countries** — fetched via the AI fetch →
+      vision-pick → review loop (NZ/PE being refined). Remaining: `content:images:optimize`
+      → `content:images` (upload to R2) → re-seed so the `?v=` cache-bust picks them up.
 - [ ] **Maps (`map.png`)** — manual per country (never auto-fetched).
 - [ ] ⚠️ **Human fact/sensitivity review** of all 20 profiles + 300 questions — hard gate
       before production (content was AI-assisted).
@@ -50,8 +51,6 @@ No E2E layer exists yet (no Maestro/Detox/Playwright). Two layers:
 ## V2 — Backlog
 
 ### Deferred features
-- [ ] **Globe (Phase G)** — interactive `@shopify/react-native-skia` + `d3-geo` orthographic
-      globe (ADR-0004, *Proposed*); device-gated, OTA-able. G-02 TopoJSON asset prep can go first.
 - [ ] **Premium / RevenueCat (Phase M)** — paywall, offerings, entitlement; **flip
       `EXPLORE_DAILY_LIMIT=5`** so the daily cap becomes the premium relief valve.
 - [ ] **Content expansion (Phase Y)** — 20 → 50 → 195 countries / 750+ questions (same
