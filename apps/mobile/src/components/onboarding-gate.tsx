@@ -1,10 +1,5 @@
 // OnboardingGate — redirects to /onboarding while `useUiStore.onboardingComplete`
-// is false. Pairs with AuthGate: AuthGate resolves the session, then
-// OnboardingGate decides whether to show onboarding or the (tabs) shell.
-//
-// Lives inside <AuthGate> in `_layout.tsx` so we never gate before the
-// MMKV hydration has completed (status flips from 'loading' on auth
-// resolve; onboardingComplete is hydrated alongside auth).
+// is false. `_layout.tsx` hydrates storage before this renders.
 
 import { Redirect, useSegments } from 'expo-router';
 import type { PropsWithChildren } from 'react';

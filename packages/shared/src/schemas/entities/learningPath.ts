@@ -1,6 +1,3 @@
-// LearningPath Zod schemas — mirrors
-// services/api/src/db/schema/learningPaths.ts.
-
 import { z } from 'zod';
 import { LEARNING_PATH_DIFFICULTIES } from '../../enums/learning-path-difficulty';
 

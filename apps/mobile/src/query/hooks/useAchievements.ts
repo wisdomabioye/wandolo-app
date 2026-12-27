@@ -1,22 +1,14 @@
-// React Query hook for GET /achievements. Per I-07 + I-10.
+// Every achievement with the player's unlock state.
 
 import { useQuery } from '@tanstack/react-query';
-import type { AchievementsListResponse } from '@wandolo/shared';
-import { getAchievements } from '../../api/achievements';
-import { readToken } from '../../auth/token';
+import { listAchievements, type AchievementsListResponse } from '@wandolo/shared';
+import { getCatalog } from '../../content/catalog';
+import { readProgress } from '../../progress/store';
 import { queryKeys } from '../keys';
 
-export const ACHIEVEMENTS_STALE_TIME_MS = 5 * 60_000;
-
-export function useAchievements(enabled = true) {
+export function useAchievements() {
   return useQuery<AchievementsListResponse>({
     queryKey: queryKeys.achievements.list(),
-    queryFn: async () => {
-      const token = await readToken();
-      if (!token) throw new Error('Not authenticated');
-      return getAchievements(token);
-    },
-    staleTime: ACHIEVEMENTS_STALE_TIME_MS,
-    enabled,
+    queryFn: () => listAchievements(getCatalog(), readProgress(), new Date()),
   });
 }

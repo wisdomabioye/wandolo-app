@@ -18,12 +18,10 @@ import { Skeleton } from '@/components/skeleton';
 import { Body, Caption, Title1 } from '@/components/typography';
 import { usePathsList } from '@/query/hooks/usePaths';
 import { usePullRefresh } from '@/hooks/usePullRefresh';
-import { useAuthStore } from '@/stores/auth';
 
 export default function PathsListScreen() {
   const { theme } = useUnistyles();
-  const user = useAuthStore((s) => s.user);
-  const { data, isLoading, isError, refetch } = usePathsList(Boolean(user));
+  const { data, isLoading, isError, refetch } = usePathsList();
   const { refreshing, onRefresh } = usePullRefresh(refetch);
 
   return (
@@ -37,7 +35,7 @@ export default function PathsListScreen() {
         </View>
       ) : isError || !data ? (
         <ErrorState
-          {...ERROR_STATE_PRESETS.networkError}
+          {...ERROR_STATE_PRESETS.loadFailed}
           action={{ label: 'Retry', onPress: () => void refetch() }}
         />
       ) : data.items.length === 0 ? (

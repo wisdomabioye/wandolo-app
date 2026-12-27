@@ -2,7 +2,7 @@
 // official assets once store listings exist (S-06); until then these are text
 // buttons pointing at the placeholder-safe URLs in @wandolo/config.
 //
-// `onCta` lets callers fire PostHog `store_cta_clicked {platform}` (N-04)
+// `onCta` lets callers observe clicks (N-04)
 // without this presentational component owning analytics.
 
 import { BRAND } from '@wandolo/config';

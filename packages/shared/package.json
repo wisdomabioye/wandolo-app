@@ -15,6 +15,7 @@
   },
   "scripts": {
     "check-types": "tsc --noEmit",
+    "check:content": "tsx scripts/check-content.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"
@@ -23,8 +24,9 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
-    "@wandolo/typescript-config": "workspace:*",
     "@vitest/coverage-v8": "^4.1.7",
+    "@wandolo/typescript-config": "workspace:*",
+    "tsx": "^4.22.3",
     "typescript": "5.9.2",
     "vitest": "^4.1.7"
   }

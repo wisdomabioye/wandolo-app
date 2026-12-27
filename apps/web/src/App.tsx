@@ -1,6 +1,4 @@
-// Route table. Per N-01. Share + waitlist backends are blocked on Vercel
-// runtime; the share routes render the deep-link fallback (N-07/N-08 finish
-// the OG-image + serverless data fetch later).
+// Route table. Share routes render the "open in app" fallback.
 
 import { Route, Routes } from 'react-router-dom';
 import { Layout } from './Layout';

@@ -12,20 +12,15 @@ import { z } from 'zod';
 // Single source of truth for valid env vars. Drift between this and
 // `.env.example` is caught by `envExample.test.ts` (regenerates + compares).
 export const EnvSchema = z.object({
-  // API endpoint the mobile app POSTs to. Defaults to the local api dev server
-  // so `pnpm install && pnpm dev` works out of the box; override for LAN /
-  // staging.
-  EXPO_PUBLIC_API_URL: z.string().default('http://localhost:4000'),
+  // Where the published content lives (the `wandolo-content` GitHub Pages
+  // site, up to and including the version folder).
+  EXPO_PUBLIC_CONTENT_URL: z
+    .string()
+    .url()
+    .default('https://wisdomabioye.github.io/wandolo-content/v1'),
 
-  // Google OAuth client IDs (C-06). Optional — auth feature degrades when missing.
-  EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: z.string().optional(),
-  EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID: z.string().optional(),
-  EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: z.string().optional(),
-
-  // Observability (O-03 / O-05). Optional — adapter no-ops when missing.
+  // Crash reporting. Optional — off when missing.
   EXPO_PUBLIC_SENTRY_DSN: z.string().optional(),
-  EXPO_PUBLIC_POSTHOG_KEY: z.string().optional(),
-  EXPO_PUBLIC_POSTHOG_HOST: z.string().default('https://app.posthog.com'),
 });
 
 export type Env = z.infer<typeof EnvSchema>;
@@ -35,13 +30,8 @@ export type Env = z.infer<typeof EnvSchema>;
 /** Raw, lexical reads — required for Metro's compile-time substitution. */
 function readRaw(): Record<string, string | undefined> {
   return {
-    EXPO_PUBLIC_API_URL: process.env.EXPO_PUBLIC_API_URL,
-    EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
-    EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
-    EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
+    EXPO_PUBLIC_CONTENT_URL: process.env.EXPO_PUBLIC_CONTENT_URL,
     EXPO_PUBLIC_SENTRY_DSN: process.env.EXPO_PUBLIC_SENTRY_DSN,
-    EXPO_PUBLIC_POSTHOG_KEY: process.env.EXPO_PUBLIC_POSTHOG_KEY,
-    EXPO_PUBLIC_POSTHOG_HOST: process.env.EXPO_PUBLIC_POSTHOG_HOST,
   };
 }
 

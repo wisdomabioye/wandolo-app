@@ -10,9 +10,6 @@ const HEADER_LINES = [
   '',
   'Only variables prefixed `EXPO_PUBLIC_*` are inlined into the JS bundle.',
   'Anything without that prefix is invisible to the running app.',
-  '',
-  'Apple Sign-In: no mobile env vars needed — `expo-apple-authentication`',
-  'reads the iOS bundle id + capability from app.json; secrets live on api.',
 ];
 
 /** Comment-prefixed header — bare `#` on blank lines, `# <text>` otherwise. */
@@ -21,21 +18,10 @@ export const ENV_EXAMPLE_HEADER = HEADER_LINES
   .join('\n');
 
 export const ENV_SECTIONS: EnvDoc<Env> = {
-  EXPO_PUBLIC_API_URL: {
-    section: 'API endpoint',
+  EXPO_PUBLIC_CONTENT_URL: {
+    section: 'Content',
     comment:
-      'The api host the mobile app should hit. Default points at the local api\ndev server. For physical-device testing, replace `localhost` with your\nmachine\'s LAN IP (e.g. http://192.168.1.20:4000).',
+      'The published `wandolo-content` site, including `/v1`. To test local\ncontent, serve its `dist` folder and use your machine\'s LAN IP.',
   },
-
-  EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: {
-    section: 'Google Sign-In (Phase C-06)',
-    comment:
-      'Three OAuth client IDs from https://console.cloud.google.com → Credentials.\nCreated at C-02. Used by `@react-native-google-signin/google-signin` to\nrequest a Google ID token, which is then POSTed to the api for verification.',
-  },
-  EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID: { section: 'Google Sign-In (Phase C-06)' },
-  EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: { section: 'Google Sign-In (Phase C-06)' },
-
-  EXPO_PUBLIC_SENTRY_DSN: { section: 'Observability (Phase O-03 / O-05)' },
-  EXPO_PUBLIC_POSTHOG_KEY: { section: 'Observability (Phase O-03 / O-05)' },
-  EXPO_PUBLIC_POSTHOG_HOST: { section: 'Observability (Phase O-03 / O-05)' },
+  EXPO_PUBLIC_SENTRY_DSN: { section: 'Crash reporting' },
 };

@@ -1,8 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  ChallengeQuestionSchema,
-  NewChallengeQuestionSchema,
-} from './challengeQuestion';
+import { ChallengeQuestionSchema } from './challengeQuestion';
 
 const validFull = {
   id: '11111111-2222-3333-4444-555555555555',
@@ -10,6 +7,8 @@ const validFull = {
   slug: 'flag-1',
   type: 'multiple_choice' as const,
   difficulty: 2,
+  topic: 'geography',
+  status: 'draft' as const,
   question: 'What is the flag?',
   imageUrl: null,
   options: ['A', 'B', 'C', 'D'],
@@ -28,9 +27,9 @@ describe('ChallengeQuestionSchema', () => {
     expect(() => ChallengeQuestionSchema.parse({ ...validFull, slug: 'Flag-1' })).toThrow();
   });
 
-  it('rejects difficulty out of 1..3', () => {
+  it('rejects difficulty out of 1..5', () => {
     expect(() => ChallengeQuestionSchema.parse({ ...validFull, difficulty: 0 })).toThrow();
-    expect(() => ChallengeQuestionSchema.parse({ ...validFull, difficulty: 4 })).toThrow();
+    expect(() => ChallengeQuestionSchema.parse({ ...validFull, difficulty: 6 })).toThrow();
   });
 
   it('rejects fewer than 2 options', () => {
@@ -79,35 +78,5 @@ describe('ChallengeQuestionSchema', () => {
   it('round-trip parse stable', () => {
     const once = ChallengeQuestionSchema.parse(validFull);
     expect(ChallengeQuestionSchema.parse(once)).toEqual(once);
-  });
-});
-
-describe('NewChallengeQuestionSchema', () => {
-  it('accepts minimal insert', () => {
-    expect(() =>
-      NewChallengeQuestionSchema.parse({
-        countryId: '22222222-2222-3333-4444-555555555555',
-        slug: 'q-min',
-        type: 'true_false',
-        difficulty: 1,
-        question: 'q',
-        options: ['True', 'False'],
-        correctIndex: 0,
-      }),
-    ).not.toThrow();
-  });
-
-  it('still enforces correctIndex < options.length on inserts', () => {
-    expect(() =>
-      NewChallengeQuestionSchema.parse({
-        countryId: '22222222-2222-3333-4444-555555555555',
-        slug: 'q-bad',
-        type: 'true_false',
-        difficulty: 1,
-        question: 'q',
-        options: ['True', 'False'],
-        correctIndex: 2,
-      }),
-    ).toThrow();
   });
 });

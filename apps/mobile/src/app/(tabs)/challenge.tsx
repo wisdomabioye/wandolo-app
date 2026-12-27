@@ -1,14 +1,14 @@
 // Challenge tab home (H-00). Quick Challenge CTA → country picker → intro;
-// weekly-challenge banner stub (greyed until W-04); recent-results feed;
-// summary stats from /progress/stats.
+// weekly-challenge card; recent-results feed;
+// summary stats from the progress store.
 
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
-import { CalendarClock } from 'lucide-react-native';
+import { Brain, CalendarClock } from 'lucide-react-native';
 import {
   type ChallengeResultEntry,
   formatNumber,
@@ -25,7 +25,6 @@ import { Body, Caption, Mono, Overline, Title2, Title3 } from '@/components/typo
 import { useProgressStats } from '@/query/hooks/useProgressStats';
 import { useRecentChallengeResults } from '@/query/hooks/useRecentChallengeResults';
 import { usePullRefresh } from '@/hooks/usePullRefresh';
-import { useAuthStore } from '@/stores/auth';
 
 /** Recent attempts shown on the tab home; the feed itself holds more. */
 const RECENT_DISPLAY_COUNT = 5;
@@ -33,10 +32,8 @@ const FLAG_SIZE = 40;
 
 export default function ChallengeScreen() {
   const { theme } = useUnistyles();
-  const user = useAuthStore((s) => s.user);
-  const enabled = Boolean(user);
-  const stats = useProgressStats(enabled);
-  const recent = useRecentChallengeResults(enabled);
+  const stats = useProgressStats();
+  const recent = useRecentChallengeResults();
   const { refreshing, onRefresh } = usePullRefresh(() =>
     Promise.all([stats.refetch(), recent.refetch()]),
   );
@@ -67,28 +64,31 @@ export default function ChallengeScreen() {
           onPress={() => setPickerOpen(true)}
         />
 
-        {/* Weekly challenge — stubbed until W-04 wires it. */}
-        <Card padding="base" style={{ opacity: 0.6, gap: theme.spacing.sm }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
-            <CalendarClock size={20} color={theme.colors.content.tertiary} />
-            <Title3 style={{ flex: 1 }}>Weekly Challenge</Title3>
-            <View
-              style={{
-                paddingHorizontal: theme.spacing.sm,
-                paddingVertical: 2,
-                borderRadius: theme.radius.pill,
-                backgroundColor: theme.colors.surface.inset,
-              }}
-            >
-              <Caption color={theme.colors.content.tertiary}>Coming soon</Caption>
+        <Pressable onPress={() => router.push('/weekly-challenge')} accessibilityRole="button">
+          <Card padding="base" style={{ gap: theme.spacing.sm }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+              <CalendarClock size={20} color={theme.colors.content.secondary} />
+              <Title3 style={{ flex: 1 }}>Weekly Challenge</Title3>
             </View>
-          </View>
-          <Body color={theme.colors.content.secondary}>
-            Compete on a fresh themed quiz every week. Stay tuned.
-          </Body>
-        </Card>
+            <Body color={theme.colors.content.secondary}>
+              A fresh 10-question quiz every week, one attempt.
+            </Body>
+          </Card>
+        </Pressable>
 
-        {/* Summary stats (from /progress/stats). */}
+        <Pressable onPress={() => router.push('/practice')} accessibilityRole="button">
+          <Card padding="base" style={{ gap: theme.spacing.sm }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+              <Brain size={20} color={theme.colors.content.secondary} />
+              <Title3 style={{ flex: 1 }}>Practice</Title3>
+            </View>
+            <Body color={theme.colors.content.secondary}>
+              Pick a topic, or go back over what you missed.
+            </Body>
+          </Card>
+        </Pressable>
+
+        {/* Summary stats . */}
         <Section title="YOUR CHALLENGE STATS">
           {stats.isLoading ? (
             <Skeleton width="100%" height={72} borderRadius={theme.radius.card} />

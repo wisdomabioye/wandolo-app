@@ -4,13 +4,12 @@
 // Drizzle uses these via `.$type<...>()` for write-side typing; Zod schemas
 // in B-08 enforce them at the API boundary.
 
-import type { FactCategory } from '../enums/fact-category';
 
 export interface CountryFact {
   id: string;
   title: string;
   content: string;
-  category: FactCategory;
+  topic: string;
   /** Optional illustrative image — kept in lockstep with CountryFactSchema. */
   imageUrl?: string;
 }

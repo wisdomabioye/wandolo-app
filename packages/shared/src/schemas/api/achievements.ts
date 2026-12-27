@@ -3,10 +3,6 @@
 import { z } from 'zod';
 import { AchievementSchema } from '../entities/achievement';
 
-export const ACHIEVEMENTS_PATHS = {
-  list: '/achievements',
-} as const;
-
 export const AchievementWithStatusSchema = AchievementSchema.extend({
   unlocked: z.boolean(),
   unlockedAt: z.date().nullable(),

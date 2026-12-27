@@ -1,28 +1,51 @@
-// Challenge session hooks. Per H-01 + H-02 backend contracts.
+// Challenge session hooks. Per H-01 + H-02.
 //
-// `useStartChallenge` is a mutation (not a query) because the server returns
-// fresh, anti-cheat-tracked questions on every call — we must NOT cache it.
-// `useSubmitChallenge` POSTs the collected answers and seeds the result into
-// the React Query cache so the review screen can read it back without re-network.
+// `useStartChallenge` is a mutation (not a query) because every call picks a
+// fresh set of questions — it must NOT be cached. `useSubmitChallenge` scores
+// the answers and keeps the result in the React Query cache for the review screen.
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type {
-  ChallengeResponse,
-  ChallengeSubmitRequest,
-  ChallengeSubmitResponse,
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  countryLevels,
+  countryMastery,
+  findSession,
+  startChallenge,
+  submitChallenge,
+  type ChallengeLevel,
+  type ChallengeResponse,
+  type ChallengeSubmitRequest,
+  type ChallengeSubmitResponse,
 } from '@wandolo/shared';
-import { getChallenge, submitChallenge } from '../../api/challenge';
-import { readToken } from '../../auth/token';
+import { getCatalog } from '../../content/catalog';
+import { readProgress, useProgressStore } from '../../progress/store';
 import { useToastStore } from '../../stores/toast';
 import { queryKeys } from '../keys';
 
-export function useStartChallenge() {
-  return useMutation<ChallengeResponse, Error, { countryRef: string }>({
-    mutationFn: async ({ countryRef }) => {
-      const token = await readToken();
-      if (!token) throw new Error('Not authenticated');
-      return getChallenge(token, countryRef);
+/** What the intro screen shows before a session starts. */
+export function useSessionInfo(ref: string) {
+  return useQuery({
+    queryKey: queryKeys.challenge.session(ref),
+    queryFn: () => {
+      const catalog = getCatalog();
+      const state = readProgress();
+      const session = findSession(catalog, ref);
+      if (session.kind !== 'country') {
+        const title = session.kind === 'review' ? 'Review' : `${session.title} practice`;
+        return { title, levels: [], mastery: null };
+      }
+      return {
+        title: session.country.name,
+        levels: countryLevels(catalog, state, ref),
+        mastery: countryMastery(catalog, state, session.country.id),
+      };
     },
+  });
+}
+
+export function useStartChallenge() {
+  return useMutation<ChallengeResponse, Error, { countryRef: string; level: ChallengeLevel }>({
+    mutationFn: async ({ countryRef, level }) =>
+      startChallenge(getCatalog(), readProgress(), countryRef, { level }),
   });
 }
 
@@ -32,20 +55,14 @@ export function useSubmitChallenge() {
   return useMutation<
     ChallengeSubmitResponse,
     Error,
-    { countryRef: string; body: ChallengeSubmitRequest }
+    { countryRef: string; body: ChallengeSubmitRequest & { level: ChallengeLevel } }
   >({
-    mutationFn: async ({ countryRef, body }) => {
-      const token = await readToken();
-      if (!token) throw new Error('Not authenticated');
-      return submitChallenge(token, countryRef, body);
-    },
+    mutationFn: async ({ countryRef, body }) =>
+      useProgressStore
+        .getState()
+        .commit(submitChallenge(getCatalog(), readProgress(), countryRef, body, new Date())),
     onSuccess: (data, variables) => {
       qc.setQueryData(queryKeys.challenge.submission(variables.countryRef), data);
-      void qc.invalidateQueries({ queryKey: queryKeys.progress.stats() });
-      void qc.invalidateQueries({ queryKey: queryKeys.progress.challengeResults() });
-      void qc.invalidateQueries({ queryKey: queryKeys.auth.me() });
-      void qc.invalidateQueries({ queryKey: queryKeys.countries.detailPrefix() });
-      void qc.invalidateQueries({ queryKey: queryKeys.achievements.list() });
 
       // Per H-08 spec: XP is visible on the result screen — we DON'T fire an
       // XP toast for challenge submit (would double-up). But level-up +

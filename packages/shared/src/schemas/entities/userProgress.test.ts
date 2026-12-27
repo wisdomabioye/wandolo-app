@@ -1,9 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { UserProgressSchema, NewUserProgressSchema } from './userProgress';
-import {
-  UserProgressVisitSchema,
-  NewUserProgressVisitSchema,
-} from './userProgressVisit';
 
 const validFull = {
   id: '11111111-2222-3333-4444-555555555555',
@@ -83,25 +79,5 @@ describe('NewUserProgressSchema', () => {
         journalNote: 'x'.repeat(101),
       }),
     ).toThrow();
-  });
-});
-
-describe('UserProgressVisitSchema', () => {
-  it('parses a valid row', () => {
-    expect(() =>
-      UserProgressVisitSchema.parse({
-        id: '11111111-2222-3333-4444-555555555555',
-        userProgressId: '22222222-2222-3333-4444-555555555555',
-        visitedAt: new Date(),
-      }),
-    ).not.toThrow();
-  });
-
-  it('insert: accepts visit with just userProgressId', () => {
-    expect(() =>
-      NewUserProgressVisitSchema.parse({
-        userProgressId: '11111111-2222-3333-4444-555555555555',
-      }),
-    ).not.toThrow();
   });
 });

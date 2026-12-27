@@ -6,7 +6,6 @@ import type {
   Currency,
   Landmark,
 } from './country';
-import type { FactCategory } from '../enums/fact-category';
 
 // These are pure structural-typing tests — they fail at compile time, not
 // at runtime, so the bodies are minimal. The point is to lock down the
@@ -14,9 +13,6 @@ import type { FactCategory } from '../enums/fact-category';
 // in `pnpm check-types`.
 
 describe('country types', () => {
-  it('CountryFact.category narrows to FactCategory', () => {
-    expectTypeOf<CountryFact['category']>().toEqualTypeOf<FactCategory>();
-  });
 
   it('CountryFact.id/title/content are strings', () => {
     expectTypeOf<CountryFact['id']>().toBeString();
@@ -60,7 +56,7 @@ describe('country types', () => {
       id: '1',
       title: 'Volcanoes',
       content: 'Many',
-      category: 'geography',
+      topic: 'geography',
     };
     const culture: CultureInfo = {
       cuisine: [],

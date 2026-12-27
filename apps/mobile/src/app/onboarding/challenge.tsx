@@ -33,7 +33,7 @@ export default function OnboardingChallengeScreen() {
           </Body>
         </View>
         <View style={{ gap: theme.spacing.lg, alignItems: 'center' }}>
-          <Button label="Continue" block onPress={() => router.push('/onboarding/signin')} />
+          <Button label="Continue" block onPress={() => router.push('/onboarding/start')} />
           <PagerDots count={ONBOARDING_PAGER_COUNT} activeIndex={2} />
         </View>
       </View>

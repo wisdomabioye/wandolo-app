@@ -11,11 +11,6 @@ import {
   UNANSWERED_ANSWER,
 } from './challenge';
 
-export const WEEKLY_CHALLENGE_PATHS = {
-  current: '/weekly-challenge',
-  submit: '/weekly-challenge/submit',
-} as const;
-
 /** Target set size — the deterministic picker serves up to this many ACTIVE
  *  questions. If the bank holds fewer, the week degrades to what's available and
  *  the counts below reflect the actual served size (hence ranges, not literals). */
@@ -34,6 +29,8 @@ export type WeeklyChallengeResult = z.infer<typeof WeeklyChallengeResultSchema>;
 
 export const WeeklyChallengeResponseSchema = z.object({
   weekId: z.string(),
+  /** This week's theme. */
+  title: z.string(),
   questions: z
     .array(ChallengeQuestionPublicSchema)
     .min(1)

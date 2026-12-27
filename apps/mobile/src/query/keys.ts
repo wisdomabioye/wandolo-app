@@ -5,27 +5,21 @@
 // its keys — consumers use it for `invalidateQueries` so a refactor of the
 // key shape stays a single-file change.
 
-import { normalizeContinents, type CountriesListQuery, type LeaderboardScope } from '@wandolo/shared';
+import { normalizeContinents, type CountriesListQuery } from '@wandolo/shared';
 
 const COUNTRIES_LIST_PREFIX = ['countries', 'list'] as const;
 const COUNTRIES_DETAIL_PREFIX = ['countries', 'detail'] as const;
-const AUTH_ME_KEY = ['auth', 'me'] as const;
 const DAILY_TODAY_KEY = ['daily', 'today'] as const;
 const PROGRESS_STATS_KEY = ['progress', 'stats'] as const;
 const CHALLENGE_RESULTS_KEY = ['progress', 'challenge-results'] as const;
 const CHALLENGE_PREFIX = ['challenge'] as const;
 const JOURNAL_LIST_PREFIX = ['progress', 'journal', 'list'] as const;
-const LEADERBOARD_PREFIX = ['leaderboard'] as const;
-const LEAGUE_ME_KEY = ['leagues', 'me'] as const;
-const FRIENDS_KEY = ['friends'] as const;
 const WEEKLY_CHALLENGE_KEY = ['weekly-challenge'] as const;
 const PATHS_PREFIX = ['paths'] as const;
+const PRACTICE_KEY = ['practice'] as const;
 const ACHIEVEMENTS_LIST_KEY = ['achievements', 'list'] as const;
 
 export const queryKeys = {
-  auth: {
-    me: () => AUTH_ME_KEY,
-  },
   daily: {
     today: () => DAILY_TODAY_KEY,
   },
@@ -38,22 +32,15 @@ export const queryKeys = {
     visitedCodes: () => [...JOURNAL_LIST_PREFIX, 'codes'] as const,
     challengeResults: () => CHALLENGE_RESULTS_KEY,
   },
+  practice: {
+    overview: () => PRACTICE_KEY,
+  },
   challenge: {
     prefix: () => CHALLENGE_PREFIX,
+    session: (ref: string) => [...CHALLENGE_PREFIX, 'session', ref] as const,
     /** Active session for a single country — used by the result screen so the
      *  review route can read it back from the cache. */
     submission: (countryRef: string) => [...CHALLENGE_PREFIX, 'submission', countryRef] as const,
-  },
-  leaderboard: {
-    prefix: () => LEADERBOARD_PREFIX,
-    list: (scope: LeaderboardScope, limit = 20) =>
-      [...LEADERBOARD_PREFIX, scope, limit] as const,
-  },
-  leagues: {
-    me: () => LEAGUE_ME_KEY,
-  },
-  friends: {
-    all: () => FRIENDS_KEY,
   },
   weeklyChallenge: {
     current: () => WEEKLY_CHALLENGE_KEY,

@@ -6,12 +6,6 @@ import { CountrySchema } from '../entities/country';
 import { UserProgressSchema } from '../entities/userProgress';
 import { PaginatedListSchema, PaginationQuerySchema } from './pagination';
 
-export const COUNTRIES_PATHS = {
-  list: '/countries',
-  /** Fastify route — :id is a uuid OR an ISO code; route handler resolves both. */
-  detail: '/countries/:id',
-} as const;
-
 // ─── GET /countries (F-02) ─────────────────────────────────────────────────
 
 export const CountriesListQuerySchema = PaginationQuerySchema.extend({

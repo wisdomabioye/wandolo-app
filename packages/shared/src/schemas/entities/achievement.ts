@@ -1,7 +1,3 @@
-// Achievement Zod schemas — mirrors services/api/src/db/schema/achievements.ts.
-// `AchievementCriteriaSchema` is the discriminated-union counterpart of the
-// `AchievementCriteria` type in @wandolo/shared/types/achievement.ts.
-
 import { z } from 'zod';
 import { ACHIEVEMENT_CATEGORIES } from '../../enums/achievement-category';
 import { ACHIEVEMENT_TIERS } from '../../enums/achievement-tier';

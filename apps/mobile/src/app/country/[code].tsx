@@ -1,7 +1,7 @@
 // Country detail — F-09 hero + quick stats + F-10 sub-tabs.
 //
 // On first mount with a resolved country, fire POST /progress/explore once
-// per session per country (the API treats a re-visit as 0 XP — this is
+// per session per country (the engine treats a re-visit as 0 XP — this is
 // belt-and-braces).
 //
 // Viewing all 3 sub-tabs within one session triggers a second explore call
@@ -16,7 +16,6 @@ import { useUnistyles } from 'react-native-unistyles';
 import { formatNumber } from '@wandolo/shared';
 import { Heart } from 'lucide-react-native';
 import { AppImage as Image } from '@/components/app-image';
-import { ApiError } from '@/auth/api';
 import { Button } from '@/components/button';
 import { ConfirmModal } from '@/components/confirm-modal';
 import { CountryCulture } from '@/components/country-tabs/culture';
@@ -94,7 +93,7 @@ export default function CountryScreen() {
         {
           onSuccess: () => setNoteOpen(false),
           onError: (err) =>
-            setJournalError(err instanceof ApiError ? err.message : 'Could not save.'),
+            setJournalError(err instanceof Error ? err.message : 'Could not save.'),
         },
       );
     },
@@ -108,7 +107,7 @@ export default function CountryScreen() {
       {
         onSuccess: () => setNoteOpen(false),
         onError: (err) =>
-          setJournalError(err instanceof ApiError ? err.message : 'Could not save.'),
+          setJournalError(err instanceof Error ? err.message : 'Could not save.'),
       },
     );
   }, [data?.country, toggleJournal]);
@@ -120,7 +119,7 @@ export default function CountryScreen() {
       {
         onSuccess: () => setRemoveOpen(false),
         onError: (err) =>
-          setJournalError(err instanceof ApiError ? err.message : 'Could not remove.'),
+          setJournalError(err instanceof Error ? err.message : 'Could not remove.'),
       },
     );
   }, [data?.country, toggleJournal]);
@@ -194,7 +193,7 @@ export default function CountryScreen() {
       <SafeAreaView style={{ flex: 1 }}>
         <Stack.Screen options={{ headerShown: true, title: 'Error' }} />
         <ErrorState
-          {...ERROR_STATE_PRESETS.networkError}
+          {...ERROR_STATE_PRESETS.loadFailed}
           action={{ label: 'Retry', onPress: () => void refetch() }}
         />
       </SafeAreaView>

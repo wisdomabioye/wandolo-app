@@ -7,13 +7,14 @@
 // Falls back to an error state if the user landed here without a recent
 // submission (e.g., deep link, app restart).
 
+import { isPracticeSession } from '@wandolo/shared';
 import { Redirect, Stack, router, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import { Image } from 'expo-image';
-import { AnswerCard, type AnswerCardState } from '@/components/answer-card';
+import { QuestionOptions } from '@/components/question-options';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Body, Caption, Title1, Title2 } from '@/components/typography';
@@ -21,7 +22,7 @@ import {
   clearChallengeResultFromCache,
   readChallengeResultFromCache,
 } from '@/query/hooks/useChallengeSession';
-import { useChallengeStore } from '@/stores/challenge';
+import { useChallengeStore, UNANSWERED } from '@/stores/challenge';
 
 export default function ChallengeReviewScreen() {
   const { theme } = useUnistyles();
@@ -32,15 +33,16 @@ export default function ChallengeReviewScreen() {
   const questions = useChallengeStore((s) => s.questions);
   const answers = useChallengeStore((s) => s.answers);
   const clear = useChallengeStore((s) => s.clear);
+  const home = isPracticeSession(code) ? '/(tabs)/challenge' : (`/country/${code}` as const);
 
   // Cleared after "Done", or a stale back-navigation / deep link. Redirect to
   // the country profile (replace) instead of dead-ending — keeps the review off
   // the back stack once the session is over.
   if (!result || questions.length === 0) {
-    return <Redirect href={code ? `/country/${code}` : '/(tabs)/challenge'} />;
+    return <Redirect href={code ? home : '/(tabs)/challenge'} />;
   }
 
-  // Map questionId → server result for O(1) lookups while we walk the
+  // Map questionId → scored result for O(1) lookups while we walk the
   // local `questions` array in display order.
   const resultById = new Map(result.results.map((r) => [r.questionId, r]));
 
@@ -48,13 +50,13 @@ export default function ChallengeReviewScreen() {
   // questions is stale (a different challenge) — it would render an empty review
   // (every row nulls out) leaving just the Done button. Redirect instead.
   if (!questions.some((q) => resultById.has(q.id))) {
-    return <Redirect href={code ? `/country/${code}` : '/(tabs)/challenge'} />;
+    return <Redirect href={code ? home : '/(tabs)/challenge'} />;
   }
 
   function finish(): void {
     clear();
     clearChallengeResultFromCache(qc, code);
-    router.replace(`/country/${code}`);
+    router.replace(home);
   }
 
   return (
@@ -80,35 +82,13 @@ export default function ChallengeReviewScreen() {
                   accessibilityIgnoresInvertColors
                 />
               ) : null}
-              {q.type === 'flag_match' ? (
-                // Options are flag image URLs — render them as flag cards (a
-                // 2-col grid, like the question screen), not raw URL text.
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
-                  {q.options.map((opt, j) => (
-                    <View key={`${q.id}-${j}`} style={{ width: '48%' }}>
-                      <AnswerCard
-                        variant="image"
-                        label={opt}
-                        imageUrl={opt}
-                        state={stateFor(j, userAnswer, correctness.correctAnswer)}
-                        disabled
-                      />
-                    </View>
-                  ))}
-                </View>
-              ) : (
-                <View style={{ gap: theme.spacing.sm }}>
-                  {q.options.map((opt, j) => (
-                    <AnswerCard
-                      key={`${q.id}-${j}`}
-                      variant="text"
-                      label={opt}
-                      state={stateFor(j, userAnswer, correctness.correctAnswer)}
-                      disabled
-                    />
-                  ))}
-                </View>
-              )}
+              <QuestionOptions
+                question={q}
+                selectedAnswer={userAnswer ?? UNANSWERED}
+                correctAnswer={correctness.correctAnswer}
+                locked
+                onSelect={() => {}}
+              />
               {q.explanation ? (
                 <View style={{ gap: theme.spacing.xs }}>
                   <Title2>Why?</Title2>
@@ -122,16 +102,4 @@ export default function ChallengeReviewScreen() {
       </ScrollView>
     </SafeAreaView>
   );
-}
-
-/** Review highlight for one option: the right answer is always 'correct'; the
- *  user's wrong pick is 'incorrect'; everything else is neutral. */
-function stateFor(
-  optionIndex: number,
-  userAnswer: number | undefined,
-  correctAnswer: number,
-): AnswerCardState {
-  if (optionIndex === correctAnswer) return 'correct';
-  if (optionIndex === userAnswer) return 'incorrect';
-  return 'default';
 }

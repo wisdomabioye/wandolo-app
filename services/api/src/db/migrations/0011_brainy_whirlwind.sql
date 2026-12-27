@@ -1,2 +1,0 @@
-ALTER TABLE "achievements" DROP CONSTRAINT "achievements_criteria_type_chk";--> statement-breakpoint
-ALTER TABLE "achievements" ADD CONSTRAINT "achievements_criteria_type_chk" CHECK ("achievements"."criteria"->>'type' IN ('countries_explored', 'challenges_completed', 'perfect_scores', 'streak_days', 'continents_touched', 'continent_complete', 'stars_earned', 'countries_mastered', 'custom'));

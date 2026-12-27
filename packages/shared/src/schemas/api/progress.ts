@@ -6,20 +6,11 @@ import { AchievementSchema } from '../entities/achievement';
 import { CONTINENTS } from '../../enums/continent';
 import { CountrySummarySchema } from './country-summary';
 
-export const PROGRESS_PATHS = {
-  explore: '/progress/explore',
-  stats: '/progress/stats',
-  /** POST → toggle save / note (K-01); GET → paginated saved list (K-02). */
-  journal: '/progress/journal',
-  /** GET → recent challenge-attempt feed for the Challenge tab (H-00). */
-  challengeResults: '/progress/challenge-results',
-} as const;
-
 /** Hard cap on the journal note (`07-GAM § Journal` + F-11 spec). */
 export const JOURNAL_NOTE_MAX = 100;
 
 /** Fixed size of the Challenge-tab recent-results feed (H-00). Not caller-
- *  controlled — keeps the 30s Redis cache to a single, invalidatable key. */
+ *  controlled. */
 export const RECENT_CHALLENGE_RESULTS_LIMIT = 20;
 
 // ─── POST /progress/explore ────────────────────────────────────────────────

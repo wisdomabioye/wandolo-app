@@ -4,4 +4,3 @@
 export * from './rules';
 export * from './level';
 export * from './stars';
-export * from './recompute';

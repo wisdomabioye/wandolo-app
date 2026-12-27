@@ -16,7 +16,7 @@ const SECTIONS: readonly LegalSection[] = [
   {
     id: 'your-rights',
     heading: 'Your rights',
-    body: 'You can export or delete your account data from the app at any time. Pending final privacy copy (Q-08).',
+    body: 'There are no accounts. Your progress stays on your device; you can export or erase it from your profile at any time. Pending final privacy copy (Q-08).',
   },
 ];
 

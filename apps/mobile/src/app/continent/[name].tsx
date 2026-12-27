@@ -56,7 +56,7 @@ export default function ContinentScreen() {
         </View>
       ) : isError || !data ? (
         <ErrorState
-          {...ERROR_STATE_PRESETS.networkError}
+          {...ERROR_STATE_PRESETS.loadFailed}
           action={{ label: 'Retry', onPress: () => void refetch() }}
         />
       ) : data.items.length === 0 ? (

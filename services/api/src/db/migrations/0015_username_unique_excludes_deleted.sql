@@ -1,2 +1,0 @@
-DROP INDEX "users_username_uniq";--> statement-breakpoint
-CREATE UNIQUE INDEX "users_username_uniq" ON "users" USING btree ("username") WHERE "users"."username" IS NOT NULL AND "users"."deleted_at" IS NULL;

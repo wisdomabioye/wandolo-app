@@ -1,13 +1,13 @@
 // Challenge question screen — H-04 + H-05 + H-07.
 //
-// One screen handles all 4 V1 question types via `AnswerCard`. Reads the
+// One screen handles every question type via `QuestionOptions`. Reads the
 // session from Zustand (seeded by the intro screen). Records the user's
-// pick locally; correctness is revealed on the result screen (server holds
+// pick locally; correctness is revealed on the result screen (the engine holds
 // `correctIndex`, by design).
 //
 // Inline feedback today shows ONLY the "selected" state then auto-advances
 // after a short pause. Real correct/incorrect coloring requires either a
-// per-answer server check (over-engineered for V1) or embedding correctIndex
+// per-answer check (over-engineered for V1) or embedding correctIndex
 // in the GET response (explicitly forbidden by H-01 spec). Result + review
 // screens deliver the full feedback.
 
@@ -18,7 +18,6 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import * as Haptics from 'expo-haptics';
-import { CHALLENGE_QUESTION_COUNT } from '@wandolo/shared';
 import { QuestionOptions } from '@/components/question-options';
 import { ChallengeTimer } from '@/components/challenge-timer';
 import { ErrorState } from '@/components/error-state';
@@ -102,7 +101,7 @@ export default function ChallengeQuestionScreen() {
       <SafeAreaView style={{ flex: 1 }}>
         <Stack.Screen options={{ headerShown: true, title: 'Challenge' }} />
         <ErrorState
-          {...ERROR_STATE_PRESETS.serverError}
+          {...ERROR_STATE_PRESETS.loadFailed}
           action={{ label: 'Go back', onPress: () => router.back() }}
         />
       </SafeAreaView>
@@ -130,7 +129,7 @@ export default function ChallengeQuestionScreen() {
           }}
         >
           <Caption color={theme.colors.content.tertiary}>
-            Question {index + 1} of {Math.max(total, CHALLENGE_QUESTION_COUNT)}
+            Question {index + 1} of {total}
           </Caption>
           {startedAt !== null ? (
             <View style={{ minWidth: 96 }}>

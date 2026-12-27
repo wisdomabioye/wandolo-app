@@ -1,101 +1,64 @@
-// Profile / Settings screen. Per D-14 + D-15 + F-13.
-//
-// Stats panel (I-05) at the top, theme override, account actions (edit
-// display name via PATCH /users/me, delete account via DELETE /users/me),
-// about / sign-out.
+// Profile — stats, links, progress backup and about.
 
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { Linking, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
-import { useQueryClient } from '@tanstack/react-query';
 import { BRAND } from '@wandolo/config';
-import { formatNumber } from '@wandolo/shared';
+import { emptyProgress, formatNumber, type ProgressState } from '@wandolo/shared';
 import { Card } from '@/components/card';
 import { ConfirmModal } from '@/components/confirm-modal';
-import { EditProfileModal } from '@/components/edit-profile-modal';
 import { SettingRow } from '@/components/setting-row';
 import { Skeleton } from '@/components/skeleton';
 import { StatRow } from '@/components/stat-row';
 import { Body, Caption, Title2, Overline } from '@/components/typography';
-import { signOut } from '@/auth/signOut';
-import {
-  resolveAccountMode,
-  resolveProfileSubtitle,
-} from '@/components/profile-account-mode';
-import { ApiError } from '@/auth/api';
-import {
-  useDeleteAccount,
-  useProgressStats,
-  useUpdateProfile,
-} from '@/query/hooks/useProgressStats';
-import { useAuthStore } from '@/stores/auth';
-import { useSignInPromptStore } from '@/stores/signInPrompt';
+import { useProgressStats } from '@/query/hooks/useProgressStats';
+import { pickBackup, shareBackup } from '@/progress/backup';
+import { useProgressStore } from '@/progress/store';
+import { useToastStore } from '@/stores/toast';
 import { usePullRefresh } from '@/hooks/usePullRefresh';
-import { Button } from '@/components/button';
 
 export default function ProfileScreen() {
   const { theme } = useUnistyles();
-  const qc = useQueryClient();
-  const user = useAuthStore((s) => s.user);
-  const setUser = useAuthStore((s) => s.setUser);
-  const isAnonymous = useAuthStore((s) => s.isAnonymous);
-  // Single source for which account affordances render. `none` (null user,
-  // e.g. the transient sign-out hand-off) shows neither signed-in nor anon
-  // actions and never the "Signed in" label.
-  const accountMode = resolveAccountMode(user, isAnonymous);
-
-  // Only fetch stats for authenticated users — anonymous accounts have a
-  // user row + token too, so the query still works for them.
-  const stats = useProgressStats(Boolean(user));
-  const updateProfile = useUpdateProfile();
-  const deleteAccount = useDeleteAccount();
+  const stats = useProgressStats();
+  const replaceProgress = useProgressStore((s) => s.replace);
+  const push = useToastStore((s) => s.push);
   const { refreshing, onRefresh } = usePullRefresh(stats.refetch);
 
-  const [editOpen, setEditOpen] = useState(false);
-  const [deleteOpen, setDeleteOpen] = useState(false);
-  const [editError, setEditError] = useState<string | null>(null);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
+  /** A replacement waiting for the player to confirm it. */
+  const [pending, setPending] = useState<{ kind: 'import' | 'reset'; progress: ProgressState } | null>(
+    null,
+  );
 
-  function handleSaveDisplayName(displayName: string): void {
-    setEditError(null);
-    updateProfile.mutate(
-      { displayName },
-      {
-        onSuccess: (data) => {
-          setUser(data.user, data.user.authProvider === 'anonymous');
-          setEditOpen(false);
-        },
-        onError: (err) => {
-          setEditError(err instanceof ApiError ? err.message : 'Could not save.');
-        },
-      },
-    );
+  async function handleExport(): Promise<void> {
+    try {
+      await shareBackup();
+    } catch {
+      push({ message: "Couldn't export your progress.", tone: 'info' });
+    }
   }
 
-  async function handleSignOut(): Promise<void> {
-    // signOut() re-bootstraps a fresh anonymous session; leave the account
-    // area and land on the Explore (home) tab as the new anonymous explorer.
-    await signOut();
-    router.replace('/(tabs)');
+  async function handleImport(): Promise<void> {
+    try {
+      const picked = await pickBackup();
+      if (picked.status === 'ok') setPending({ kind: 'import', progress: picked.progress });
+      if (picked.status === 'invalid') {
+        push({ message: "That file isn't a Wandolo backup.", tone: 'info' });
+      }
+    } catch {
+      push({ message: "Couldn't read that file.", tone: 'info' });
+    }
   }
 
-  function handleConfirmDelete(): void {
-    setDeleteError(null);
-    deleteAccount.mutate(undefined, {
-      onSuccess: async () => {
-        // signOut() also re-establishes a fresh anonymous session. Drop every
-        // query cached for the deleted identity, then leave for home.
-        await signOut();
-        qc.clear();
-        router.replace('/(tabs)');
-      },
-      onError: (err) => {
-        const msg = err instanceof ApiError ? err.message : 'Could not delete account.';
-        setDeleteError(msg);
-      },
+  function confirmReplace(): void {
+    if (!pending) return;
+    replaceProgress(pending.progress);
+    push({
+      message: pending.kind === 'import' ? 'Progress imported.' : 'Progress erased.',
+      tone: 'info',
     });
+    setPending(null);
   }
 
   return (
@@ -109,15 +72,8 @@ export default function ProfileScreen() {
       >
         <View style={{ gap: theme.spacing.sm }}>
           <Title2>Profile</Title2>
-          <Body color={theme.colors.content.secondary}>
-            {resolveProfileSubtitle(user, isAnonymous)}
-          </Body>
+          <Body color={theme.colors.content.secondary}>Your journey so far.</Body>
         </View>
-
-        {/* ── Anonymous-only: Save Your Progress CTA ─────────────────────
-            User-initiated entry point for the upgrade flow. Opens the
-            global SignInPromptModal via `openPrompt` (bypasses cooldown). */}
-        {accountMode === 'anonymous' ? <SaveProgressCard /> : null}
 
         {/* ── Stats (I-05) ───────────────────────────────────────────── */}
         <Section title="JOURNEY">
@@ -201,26 +157,10 @@ export default function ProfileScreen() {
           <Card padding="none">
             <SettingRow
               kind="disclosure"
-              label="Leaderboard"
-              description="The all-time global ranking"
-              onPress={() => router.push('/leaderboard')}
+              label="Weekly challenge"
+              description="One rotating quiz a week"
+              onPress={() => router.push('/weekly-challenge')}
             />
-            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
-              <SettingRow
-                kind="disclosure"
-                label="League"
-                description="Your division this week — promote or relegate"
-                onPress={() => router.push('/leagues')}
-              />
-            </View>
-            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
-              <SettingRow
-                kind="disclosure"
-                label="Weekly challenge"
-                description="One rotating quiz a week — earn league XP"
-                onPress={() => router.push('/weekly-challenge')}
-              />
-            </View>
             <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
               <SettingRow
                 kind="disclosure"
@@ -237,59 +177,34 @@ export default function ProfileScreen() {
                 onPress={() => router.push('/achievements')}
               />
             </View>
-            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
-              <SettingRow
-                kind="disclosure"
-                label="Friends"
-                description="Add explorers by @username"
-                onPress={() => router.push('/friends')}
-              />
-            </View>
           </Card>
         </Section>
 
-        <Section title="ACCOUNT">
+        <Section title="YOUR DATA">
           <Card padding="none">
             <SettingRow
               kind="action"
-              label="Edit display name"
-              description={user?.displayName ?? 'No display name set'}
-              onPress={() => setEditOpen(true)}
+              label="Export progress"
+              description="Save a backup file of your journey"
+              onPress={() => void handleExport()}
             />
-            {/* Sign out only renders for a real (signed-in) account. Hidden
-                for anonymous users (no real session to leave; signing out
-                would just swap one anon identity for another) and for the
-                transient `none` state during the sign-out hand-off. */}
-            {accountMode === 'signed-in' ? (
-              <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
-                <SettingRow
-                  kind="action"
-                  label="Sign out"
-                  onPress={() => {
-                    void handleSignOut();
-                  }}
-                />
-              </View>
-            ) : null}
-            {/* Delete only renders for a real (signed-in) account. Hidden for
-                anonymous users — DELETE /users/me is rate-limited to anon: 0
-                by design (deleting an anon row is meaningless; uninstall does
-                the same), so showing it would surface a misleading 429 — and
-                for the transient `none` state. */}
-            {accountMode === 'signed-in' ? (
-              <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
-                <SettingRow
-                  kind="action"
-                  label="Delete account"
-                  destructive
-                  description="Erases your data. Sign in again first if prompted."
-                  onPress={() => {
-                    setDeleteError(null);
-                    setDeleteOpen(true);
-                  }}
-                />
-              </View>
-            ) : null}
+            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
+              <SettingRow
+                kind="action"
+                label="Import progress"
+                description="Restore from a backup file"
+                onPress={() => void handleImport()}
+              />
+            </View>
+            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
+              <SettingRow
+                kind="action"
+                label="Erase progress"
+                destructive
+                description="Start over on this phone"
+                onPress={() => setPending({ kind: 'reset', progress: emptyProgress() })}
+              />
+            </View>
           </Card>
         </Section>
 
@@ -299,19 +214,22 @@ export default function ProfileScreen() {
             <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
               <SettingRow
                 kind="disclosure"
+                label="Image credits"
+                onPress={() => router.push('/credits')}
+              />
+            </View>
+            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
+              <SettingRow
+                kind="disclosure"
                 label="Privacy"
-                onPress={() => {
-                  /* Web link to wandolo.com/privacy — wired with N-06. */
-                }}
+                onPress={() => void Linking.openURL(`${BRAND.siteUrl}/privacy/`)}
               />
             </View>
             <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
               <SettingRow
                 kind="disclosure"
                 label="Terms"
-                onPress={() => {
-                  /* Web link to wandolo.com/terms — wired with N-06. */
-                }}
+                onPress={() => void Linking.openURL(`${BRAND.siteUrl}/terms/`)}
               />
             </View>
           </Card>
@@ -324,34 +242,19 @@ export default function ProfileScreen() {
         </Section>
       </ScrollView>
 
-      <EditProfileModal
-        visible={editOpen}
-        initialDisplayName={user?.displayName ?? ''}
-        loading={updateProfile.isPending}
-        error={editError}
-        onSubmit={handleSaveDisplayName}
-        onCancel={() => {
-          setEditOpen(false);
-          setEditError(null);
-        }}
-      />
-
       <ConfirmModal
-        visible={deleteOpen}
-        title="Delete your account?"
+        visible={pending !== null}
+        title={pending?.kind === 'import' ? 'Replace your progress?' : 'Erase your progress?'}
         description={
-          deleteError ??
-          'This permanently erases your progress, challenges, and journal. Cannot be undone.'
+          pending?.kind === 'import'
+            ? 'The progress on this phone will be replaced by the backup. Cannot be undone.'
+            : 'This erases XP, challenges and journal from this phone. Cannot be undone.'
         }
-        confirmLabel="Delete forever"
-        cancelLabel="Keep account"
+        confirmLabel={pending?.kind === 'import' ? 'Replace' : 'Erase'}
+        cancelLabel="Cancel"
         destructive
-        loading={deleteAccount.isPending}
-        onConfirm={handleConfirmDelete}
-        onCancel={() => {
-          setDeleteOpen(false);
-          setDeleteError(null);
-        }}
+        onConfirm={confirmReplace}
+        onCancel={() => setPending(null)}
       />
     </SafeAreaView>
   );
@@ -369,24 +272,3 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-/** Persistent "Save your progress" CTA for anonymous users. Triggers the
- *  same `<SignInPromptModal>` (`stores/signInPrompt.ts`) used by ambient
- *  prompts, so copy and flow stay consistent. Uses the generic
- *  `save-progress` trigger — NOT `after-3-explorations`, whose copy claims
- *  "explored 3 countries" and is wrong for a manual tap at any count. */
-function SaveProgressCard() {
-  const { theme } = useUnistyles();
-  const openPrompt = useSignInPromptStore((s) => s.openPrompt);
-  return (
-    <Card padding="base" elevation="raised" style={{ gap: theme.spacing.sm }}>
-      <Title2>Save your progress</Title2>
-      <Body color={theme.colors.content.secondary}>
-        Sign in with Google or Apple to sync your XP, streaks, and journal
-        across devices — your current journey is preserved.
-      </Body>
-      {/* Button default `alignSelf: 'flex-start'` is exactly what we want
-          here — sits left-aligned inside the Card; no override needed. */}
-      <Button label="Sign in to save" onPress={() => openPrompt('save-progress')} />
-    </Card>
-  );
-}

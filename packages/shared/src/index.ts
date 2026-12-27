@@ -1,11 +1,10 @@
-// @wandolo/shared — types, Zod schemas, pure logic shared across
-// mobile, web, and api. No RN, no Node-only, no browser-only imports.
+// @wandolo/shared — types, Zod schemas, pure logic shared by the
+// mobile and web apps. No RN, no Node-only, no browser-only imports.
 
-export * from './analytics';
 export * from './enums';
 export * from './env';
 export * from './format';
-export * from './leagues';
 export * from './schemas';
 export * from './types';
 export * from './xp';
+export * from './game';

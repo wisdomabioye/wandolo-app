@@ -1,6 +1,4 @@
-// Entity schemas mirror Drizzle tables; API schemas land alongside route
-// stages. Drift between entity Zod schemas and Drizzle types is asserted
-// at typecheck time in services/api/src/__tests__/zod-drift.test.ts.
+// Zod schemas: the content catalog, its entries, and the shapes screens render.
 export * from './api';
-export * from './content';
 export * from './entities';
+export * from './catalog';

@@ -15,12 +15,10 @@ import { Skeleton } from '@/components/skeleton';
 import { Body, Caption, Title3 } from '@/components/typography';
 import { useAchievements } from '@/query/hooks/useAchievements';
 import { usePullRefresh } from '@/hooks/usePullRefresh';
-import { useAuthStore } from '@/stores/auth';
 
 export default function AchievementsScreen() {
   const { theme } = useUnistyles();
-  const user = useAuthStore((s) => s.user);
-  const { data, isLoading, isError, refetch } = useAchievements(Boolean(user));
+  const { data, isLoading, isError, refetch } = useAchievements();
   const { refreshing, onRefresh } = usePullRefresh(refetch);
 
   return (
@@ -34,7 +32,7 @@ export default function AchievementsScreen() {
         </View>
       ) : isError || !data ? (
         <ErrorState
-          {...ERROR_STATE_PRESETS.networkError}
+          {...ERROR_STATE_PRESETS.loadFailed}
           action={{ label: 'Retry', onPress: () => void refetch() }}
         />
       ) : data.items.length === 0 ? (

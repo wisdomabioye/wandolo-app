@@ -10,7 +10,7 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import { useQueryClient } from '@tanstack/react-query';
-import { formatNumber } from '@wandolo/shared';
+import { formatNumber, isPracticeSession } from '@wandolo/shared';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Confetti } from '@/components/confetti';
@@ -24,7 +24,6 @@ import {
   readChallengeResultFromCache,
   useSubmitChallenge,
 } from '@/query/hooks/useChallengeSession';
-import { fireOutcomeTriggers } from '@/auth/signInPromptTriggers';
 import { UNANSWERED, sessionElapsedSeconds, useChallengeStore } from '@/stores/challenge';
 
 export default function ChallengeResultScreen() {
@@ -35,7 +34,9 @@ export default function ChallengeResultScreen() {
   const questions = useChallengeStore((s) => s.questions);
   const answers = useChallengeStore((s) => s.answers);
   const startedAt = useChallengeStore((s) => s.startedAt);
+  const level = useChallengeStore((s) => s.level);
   const clear = useChallengeStore((s) => s.clear);
+  const home = isPracticeSession(code) ? '/(tabs)/challenge' : (`/country/${code}` as const);
 
   const qc = useQueryClient();
   const submit = useSubmitChallenge();
@@ -56,29 +57,22 @@ export default function ChallengeResultScreen() {
       countryRef: code,
       body: {
         timeSeconds: sessionElapsedSeconds(startedAt),
+        level,
         // Send the raw pick; an untouched/timed-out question stays UNANSWERED
-        // (-1) so the server scores it wrong instead of crediting option 0.
+        // (-1) so it scores as wrong instead of crediting option 0.
         answers: questions.map((q, i) => ({
           questionId: q.id,
           answer: answers[i] ?? UNANSWERED,
         })),
       },
     });
-  }, [code, questions, answers, startedAt, submit, result]);
-
-  // Ambient sign-in prompt — only the level signal is available from a
-  // challenge submit response (no streak field). Cooldown deduplicates if
-  // the user already saw it via the explore mutation path.
-  useEffect(() => {
-    if (!result) return;
-    fireOutcomeTriggers({ leveledUp: result.leveledUp, newLevel: result.newLevel });
-  }, [result]);
+  }, [code, level, questions, answers, startedAt, submit, result]);
 
   // No active session — the store was cleared on "Done", or this is a stale
   // back-navigation / deep link. Don't dead-end on "session expired": redirect
   // to the country profile, which (via replace) drops this screen from history.
   if (!code || questions.length === 0) {
-    return <Redirect href={code ? `/country/${code}` : '/(tabs)/challenge'} />;
+    return <Redirect href={code ? home : '/(tabs)/challenge'} />;
   }
 
   if (!result) {
@@ -87,7 +81,7 @@ export default function ChallengeResultScreen() {
         <SafeAreaView style={{ flex: 1 }}>
           <Stack.Screen options={{ headerShown: true, title: 'Result' }} />
           <ErrorState
-            {...ERROR_STATE_PRESETS.networkError}
+            {...ERROR_STATE_PRESETS.loadFailed}
             action={{
               label: 'Retry',
               onPress: () => {
@@ -155,12 +149,12 @@ export default function ChallengeResultScreen() {
             onPress={() => router.push(`/challenge/${code}/review`)}
           />
           <Button
-            label="Continue exploring"
+            label={isPracticeSession(code) ? 'Done' : 'Continue exploring'}
             variant="secondary"
             block
             onPress={() => {
               clear();
-              router.replace(`/country/${code}`);
+              router.replace(home);
             }}
           />
         </View>

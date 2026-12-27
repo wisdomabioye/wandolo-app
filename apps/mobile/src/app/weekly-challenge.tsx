@@ -17,12 +17,10 @@ import { Skeleton } from '@/components/skeleton';
 import { StarRating } from '@/components/star-rating';
 import { Body, Caption, Title2, Title3 } from '@/components/typography';
 import { useSubmitWeeklyChallenge, useWeeklyChallenge } from '@/query/hooks/useWeeklyChallenge';
-import { useAuthStore } from '@/stores/auth';
 
 export default function WeeklyChallengeScreen(): React.ReactElement {
   const { theme } = useUnistyles();
-  const user = useAuthStore((s) => s.user);
-  const { data, isLoading, isError, refetch } = useWeeklyChallenge(Boolean(user));
+  const { data, isLoading, isError, refetch } = useWeeklyChallenge();
   const submit = useSubmitWeeklyChallenge();
   const [answers, setAnswers] = useState<Record<string, number>>({});
 
@@ -55,7 +53,7 @@ export default function WeeklyChallengeScreen(): React.ReactElement {
         </View>
       ) : isError || !data ? (
         <ErrorState
-          {...ERROR_STATE_PRESETS.networkError}
+          {...ERROR_STATE_PRESETS.loadFailed}
           action={{ label: 'Retry', onPress: () => void refetch() }}
         />
       ) : data.result ? (
@@ -69,7 +67,8 @@ export default function WeeklyChallengeScreen(): React.ReactElement {
         </View>
       ) : (
         <ScrollView contentContainerStyle={{ padding: theme.spacing.base, gap: theme.spacing.base }}>
-          <Caption>10 questions · once per week · earn XP toward your league</Caption>
+          <Title2>{data.title}</Title2>
+          <Caption>{data.questions.length} questions · once per week · earn XP</Caption>
           {data.questions.map((q, idx) => (
             <Card key={q.id} style={{ gap: theme.spacing.sm }}>
               <Title3>

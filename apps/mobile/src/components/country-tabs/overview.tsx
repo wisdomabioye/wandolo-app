@@ -27,7 +27,7 @@ export function CountryOverview({ country }: CountryOverviewProps) {
           {facts.map((f) => (
             <FactCard
               key={f.id}
-              category={f.category}
+              topic={f.topic}
               title={f.title}
               content={f.content}
               imageUrl={f.imageUrl}

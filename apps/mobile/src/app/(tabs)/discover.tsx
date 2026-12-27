@@ -78,7 +78,7 @@ export default function DiscoverScreen() {
             <Skeleton width="100%" height={220} borderRadius={theme.radius.card} />
           ) : isError || !data || !data.country.heroImageUrl ? (
             <ErrorState
-              {...ERROR_STATE_PRESETS.networkError}
+              {...ERROR_STATE_PRESETS.loadFailed}
               action={{ label: 'Retry', onPress: () => void refetch() }}
             />
           ) : (

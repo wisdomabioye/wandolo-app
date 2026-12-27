@@ -1,0 +1,66 @@
+# Actions → Release → Run workflow. Pushes never start it.
+#
+# It raises the version, bundles the published content, tests exactly that,
+# commits and tags it on main, then builds the commit on EAS.
+#
+# Needs the repository secret EXPO_TOKEN (an Expo access token).
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Platform to build
+        type: choice
+        options: [all, android, ios]
+        default: all
+      submit:
+        description: Also send the build to the store
+        type: boolean
+        default: false
+
+concurrency:
+  group: release
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: verify · tag · build on EAS
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Raise the version
+        run: echo "VERSION=$(node apps/mobile/scripts/bump-version.mjs)" >> "$GITHUB_ENV"
+      - name: Bundle the published content
+        run: |
+          pnpm --filter @wandolo/mobile content:snapshot
+          pnpm --filter @wandolo/shared check:content ../../apps/mobile/assets/content/catalog.json
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      # Fails, before anything is built, if main moved while this ran.
+      - name: Commit and tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/mobile/package.json apps/mobile/assets/content/catalog.json
+          git commit -m "chore: release $VERSION"
+          git tag "v$VERSION"
+          git push --atomic origin HEAD:main "v$VERSION"
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      # Returns once the build is queued; follow it on expo.dev.
+      - run: eas build --platform ${{ inputs.platform }} --profile production --non-interactive --no-wait ${{ inputs.submit && '--auto-submit' || '' }}
+        working-directory: apps/mobile

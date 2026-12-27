@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   CountrySchema,
-  NewCountrySchema,
   CountryFactSchema,
   CultureInfoSchema,
   CurrencySchema,
@@ -23,7 +22,7 @@ const validFull = {
   heroImageUrl: 'https://cdn.example/jp-hero.jpg',
   mapImageUrl: 'https://cdn.example/jp-map.svg',
   facts: [
-    { id: 'f1', title: 'Volcanoes', content: 'Many.', category: 'geography' as const },
+    { id: 'f1', title: 'Volcanoes', content: 'Many.', topic: 'geography' },
   ],
   culture: {
     cuisine: ['sushi'],
@@ -79,30 +78,6 @@ describe('CountrySchema', () => {
   });
 });
 
-describe('NewCountrySchema', () => {
-  it('accepts minimal insert (omits defaults)', () => {
-    expect(() =>
-      NewCountrySchema.parse({
-        code: 'NG',
-        code3: 'NGA',
-        name: 'Nigeria',
-        continent: 'Africa',
-      }),
-    ).not.toThrow();
-  });
-
-  it('still requires the regex on code/code3', () => {
-    expect(() =>
-      NewCountrySchema.parse({
-        code: 'nigeria',
-        code3: 'NGA',
-        name: 'Nigeria',
-        continent: 'Africa',
-      }),
-    ).toThrow();
-  });
-});
-
 describe('CountryFactSchema', () => {
   it('parses a valid fact', () => {
     expect(() =>
@@ -110,18 +85,18 @@ describe('CountryFactSchema', () => {
         id: 'f1',
         title: 't',
         content: 'c',
-        category: 'history',
+        topic: 'history',
       }),
     ).not.toThrow();
   });
 
-  it('rejects unknown category', () => {
+  it('rejects a topic that is not a slug string', () => {
     expect(() =>
       CountryFactSchema.parse({
         id: 'f1',
         title: 't',
         content: 'c',
-        category: 'made-up',
+        topic: 42,
       }),
     ).toThrow();
   });
@@ -131,7 +106,7 @@ describe('CountryFactSchema', () => {
       id: 'f1',
       title: 't',
       content: 'c',
-      category: 'history',
+      topic: 'history',
     });
     expect(parsed.imageUrl).toBeUndefined();
   });
@@ -141,7 +116,7 @@ describe('CountryFactSchema', () => {
       id: 'f1',
       title: 't',
       content: 'c',
-      category: 'history',
+      topic: 'history',
       imageUrl: 'https://cdn.wandolo.com/countries/ng/fact-benin-bronzes.jpg',
     });
     expect(parsed.imageUrl).toBe('https://cdn.wandolo.com/countries/ng/fact-benin-bronzes.jpg');

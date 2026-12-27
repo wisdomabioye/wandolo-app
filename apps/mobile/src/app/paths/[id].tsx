@@ -60,7 +60,7 @@ export default function PathDetailScreen() {
       <SafeAreaView style={{ flex: 1 }}>
         <Stack.Screen options={{ headerShown: true, title: 'Path' }} />
         <ErrorState
-          {...ERROR_STATE_PRESETS.networkError}
+          {...ERROR_STATE_PRESETS.loadFailed}
           action={{ label: 'Retry', onPress: () => void refetch() }}
         />
       </SafeAreaView>

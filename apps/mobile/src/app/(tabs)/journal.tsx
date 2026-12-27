@@ -16,17 +16,11 @@ import { Skeleton } from '@/components/skeleton';
 import { Body, Caption, Title2 } from '@/components/typography';
 import { queryKeys } from '@/query/keys';
 import { useJournalList } from '@/query/hooks/useJournal';
-import { useAuthStore } from '@/stores/auth';
 
 export default function JournalScreen() {
   const { theme } = useUnistyles();
   const qc = useQueryClient();
-  const user = useAuthStore((s) => s.user);
-  const { data, isLoading, isError, refetch, isRefetching } = useJournalList(
-    1,
-    50,
-    Boolean(user),
-  );
+  const { data, isLoading, isError, refetch, isRefetching } = useJournalList();
 
   return (
     <SafeAreaView
@@ -42,7 +36,7 @@ export default function JournalScreen() {
         </View>
       ) : isError || !data ? (
         <ErrorState
-          {...ERROR_STATE_PRESETS.networkError}
+          {...ERROR_STATE_PRESETS.loadFailed}
           action={{ label: 'Retry', onPress: () => void refetch() }}
         />
       ) : data.items.length === 0 ? (

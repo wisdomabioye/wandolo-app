@@ -12,12 +12,10 @@ import { Caption } from '@/components/typography';
 import { WorldMap } from '@/components/world-map';
 import { loadWorldFeatures } from '@/lib/world-features';
 import { useVisitedCountryCodes } from '@/query/hooks/useJournal';
-import { useAuthStore } from '@/stores/auth';
 
 export default function JournalMapScreen(): React.ReactElement {
   const { theme } = useUnistyles();
-  const user = useAuthStore((s) => s.user);
-  const { data: visitedCodes = [] } = useVisitedCountryCodes(Boolean(user));
+  const { data: visitedCodes = [] } = useVisitedCountryCodes();
 
   const features = useMemo(() => loadWorldFeatures(), []);
   // Only visited countries are revisitable; tapping anything else is a no-op

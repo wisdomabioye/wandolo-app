@@ -137,7 +137,7 @@ export default function SearchScreen() {
         </View>
       ) : isError ? (
         <ErrorState
-          {...ERROR_STATE_PRESETS.networkError}
+          {...ERROR_STATE_PRESETS.loadFailed}
           action={{ label: 'Retry', onPress: () => void refetch() }}
         />
       ) : !data || data.items.length === 0 ? (

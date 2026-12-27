@@ -9,6 +9,7 @@ function fakeQuestion(i: number): ChallengeQuestionPublic {
     slug: `q-${i}`,
     type: 'multiple_choice',
     difficulty: 1,
+    topic: 'geography',
     question: `Q${i}?`,
     options: ['a', 'b', 'c', 'd'],
     imageUrl: null,

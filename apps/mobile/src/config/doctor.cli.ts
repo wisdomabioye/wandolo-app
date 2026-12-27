@@ -1,4 +1,4 @@
-// `pnpm doctor:env` — see services/api/src/config/doctor.cli.ts for the
+// `pnpm doctor:env` — checks `.env` against the schema.
 // pattern. Same diff, mobile-scoped. Self-contained tsx script (no shared
 // CLI helper in mobile workspace).
 

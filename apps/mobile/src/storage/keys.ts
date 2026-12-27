@@ -10,35 +10,26 @@
 
 export const MMKV_INSTANCE_ID = 'wandolo-mmkv';
 
-/** SecureStore keys (encrypted, never persisted in MMKV per Q-03).
- *  Values must match `/^[A-Za-z0-9._-]+$/` — SecureStore rejects other chars. */
+/** SecureStore keys. Values must match `/^[A-Za-z0-9._-]+$/`. */
 export const SECURE_KEYS = {
   /** AES-256 encryption key for MMKV. Generated once on first launch. */
   mmkvEncryption: 'secure.mmkv-encryption-key',
-  /** Wandolo JWT — populated by C-05 once `/auth/anonymous` returns a token. */
-  authToken: 'secure.auth-token',
-  /** Stable per-install device id used as the anonymous `authProviderUid`. */
-  anonymousDeviceId: 'secure.anonymous-device-id',
 } as const;
 
 /** MMKV keys (encrypted via SECURE_KEYS.mmkvEncryption). */
 export const MMKV_KEYS = {
-  /** Cached `user` object from `/auth/me`. */
-  authUser: 'auth:user',
-  /** Boolean: is the current session anonymous? */
-  authIsAnonymous: 'auth:is-anonymous',
+  /** The player's progress (`ProgressState`). The only user data there is. */
+  progress: 'player:progress',
+  /** A progress blob that failed to parse, kept rather than overwritten. */
+  progressUnreadable: 'player:progress-unreadable',
+  /** Latest downloaded content catalog. */
+  catalog: 'content:catalog',
+  /** `contentVersion` of the bundled snapshot when `catalog` was saved. */
+  catalogBase: 'content:catalog-base',
   /** Boolean: has the user completed the welcome / 4-screen onboarding? */
   onboardingComplete: 'ui:onboarding-complete',
   /** Last app version the user saw (for changelog/what's-new dialogs). */
   lastSeenVersion: 'ui:last-seen-version',
-  /** React Query cache (persisted via @tanstack/query-sync-storage-persister). */
-  queryCache: 'cache:react-query',
-  /** Per-trigger sign-in prompt dismissal record (D-10). JSON-encoded. */
-  signInPromptDismissals: 'auth:signin-prompt-dismissals',
-  /** Permission ask history (D-16). JSON-encoded record by permission kind. */
-  permissionAskHistory: 'perm:ask-history',
-  /** Cold-start session counter (D-16). Drives the ATT-after-3-sessions trigger. */
-  sessionCount: 'session:launch-count',
   /** Recently viewed countries (F-07/F-09). JSON-encoded RecentCountry[]. */
   recentCountries: 'explore:recent-countries',
   /** Recent search queries (F-08). JSON-encoded string[]. */

@@ -1,5 +1,5 @@
 // Brand constants for Wandolo. Single source of truth — all consumers
-// (mobile / api / web / admin) MUST import from `@wandolo/config/brand`
+// (mobile / web) MUST import from `@wandolo/config/brand`
 // instead of hardcoding any of these strings.
 //
 // Adding a new brand-level static value? Add it here, not inline at the
@@ -15,18 +15,8 @@ export const BRAND = {
   /** Apex web domain. The `apps/web` marketing + legal pages live here. */
   webDomain: 'wandolo.com',
 
-  /**
-   * Public API host — for marketing copy, OpenAPI docs, share text.
-   *
-   * **NOT the runtime API base URL.** Mobile reads `EXPO_PUBLIC_API_URL`
-   * (env-switched dev/staging/prod) for actual HTTP calls. Use this
-   * constant only where the production-public domain string is what you
-   * want to *display*.
-   */
-  apiDomain: 'api.wandolo.com',
-
-  /** Admin UI host. Per session-3 directive, admin lives in `apps/admin`, not under `apps/web`. */
-  adminDomain: 'admin.wandolo.com',
+  /** Where the web pages are published until the domain is bought. */
+  siteUrl: 'https://wisdomabioye.github.io/wandolo-app',
 
   /** Support inbox. Used in legal pages, error toasts, store listings. */
   supportEmail: 'support@wandolo.com',
@@ -60,12 +50,6 @@ export function url(domain: string): string {
 export function webUrl(path = ''): string {
   const trimmed = path.startsWith('/') ? path : `/${path}`;
   return `${url(BRAND.webDomain)}${path === '' ? '' : trimmed}`;
-}
-
-/** Build an API URL for a path. */
-export function apiUrl(path = ''): string {
-  const trimmed = path.startsWith('/') ? path : `/${path}`;
-  return `${url(BRAND.apiDomain)}${path === '' ? '' : trimmed}`;
 }
 
 /** Build a deep link, e.g. `deepLink('share/country/NG')` → `wandolo://share/country/NG`. */

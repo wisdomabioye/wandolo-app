@@ -1,7 +1,3 @@
-// UserProgress Zod schemas — mirrors services/api/src/db/schema/userProgress.ts.
-// Stricter than DB on `journalNote` (100-char cap is Zod-owned per B.md §B-04
-// — DB doesn't CHECK it because it's a tunable product parameter).
-
 import { z } from 'zod';
 
 export const UserProgressSchema = z.object({

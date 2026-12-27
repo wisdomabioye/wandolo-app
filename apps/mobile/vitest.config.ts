@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 
 // Mobile unit tests. RN-specific modules (`react-native-mmkv`,
@@ -6,6 +7,13 @@ import { defineConfig } from 'vitest/config';
 // Tests pass their own DI stubs when they need to assert behavior.
 
 export default defineConfig({
+  resolve: {
+    // Mirrors the `paths` in tsconfig.json.
+    alias: {
+      '@/assets': path.resolve(__dirname, 'assets'),
+      '@': path.resolve(__dirname, 'src'),
+    },
+  },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],

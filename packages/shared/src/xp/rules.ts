@@ -17,6 +17,8 @@ export const XP_RULES = {
   streakBonus: { days3: 2, days7: 5, days30: 10 } as const,
   /** First-time save to journal. */
   saveToJournal: 3,
+  /** Per question answered right in topic practice or review, once it is due. */
+  practiceCorrect: 2,
   /** One-time path completion bonus. */
   completeLearningPath: 100,
 } as const;

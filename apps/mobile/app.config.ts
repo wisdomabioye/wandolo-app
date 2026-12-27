@@ -9,6 +9,7 @@
 // Reference: https://docs.expo.dev/versions/v55.0.0/config/app/
 
 import type { ExpoConfig, ConfigContext } from 'expo/config';
+import { version } from './package.json';
 
 // Synced from packages/config/src/brand.ts — DO NOT edit independently.
 const BRAND_LOCAL = {
@@ -24,7 +25,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: BRAND_LOCAL.appName,
   slug: 'wandolo',
-  version: '1.0.0',
+  // Raised by the release workflow.
+  version,
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: BRAND_LOCAL.deepLinkScheme,
@@ -62,7 +64,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     'react-native-edge-to-edge',
     'expo-secure-store',
-    '@react-native-google-signin/google-signin',
   ],
   experiments: {
     typedRoutes: true,

@@ -1,2 +1,0 @@
-ALTER TABLE "countries" DROP CONSTRAINT "countries_continent_chk";--> statement-breakpoint
-ALTER TABLE "countries" ADD CONSTRAINT "countries_continent_chk" CHECK ("countries"."continent" IN ('Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania', 'Antarctica'));

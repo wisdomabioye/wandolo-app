@@ -5,11 +5,6 @@ import { CONTINENTS } from '../../enums/continent';
 import { LearningPathSchema } from '../entities/learningPath';
 import { MAX_STARS } from '../../xp/stars';
 
-export const PATHS_PATHS = {
-  list: '/paths',
-  detail: '/paths/:id',
-} as const;
-
 export const PathWithProgressSchema = LearningPathSchema.extend({
   /** 0..100 — share of `countryIds[]` the user has marked completed. */
   progress: z.number().int().min(0).max(100),

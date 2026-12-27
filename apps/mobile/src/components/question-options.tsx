@@ -1,20 +1,21 @@
-// Shared challenge-question option renderer. Handles the two layouts —
-// `flag_match` → 2-col image grid; everything else → stacked text cards — via
-// the `AnswerCard` primitive. Used by BOTH the country challenge and the weekly
-// challenge so the per-type rendering lives in one place.
+// The answer area for every question type: a flag grid, an ordering list, the
+// world map, or stacked text cards. Used by the challenge, review and weekly
+// screens so the per-type rendering lives in one place.
 
 import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 import type { ChallengeQuestionPublic } from '@wandolo/shared';
 import { AnswerCard, type AnswerCardState } from './answer-card';
+import { MapOptions } from './map-options';
+import { OrderOptions } from './order-options';
 
 export interface QuestionOptionsProps {
   question: Pick<ChallengeQuestionPublic, 'id' | 'type' | 'options'>;
   selectedAnswer: number;
   locked?: boolean;
   onSelect: (chosen: number) => void;
-  /** Optional per-option state override (e.g. revealing correct/incorrect). */
-  stateFor?: (index: number) => AnswerCardState;
+  /** Set on the review screen to reveal what was right. */
+  correctAnswer?: number;
 }
 
 export function QuestionOptions({
@@ -22,11 +23,20 @@ export function QuestionOptions({
   selectedAnswer,
   locked = false,
   onSelect,
-  stateFor,
+  correctAnswer,
 }: QuestionOptionsProps): React.ReactElement {
   const { theme } = useUnistyles();
-  const state = (i: number): AnswerCardState =>
-    stateFor ? stateFor(i) : selectedAnswer === i ? 'selected' : 'default';
+  const state = (i: number): AnswerCardState => {
+    if (correctAnswer === undefined) return selectedAnswer === i ? 'selected' : 'default';
+    if (i === correctAnswer) return 'correct';
+    return i === selectedAnswer ? 'incorrect' : 'default';
+  };
+  const answerProps = { selectedAnswer, locked, correctAnswer, onSelect };
+
+  if (question.type === 'map_tap') return <MapOptions {...answerProps} />;
+  if (question.type === 'put_in_order') {
+    return <OrderOptions key={question.id} options={question.options} {...answerProps} />;
+  }
 
   if (question.type === 'flag_match') {
     return (

@@ -13,11 +13,6 @@ const SECTIONS: readonly LegalSection[] = [
     heading: 'Use of the service',
     body: 'Pending final terms copy (Q-09).',
   },
-  {
-    id: 'subscriptions',
-    heading: 'Subscriptions',
-    body: 'Pending final terms copy (Q-09).',
-  },
 ];
 
 export function Terms() {

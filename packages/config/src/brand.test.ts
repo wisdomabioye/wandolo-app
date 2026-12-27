@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BRAND, apiUrl, deepLink, url, webUrl } from './brand';
+import { BRAND, deepLink, url, webUrl } from './brand';
 
 describe('BRAND constants', () => {
   it('has every required field as a non-empty string', () => {
@@ -7,8 +7,7 @@ describe('BRAND constants', () => {
       'appName',
       'appId',
       'webDomain',
-      'apiDomain',
-      'adminDomain',
+      'siteUrl',
       'supportEmail',
       'appStoreUrl',
       'playStoreUrl',
@@ -26,7 +25,7 @@ describe('BRAND constants', () => {
   });
 
   it('domains are bare hostnames (no scheme, no path)', () => {
-    for (const d of [BRAND.webDomain, BRAND.apiDomain, BRAND.adminDomain]) {
+    for (const d of [BRAND.webDomain]) {
       expect(d, `${d} must be a bare host`).not.toMatch(/^https?:\/\//);
       expect(d, `${d} must not include a path`).not.toContain('/');
     }
@@ -61,12 +60,6 @@ describe('url helpers', () => {
     expect(webUrl('')).toBe(`https://${BRAND.webDomain}`);
     expect(webUrl('/privacy')).toBe(`https://${BRAND.webDomain}/privacy`);
     expect(webUrl('privacy')).toBe(`https://${BRAND.webDomain}/privacy`);
-  });
-
-  it('apiUrl() builds full URL from path with or without leading slash', () => {
-    expect(apiUrl('')).toBe(`https://${BRAND.apiDomain}`);
-    expect(apiUrl('/auth/me')).toBe(`https://${BRAND.apiDomain}/auth/me`);
-    expect(apiUrl('auth/me')).toBe(`https://${BRAND.apiDomain}/auth/me`);
   });
 
   it('deepLink() emits scheme://path with or without leading slash on input', () => {

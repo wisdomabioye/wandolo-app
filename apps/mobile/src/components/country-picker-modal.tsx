@@ -4,7 +4,7 @@
 // introducing a parallel browse surface.
 //
 // Browse (empty query) shows the first page alphabetically; typing filters via
-// the server `?search=` param. Selecting a row hands its ISO code back to the
+// the catalog search. Selecting a row hands its ISO code back to the
 // caller, which navigates to the challenge intro and closes the sheet.
 
 import { Modal, FlatList, View } from 'react-native';
