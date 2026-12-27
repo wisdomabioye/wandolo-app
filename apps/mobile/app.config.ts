@@ -69,4 +69,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     typedRoutes: true,
     reactCompiler: true,
   },
+  // Links this app to its EAS project. Not a secret.
+  owner: 'wisdomabioye',
+  extra: {
+    eas: { projectId: '36a31485-a1d4-43c6-b486-de020964b43d' },
+  },
 });
