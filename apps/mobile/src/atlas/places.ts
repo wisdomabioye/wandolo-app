@@ -1,0 +1,20 @@
+// What to show for any spot on the globe: one of the listed countries, or a
+// territory that only the map knows.
+
+import type { AtlasEntry } from '@wandolo/shared';
+import type { AtlasCountry } from './types';
+
+export interface Place {
+  code: string;
+  name: string;
+  continent: string;
+  flagUrl: string | null;
+  /** False for territories, which the quizzes leave out. */
+  listed: boolean;
+}
+
+export function placeOf(country: AtlasCountry, entries: ReadonlyMap<string, AtlasEntry>): Place {
+  const entry = entries.get(country.code);
+  const { code, name, continent } = entry ?? country;
+  return { code, name, continent, flagUrl: entry?.flagUrl ?? null, listed: Boolean(entry) };
+}

@@ -89,8 +89,10 @@ export async function refreshCatalog(
       }),
     );
     const next = parse(assembleCatalog(manifest, index, docs));
-    // Never swap in an empty catalog.
-    if (next.catalog.countries.length === 0) return false;
+    // Never swap in an empty catalog, or one that has lost the country list
+    // (published by content older than this app).
+    const lost = next.catalog.atlas.length === 0 && current!.catalog.atlas.length > 0;
+    if (next.catalog.countries.length === 0 || lost) return false;
     mmkv().set(MMKV_KEYS.catalog, JSON.stringify(next.raw));
     mmkv().set(MMKV_KEYS.catalogBase, bundled.contentVersion);
     current = next;

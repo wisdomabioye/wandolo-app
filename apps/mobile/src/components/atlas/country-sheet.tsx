@@ -4,7 +4,7 @@ import { X } from 'lucide-react-native';
 import { View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useUnistyles } from 'react-native-unistyles';
-import type { AtlasCountry } from '@/atlas/types';
+import type { Place } from '@/atlas/places';
 import { Button } from '@/components/button';
 import { IconButton } from '@/components/icon-button';
 import { Caption } from '@/components/typography';
@@ -12,16 +12,12 @@ import { CountryTitle } from './country-title';
 import { useAtlasPalette } from './use-atlas-palette';
 
 export function CountrySheet({
-  country,
-  name,
-  flagUrl,
+  place,
   onOpen,
   onClose,
 }: {
-  country: AtlasCountry;
-  name?: string;
-  flagUrl?: string | null;
-  /** Absent for countries that only have a flag and a location so far. */
+  place: Place;
+  /** Absent for places that have no story. */
   onOpen?: () => void;
   onClose: () => void;
 }) {
@@ -39,7 +35,7 @@ export function CountrySheet({
       >
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <View style={{ flex: 1 }}>
-            <CountryTitle country={country} name={name} flagUrl={flagUrl} />
+            <CountryTitle place={place} />
           </View>
           <IconButton
             accessibilityLabel="Close"
@@ -50,7 +46,11 @@ export function CountrySheet({
         {onOpen ? (
           <Button label="Discover" onPress={onOpen} block />
         ) : (
-          <Caption color={palette.textDim}>Flag and location for now. Its story comes later.</Caption>
+          <Caption color={palette.textDim}>
+            {place.listed
+              ? 'Flag and location for now. Its story comes later.'
+              : 'A territory, so it isn’t in the quizzes.'}
+          </Caption>
         )}
       </View>
     </Animated.View>

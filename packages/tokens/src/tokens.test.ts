@@ -10,7 +10,7 @@ import {
   breakpoints,
 } from './tokens';
 
-describe('Saffron & Slate palette (Wandolo-wireframe/tokens.jsx)', () => {
+describe('Night atlas palette', () => {
   it('persimmon brand primary is #E15A1F (light)', () => {
     expect(colors.light.brand.primary).toBe('#E15A1F');
   });
@@ -27,20 +27,20 @@ describe('Saffron & Slate palette (Wandolo-wireframe/tokens.jsx)', () => {
     expect(colors.light.feedback.info.base).toBe('#2E4A66');
   });
 
-  it('paper background is #EEEAE0 (light)', () => {
-    expect(colors.light.surface.background).toBe('#EEEAE0');
+  it('paper background is #EEF3FF (light)', () => {
+    expect(colors.light.surface.background).toBe('#EEF3FF');
   });
 
-  it('ink text is #181410 (light)', () => {
-    expect(colors.light.content.primary).toBe('#181410');
+  it('ink text is #101828 (light)', () => {
+    expect(colors.light.content.primary).toBe('#101828');
   });
 
   it('dark mode persimmon is #FF7544', () => {
     expect(colors.dark.brand.primary).toBe('#FF7544');
   });
 
-  it('dark mode paper is #131110', () => {
-    expect(colors.dark.surface.background).toBe('#131110');
+  it('dark mode paper is #070B1A', () => {
+    expect(colors.dark.surface.background).toBe('#070B1A');
   });
 
   it('light and dark color schemes have the same top-level grouping keys', () => {

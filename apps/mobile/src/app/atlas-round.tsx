@@ -8,6 +8,7 @@ import { useUnistyles } from 'react-native-unistyles';
 import { viewOfCountry } from '@/atlas/camera';
 import { CONTINENT_VIEWS } from '@/atlas/continents';
 import { hapticResult } from '@/atlas/haptics';
+import { placeOf } from '@/atlas/places';
 import type { CountryMark } from '@/atlas/types';
 import { verdictOf } from '@/atlas/round';
 import { useRound } from '@/atlas/use-round';
@@ -23,23 +24,23 @@ import { useLayoutSize } from '@/hooks/useLayoutSize';
 import { useAtlas } from '@/query/hooks/useAtlas';
 
 export default function AtlasRoundScreen() {
-  const { content } = useAtlas();
+  const { entries } = useAtlas();
   // The round is drawn once, so wait for the content.
-  if (content.size === 0) return null;
-  return <Round content={content} />;
+  if (entries.size === 0) return null;
+  return <Round entries={entries} />;
 }
 
-function Round({ content }: { content: ReturnType<typeof useAtlas>['content'] }) {
+function Round({ entries }: { entries: ReturnType<typeof useAtlas>['entries'] }) {
   const { theme } = useUnistyles();
   const palette = useAtlasPalette();
   const [area, onLayout] = useLayoutSize();
   const world = loadWorld();
-  const [codes] = useState(() => [...content.keys()].filter((c) => world.countries.has(c)));
+  const [codes] = useState(() => [...entries.keys()].filter((c) => world.countries.has(c)));
   const round = useRound(codes);
   const { question, picked, outcomes } = round;
   const answer = question?.code;
 
-  const nameOf = (code: string) => content.get(code)?.name ?? world.countries.get(code)!.name;
+  const nameOf = (code: string) => placeOf(world.countries.get(code)!, entries).name;
 
   const marks = useMemo(() => {
     const result: Record<string, CountryMark> = {};
@@ -100,7 +101,7 @@ function Round({ content }: { content: ReturnType<typeof useAtlas>['content'] })
           <RoundPrompt
             question={question}
             name={nameOf(question.code)}
-            flagUrl={content.get(question.code)?.flagUrl}
+            flagUrl={entries.get(question.code)?.flagUrl}
             verdict={verdict}
           />
           {/* Edge to edge, so a zoomed-in map doesn't look boxed in. */}

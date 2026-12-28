@@ -37,8 +37,8 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: theme.colors.brand.primary,
-        tabBarInactiveTintColor: theme.colors.content.tertiary,
+        tabBarActiveTintColor: theme.colors.navigation.iconActive,
+        tabBarInactiveTintColor: theme.colors.navigation.iconInactive,
         tabBarStyle: {
           backgroundColor: theme.colors.surface.tabBar,
           borderTopColor: theme.colors.border.subtle,

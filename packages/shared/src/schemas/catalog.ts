@@ -7,6 +7,7 @@
 //     achievement rule, say) is skipped, never fails the whole catalog.
 
 import { z } from 'zod';
+import { CONTINENTS } from '../enums/continent';
 import { AchievementSchema } from './entities/achievement';
 import { ChallengeQuestionSchema } from './entities/challengeQuestion';
 import { CountrySchema } from './entities/country';
@@ -75,6 +76,15 @@ export const ThemeSchema = z.object({
 });
 export type Theme = z.infer<typeof ThemeSchema>;
 
+/** A country's place on the globe, whether or not it has a story yet. */
+export const AtlasEntrySchema = z.object({
+  code: z.string(),
+  name: z.string(),
+  continent: z.enum(CONTINENTS),
+  flagUrl: z.string().nullable(),
+});
+export type AtlasEntry = z.infer<typeof AtlasEntrySchema>;
+
 export const CatalogSchema = z.object({
   schemaVersion: z.literal(CATALOG_SCHEMA_VERSION),
   contentVersion: z.string().min(1),
@@ -87,6 +97,8 @@ export const CatalogSchema = z.object({
   collections: lenientArray(CollectionSchema),
   themes: lenientArray(ThemeSchema),
   files: CatalogFilesSchema,
+  // Added after the first content, so it may be missing.
+  atlas: lenientArray(AtlasEntrySchema).default([]),
 });
 export type Catalog = z.infer<typeof CatalogSchema>;
 
@@ -102,6 +114,7 @@ export function parseCatalog(raw: unknown, baseUrl: string): Catalog {
 
   return {
     ...catalog,
+    atlas: catalog.atlas.map((a) => ({ ...a, flagUrl: opt(a.flagUrl) })),
     countries: catalog.countries.map((c) => ({
       ...c,
       flagUrl: opt(c.flagUrl),

@@ -3,28 +3,21 @@
 import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 import { Caption, Title2 } from '@/components/typography';
-import type { AtlasCountry } from '@/atlas/types';
+import type { Place } from '@/atlas/places';
 import { Flag } from './flag';
 import { useAtlasPalette } from './use-atlas-palette';
 
-export function CountryTitle({
-  country,
-  name = country.name,
-  flagUrl,
-}: {
-  country: AtlasCountry;
-  /** The content's name, where it differs from the map's. */
-  name?: string;
-  flagUrl?: string | null;
-}) {
+export function CountryTitle({ place }: { place: Place }) {
   const { theme } = useUnistyles();
   const palette = useAtlasPalette();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.base }}>
-      <Flag code={country.code} url={flagUrl} width={72} />
+      <Flag code={place.code} url={place.flagUrl} width={72} />
       <View style={{ flex: 1 }}>
-        <Title2 color={palette.text}>{name}</Title2>
-        <Caption color={palette.textDim}>{country.continent}</Caption>
+        <Title2 color={palette.text}>{place.name}</Title2>
+        <Caption color={palette.textDim}>
+          {place.listed ? place.continent : `Territory · ${place.continent}`}
+        </Caption>
       </View>
     </View>
   );

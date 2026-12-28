@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 import { viewOfCountry } from '@/atlas/camera';
+import type { Place } from '@/atlas/places';
 import { loadWorld } from '@/atlas/world';
 import { AtlasGlobe } from './atlas-globe';
 import { CountryTitle } from './country-title';
@@ -27,12 +28,13 @@ export function WhereIsIt({
   const focus = useMemo(() => country && viewOfCountry(country), [country]);
   const marks = useMemo(() => ({ [code]: 'selected' as const }), [code]);
   if (!country) return null;
+  const place: Place = { code, name, continent: country.continent, flagUrl, listed: true };
 
   return (
     <View style={{ backgroundColor: palette.space }}>
       <AtlasGlobe width={width} height={HEIGHT} marks={marks} focus={focus} inScroll />
       <View style={{ padding: theme.spacing.base }}>
-        <CountryTitle country={country} name={name} flagUrl={flagUrl} />
+        <CountryTitle place={place} />
       </View>
     </View>
   );

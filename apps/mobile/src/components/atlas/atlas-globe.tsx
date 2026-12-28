@@ -79,7 +79,7 @@ export function AtlasGlobe({
           zoom={camera.zoom}
           palette={palette}
         />
-        <GlobeLand {...layer} />
+        <GlobeLand {...layer} palette={palette} />
         <GlobeDots {...layer} outline={palette.text} />
       </Canvas>
     </GestureDetector>

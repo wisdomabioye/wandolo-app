@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest';
+import { parseCatalog } from '@wandolo/shared';
+import bundled from '@/assets/content/catalog.json';
+import { placeOf } from './places';
+import { SPECK_RADIUS, loadWorld } from './world';
+
+const world = loadWorld();
+const { atlas } = parseCatalog(bundled, 'https://example.org/v1');
+const entries = new Map(atlas.map((a) => [a.code, a]));
+
+describe('the listed countries', () => {
+  it('are all 195, each on the map and on the same continent', () => {
+    expect(entries.size).toBe(195);
+    for (const entry of entries.values()) {
+      expect(world.countries.get(entry.code)?.continent, entry.code).toBe(entry.continent);
+    }
+  });
+
+  it('can each be tapped when too small to see', () => {
+    const specks = [...entries.keys()]
+      .map((code) => world.countries.get(code)!)
+      .filter((c) => c.radius < SPECK_RADIUS);
+    expect(specks.length).toBeGreaterThan(20);
+    for (const c of specks) expect(world.countryAt(c.center, 1)?.code, c.code).toBe(c.code);
+  });
+
+  it('take their name and flag from the content, territories from the map', () => {
+    expect(placeOf(world.countries.get('CD')!, entries)).toMatchObject({
+      name: 'Democratic Republic of the Congo',
+      listed: true,
+    });
+    expect(placeOf(world.countries.get('GL')!, entries)).toMatchObject({
+      name: 'Greenland',
+      flagUrl: null,
+      listed: false,
+    });
+  });
+});

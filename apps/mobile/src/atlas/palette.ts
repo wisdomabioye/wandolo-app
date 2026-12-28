@@ -2,6 +2,7 @@
 // their own hue; how well a country is known sets how light it is.
 
 import { CONTINENTS, type Continent } from '@wandolo/shared';
+import { colors, type ColorScheme } from '@wandolo/tokens';
 import { oklch } from './color';
 import type { CountryMark, CountryState } from './types';
 
@@ -17,7 +18,28 @@ export interface AtlasPalette {
   panel: string;
   land: Record<Continent, Record<CountryState, string>>;
   marks: Record<CountryMark, string>;
+  depth: GlobeDepth;
 }
+
+/** What keeps the globe from looking like a flat cut-out; each is 0–1. */
+export interface GlobeDepth {
+  /** How much the side away from the light darkens. */
+  shade: number;
+  /** How much neighbouring countries differ in tone. */
+  variation: number;
+  /** Strength of the latitude and longitude lines. */
+  grid: number;
+  /** Strength of the haze at the edge of the globe. */
+  haze: number;
+}
+
+/** The colours shared with the rest of the app. */
+const themed = (scheme: ColorScheme) => ({
+  space: scheme.surface.background,
+  text: scheme.content.primary,
+  textDim: scheme.content.secondary,
+  panel: scheme.surface.card,
+});
 
 /** Each continent's colour in OKLCH, as it looks once seen. Lightness differs
  *  by hue on purpose: amber and lime turn muddy where blue is still vivid. */
@@ -58,39 +80,35 @@ const MARKS: Record<CountryMark, string> = {
 };
 
 export const DARK_ATLAS: AtlasPalette = {
-  space: '#070B1A',
+  ...themed(colors.dark),
   ocean: ['#1B3A6B', '#0A1530'],
   glow: '#4C8DFF',
   star: '#C9D6FF',
   border: '#0A1530',
   mastered: '#FFD166',
-  text: '#F4F6FF',
-  textDim: '#9AA6C8',
-  panel: '#121A33',
   land: landOf({
     unseen: { lighten: -0.07, strength: 0.95 },
     seen: { lighten: 0, strength: 1 },
     mastered: { lighten: 0.08, strength: 1 },
   }),
   marks: MARKS,
+  depth: { shade: 0.55, variation: 0.09, grid: 0.1, haze: 0.55 },
 };
 
 export const LIGHT_ATLAS: AtlasPalette = {
-  space: '#EAF2FF',
+  ...themed(colors.light),
   ocean: ['#BFE0FF', '#7FB6EE'],
   glow: '#6FB1FF',
   star: null,
   border: '#FFFFFF',
   mastered: '#E09B00',
-  text: '#101828',
-  textDim: '#51607F',
-  panel: '#FFFFFF',
   land: landOf({
     unseen: { lighten: 0.09, strength: 0.7 },
     seen: { lighten: 0, strength: 1 },
     mastered: { lighten: -0.11, strength: 1 },
   }),
   marks: MARKS,
+  depth: { shade: 0.18, variation: 0.05, grid: 0.12, haze: 0.3 },
 };
 
 export const atlasPalette = (scheme: string | null | undefined): AtlasPalette =>

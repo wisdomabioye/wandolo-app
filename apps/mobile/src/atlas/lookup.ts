@@ -7,7 +7,8 @@ import type { CountryPaint } from './palette';
 export const LOOKUP_WIDTH = 256;
 export const LOOKUP_ROWS = 3;
 
-const channels = (hex: string): [number, number, number] => [
+/** `#RRGGBB` as bytes. */
+export const channels = (hex: string): [number, number, number] => [
   parseInt(hex.slice(1, 3), 16),
   parseInt(hex.slice(3, 5), 16),
   parseInt(hex.slice(5, 7), 16),

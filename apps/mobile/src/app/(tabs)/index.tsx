@@ -26,7 +26,7 @@ import { useAtlas } from '@/query/hooks/useAtlas';
 export default function ExploreScreen(): React.ReactElement {
   const { theme } = useUnistyles();
   const palette = useAtlasPalette();
-  const { content, states } = useAtlas();
+  const { stories, states, describe } = useAtlas();
   const [area, onLayout] = useLayoutSize();
   const [selected, setSelected] = useState<AtlasCountry | null>(null);
   const [focus, setFocus] = useState<CameraTarget | null>(null);
@@ -53,7 +53,7 @@ export default function ExploreScreen(): React.ReactElement {
     setFocus(country && viewOfCountry(country));
   };
 
-  const known = selected ? content.get(selected.code) : undefined;
+  const story = selected ? stories.get(selected.code) : undefined;
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.space }} onLayout={onLayout}>
@@ -100,10 +100,8 @@ export default function ExploreScreen(): React.ReactElement {
         <View pointerEvents="box-none" style={{ gap: theme.spacing.md }}>
           {selected ? (
             <CountrySheet
-              country={selected}
-              name={known?.name}
-              flagUrl={known?.flagUrl}
-              onOpen={known ? () => router.push(`/country/${selected.code}`) : undefined}
+              place={describe(selected)}
+              onOpen={story ? () => router.push(`/country/${selected.code}`) : undefined}
               onClose={() => select(null)}
             />
           ) : null}

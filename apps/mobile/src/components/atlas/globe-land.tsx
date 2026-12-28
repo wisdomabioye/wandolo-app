@@ -14,8 +14,8 @@ import {
 } from '@shopify/react-native-skia';
 import { useDerivedValue } from 'react-native-reanimated';
 import { discFor } from '@/atlas/camera';
-import { LOOKUP_ROWS, LOOKUP_WIDTH, buildLookup } from '@/atlas/lookup';
-import type { CountryPaint } from '@/atlas/palette';
+import { LOOKUP_ROWS, LOOKUP_WIDTH, buildLookup, channels } from '@/atlas/lookup';
+import type { AtlasPalette, CountryPaint } from '@/atlas/palette';
 import { viewTrig } from '@/atlas/projection';
 import type { World } from '@/atlas/world';
 import { ID_MAP_HEIGHT, ID_MAP_WIDTH, loadIdMap } from './id-map';
@@ -44,6 +44,7 @@ export function GlobeLand({
   width,
   height,
   paints,
+  palette,
 }: {
   world: World;
   camera: GlobeCamera;
@@ -51,11 +52,14 @@ export function GlobeLand({
   height: number;
   /** In World.ids order. */
   paints: readonly CountryPaint[];
+  palette: AtlasPalette;
 }) {
   const ids = loadIdMap(world);
   const lookup = useMemo(() => lookupImage(paints), [paints]);
 
   const { lon, lat, zoom } = camera;
+  const { shade, variation, grid, haze } = palette.depth;
+  const hazeColor = channels(palette.glow).map((v) => v / 255);
   const uniforms = useDerivedValue(() => {
     const { cx, cy, r } = discFor(width, height, zoom.value);
     const t = viewTrig(lon.value, lat.value);
@@ -64,6 +68,8 @@ export function GlobeLand({
       radius: r,
       view: [t.cosL, t.sinL, t.cosP, t.sinP],
       mapSize: [ID_MAP_WIDTH, ID_MAP_HEIGHT],
+      depth: [shade, variation, grid, haze],
+      hazeColor,
     };
   });
 

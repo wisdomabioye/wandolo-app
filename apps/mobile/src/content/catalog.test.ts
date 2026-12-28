@@ -120,4 +120,19 @@ describe('refreshCatalog', () => {
     expect(await refreshCatalog(server({ ...bundled, countries: [] }, 'x'))).toBe(false);
     expect(getCatalog().countries.length).toBe(bundled.countries.length);
   });
+
+  it('keeps the country list when the published content has none', async () => {
+    const older = vi.fn(async (url: string) => ({
+      ok: true,
+      json: async () => {
+        if (url.includes('manifest.json')) {
+          const index = 'index.json?v=older';
+          return { schemaVersion: 1, contentVersion: 'older', index, countries: bundled.files.countries };
+        }
+        return { ...bundled, atlas: undefined };
+      },
+    })) as unknown as typeof globalThis.fetch;
+    expect(await refreshCatalog(older)).toBe(false);
+    expect(getCatalog().atlas).toHaveLength(bundled.atlas.length);
+  });
 });
