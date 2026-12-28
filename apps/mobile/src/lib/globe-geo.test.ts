@@ -1,6 +1,6 @@
 // Unit tests for the flat-map geometry helpers (Equal Earth projection + the
 // tap→country hit-test). The interactive globe's projection is tested separately
-// in globe-projection.test.ts. Uses a tiny hand-built feature so no world asset
+// in atlas/projection.test.ts. Uses a tiny hand-built feature so no world asset
 // is needed to verify the logic.
 
 import { describe, expect, it } from 'vitest';

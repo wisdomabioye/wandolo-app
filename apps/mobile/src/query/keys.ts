@@ -55,8 +55,6 @@ export const queryKeys = {
   },
   countries: {
     listPrefix: () => COUNTRIES_LIST_PREFIX,
-    /** All explorable country codes (every list page aggregated) — for the globe. */
-    allCodes: () => [...COUNTRIES_LIST_PREFIX, 'codes'] as const,
     list: (q: Partial<CountriesListQuery> = {}) =>
       [
         ...COUNTRIES_LIST_PREFIX,

@@ -39,7 +39,7 @@ once on your machine.
 
 | File | Imports (uninstalled) |
 | --- | --- |
-| `components/globe.tsx`, `components/world-map.tsx`, `components/country-paths.tsx` | `@shopify/react-native-skia`, `d3-geo` |
+| `components/atlas/*`, `components/world-map.tsx`, `components/country-paths.tsx` | `@shopify/react-native-skia`, `d3-geo` |
 | `lib/world-features.ts` | the GeoJSON asset (no decoder dep) |
 | `app/journal-map.tsx` | (the above, transitively) |
 
@@ -91,18 +91,17 @@ falling back to `ISO_A2_EH` for NO/FR/XK/TW), rounds coords to 3dp (~111m;
 lossless at our render scale), and drops the 2 features with no ISO code
 (Northern Cyprus, Somaliland).
 
-## 3. Globe screen (#113)
+## 3. Atlas globe
 
-`components/globe.tsx` is ready. Mount it with the shared features:
+`<AtlasGlobe width height … />` in `components/atlas/atlas-globe.tsx` is the
+globe: drag, pinch, tap and fly-to. Its logic is in `src/atlas/` (projection,
+camera, palette, map data), built from `assets/geo/atlas.json` (Natural Earth
+1:50m, made with `scripts/build-geo.mjs`; usage at the top of the script).
 
-```tsx
-import { loadWorldFeatures } from '@/lib/world-features';
-const features = loadWorldFeatures();
-<Globe size={300} features={features} highlighted={visitedCodes} onSelectCountry={…} />
-```
-
-Drag rotates (orthographic), tap hit-tests via `countryAtPoint`. The existing
-animated `GlobeStub` stays the zero-dep onboarding fallback.
+The land is not traced on each frame. It is drawn once into an id map
+(`components/atlas/id-map.ts`), which a shader (`globe-shader.ts`) wraps onto
+the globe; colours come from a small table (`atlas/lookup.ts`). The journal map
+still uses `countries.json`.
 
 ## 4. Journal map (#119)
 

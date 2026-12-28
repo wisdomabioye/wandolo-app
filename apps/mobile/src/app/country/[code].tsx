@@ -16,6 +16,7 @@ import { useUnistyles } from 'react-native-unistyles';
 import { formatNumber } from '@wandolo/shared';
 import { Heart } from 'lucide-react-native';
 import { AppImage as Image } from '@/components/app-image';
+import { WhereIsIt } from '@/components/atlas/where-is-it';
 import { Button } from '@/components/button';
 import { ConfirmModal } from '@/components/confirm-modal';
 import { CountryCulture } from '@/components/country-tabs/culture';
@@ -236,6 +237,7 @@ export default function CountryScreen() {
         contentContainerStyle={{ paddingBottom: safeAreaInsets.bottom + theme.spacing.base + 80 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
+        <WhereIsIt code={country.code} name={country.name} flagUrl={country.flagUrl} />
         <Hero
           tagline={country.tagline}
           heroImageUrl={country.heroImageUrl}

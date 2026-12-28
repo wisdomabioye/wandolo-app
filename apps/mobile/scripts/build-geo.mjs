@@ -8,7 +8,11 @@
 // strips it to an alpha-2 `code`, rounds coordinates, and rewinds rings to
 // d3-geo's winding convention, and simplifies (Douglas-Peucker) → ~84KB output.
 //
-//   node scripts/build-geo.mjs [path-to-raw.geojson]
+//   node scripts/build-geo.mjs [raw.geojson] [output.json] [tolerance°]
+//
+// The atlas globe uses the 1:50m source (also not committed), which has the
+// small states the 1:110m one lacks:
+//   node scripts/build-geo.mjs ne_50m.geojson assets/geo/atlas.json 0.08
 //
 // Default input: ./geojson/ne_110m_admin_0_countries.geojson
 // Requires `d3-geo` installed (used for spherical ring orientation) — it's part
@@ -19,7 +23,7 @@ import { dirname } from 'node:path';
 import { geoArea } from 'd3-geo';
 
 const INPUT = process.argv[2] ?? 'geojson/ne_110m_admin_0_countries.geojson';
-const OUTPUT = 'assets/geo/countries.json';
+const OUTPUT = process.argv[3] ?? 'assets/geo/countries.json';
 
 // 3 decimal places ≈ 111m — finer than 1:110m source vertex spacing, so visually
 // lossless, and the journal map/globe render at ≤400px where it's far below a pixel.
@@ -50,7 +54,7 @@ function roundCoords(node) {
 // 0.4° ≈ 44km perpendicular tolerance — drops ~60% of vertices (10.6k → ~4.1k)
 // while keeping country shapes recognizable at a ≤400px render. Override via
 // GEO_SIMPLIFY to retune if the source detail changes.
-const SIMPLIFY_TOLERANCE = Number(process.env.GEO_SIMPLIFY ?? 0.4); // degrees — perpendicular distance
+const SIMPLIFY_TOLERANCE = Number(process.argv[4] ?? process.env.GEO_SIMPLIFY ?? 0.4); // degrees — perpendicular distance
 
 function perpDistance(p, a, b) {
   const dx = b[0] - a[0];
@@ -122,6 +126,16 @@ function rewindRings(geometry) {
     : { ...geometry, coordinates: geometry.coordinates.map(rewindPolygon) };
 }
 
+/** Natural Earth files mid-ocean states under "Seven seas"; put them where
+ *  atlases usually do. */
+function continentOf(code, props) {
+  const override = {
+    MU: 'Africa', SC: 'Africa', SH: 'Africa', MV: 'Asia', IO: 'Asia',
+    GS: 'Antarctica', TF: 'Antarctica', HM: 'Antarctica',
+  }[code];
+  return override ?? props.CONTINENT;
+}
+
 const raw = JSON.parse(readFileSync(INPUT, 'utf8'));
 const dropped = [];
 const features = [];
@@ -136,7 +150,8 @@ for (const f of raw.features) {
   let geometry = { type: f.geometry.type, coordinates: roundCoords(f.geometry.coordinates) };
   geometry = simplifyGeometry(geometry);
   geometry = rewindRings(geometry);
-  features.push({ type: 'Feature', properties: { code }, geometry });
+  const properties = { code, name: f.properties.NAME, continent: continentOf(code, f.properties) };
+  features.push({ type: 'Feature', properties, geometry });
 }
 
 mkdirSync(dirname(OUTPUT), { recursive: true });
