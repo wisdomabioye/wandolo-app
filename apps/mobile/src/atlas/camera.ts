@@ -1,7 +1,8 @@
 // Where the globe looks and how large it is.
 
+import { geoDistance, geoInterpolate } from 'd3-geo';
+import { DEG, type Disc } from './projection';
 import type { AtlasCountry, CameraTarget } from './types';
-import type { Disc } from './projection';
 
 export const MIN_ZOOM = 0.9;
 export const MAX_ZOOM = 8;
@@ -28,6 +29,13 @@ export function shortestTurn(from: number, to: number): number {
 export function facingCountry(country: AtlasCountry): CameraTarget {
   const [lon, lat] = country.center;
   return { lon, lat, zoom: 1 };
+}
+
+/** Look between two countries, from far enough to see both. */
+export function viewOfBoth(a: AtlasCountry, b: AtlasCountry): CameraTarget {
+  const [lon, lat] = geoInterpolate(a.center, b.center)(0.5);
+  const reach = geoDistance(a.center, b.center) / DEG / 2 + Math.max(a.radius, b.radius);
+  return { lon, lat: clamp(lat, -MAX_TILT, MAX_TILT), zoom: clamp(45 / reach, 1, 4) };
 }
 
 /** Look straight at a country, closer for smaller ones. */

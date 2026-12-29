@@ -58,6 +58,14 @@ export function CountrySheet({
                 : 'A territory, so it isn’t in the quizzes.'}
             </Caption>
           )}
+          {place.listed ? (
+            <Button
+              label="Compare"
+              variant="secondary"
+              onPress={() => router.push(`/compare?a=${country.code}`)}
+              block
+            />
+          ) : null}
         </View>
       </View>
     </Animated.View>

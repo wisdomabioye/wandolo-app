@@ -13,6 +13,7 @@ import { readFileSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { geoArea } from 'd3-geo';
 import { dissolve } from './dissolve.mjs';
+import { splitAtLatitude } from './split.mjs';
 
 const INPUT = process.argv[2] ?? 'geojson/ne_50m_admin_0_countries.geojson';
 const OUTPUT = process.argv[3] ?? 'assets/geo/atlas.json';
@@ -35,9 +36,27 @@ function isoCode(props) {
  *  the usual list of 195. Left out, they would be holes in the map. */
 const PART_OF = { Somaliland: 'Somalia', 'Northern Cyprus': 'Cyprus' };
 
-/** The features with each of those joined into its country. */
-function withParts(all) {
+/** Natural Earth draws Morocco with the part of Western Sahara it holds. The
+ *  map follows the UN's border instead, which is also what Morocco's published
+ *  area measures: everything south of this line is Western Sahara. */
+const SAHARA_BORDER = 27.656445;
+
+/** Moves Morocco's land south of the border to Western Sahara. */
+function moveSahara(byName) {
+  const morocco = byName.get('Morocco');
+  const sahara = byName.get('Western Sahara');
+  if (morocco?.geometry.type !== 'Polygon' || !sahara) throw new Error('Cannot split Morocco');
+  const [outer, ...holes] = morocco.geometry.coordinates;
+  const { north, south } = splitAtLatitude(outer, SAHARA_BORDER);
+  byName.set('Morocco', { ...morocco, geometry: { type: 'Polygon', coordinates: [north, ...holes] } });
+  const moved = { type: 'Polygon', coordinates: [south] };
+  byName.set('Western Sahara', { ...sahara, geometry: dissolve(sahara.geometry, moved) });
+}
+
+/** The features with borders moved and parts joined into their countries. */
+function withBorders(all) {
   const byName = new Map(all.map((f) => [f.properties.ADMIN, f]));
+  moveSahara(byName);
   for (const [part, whole] of Object.entries(PART_OF)) {
     const guest = byName.get(part);
     const host = byName.get(whole);
@@ -141,7 +160,7 @@ function continentOf(code, props) {
 const raw = JSON.parse(readFileSync(INPUT, 'utf8'));
 const dropped = [];
 const features = [];
-for (const f of withParts(raw.features)) {
+for (const f of withBorders(raw.features)) {
   const code = isoCode(f.properties);
   if (!code) {
     dropped.push(f.properties.ADMIN ?? '(unknown)');

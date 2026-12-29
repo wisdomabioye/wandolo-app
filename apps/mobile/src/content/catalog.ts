@@ -29,6 +29,13 @@ type Raw = Record<string, unknown> & {
 
 let current: Loaded | null = null;
 
+/** Parts added to the content since it began. A published catalog lacking one
+ *  that is already here was made by content older than this app. */
+const ADDED_PARTS: readonly ((catalog: Catalog) => boolean)[] = [
+  (c) => c.atlas.length > 0,
+  (c) => c.atlas.some((entry) => entry.areaKm2 !== undefined),
+];
+
 function contentUrl(): string {
   return getEnv().EXPO_PUBLIC_CONTENT_URL.replace(/\/+$/, '');
 }
@@ -89,9 +96,8 @@ export async function refreshCatalog(
       }),
     );
     const next = parse(assembleCatalog(manifest, index, docs));
-    // Never swap in an empty catalog, or one that has lost the country list
-    // (published by content older than this app).
-    const lost = next.catalog.atlas.length === 0 && current!.catalog.atlas.length > 0;
+    // Never swap in an empty catalog, or one that has lost a part.
+    const lost = ADDED_PARTS.some((has) => has(current!.catalog) && !has(next.catalog));
     if (next.catalog.countries.length === 0 || lost) return false;
     mmkv().set(MMKV_KEYS.catalog, JSON.stringify(next.raw));
     mmkv().set(MMKV_KEYS.catalogBase, bundled.contentVersion);

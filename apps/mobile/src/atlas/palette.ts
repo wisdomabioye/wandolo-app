@@ -75,6 +75,8 @@ function landOf(levels: Levels): AtlasPalette['land'] {
 
 const MARKS: Record<CountryMark, string> = {
   selected: '#FF7A33',
+  // The second of two countries being compared.
+  other: '#8B5CF6',
   correct: '#2FD07A',
   wrong: '#F0506E',
 };

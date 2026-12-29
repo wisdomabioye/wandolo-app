@@ -1,9 +1,8 @@
 // The daily puzzle: name today's flag, then find the country on the globe.
 
 import { useMemo } from 'react';
-import { Keyboard, KeyboardAvoidingView, ScrollView, Share, View } from 'react-native';
+import { Keyboard, Share, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { useHeaderHeight } from '@react-navigation/elements';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import { puzzleShareText, type AtlasEntry } from '@wandolo/shared';
@@ -17,7 +16,8 @@ import { AtlasGlobe } from '@/components/atlas/atlas-globe';
 import { useAtlasPalette } from '@/components/atlas/use-atlas-palette';
 import { Button } from '@/components/button';
 import { Flag } from '@/components/flag';
-import { CountryGuess } from '@/components/puzzle/country-guess';
+import { CountryFinder } from '@/components/country-finder';
+import { KeyboardScroll } from '@/components/keyboard-scroll';
 import { PuzzleTries } from '@/components/puzzle/puzzle-tries';
 import { Body, Caption } from '@/components/typography';
 import { useLayoutSize } from '@/hooks/useLayoutSize';
@@ -41,7 +41,6 @@ function Puzzle({
   const palette = useAtlasPalette();
   const [area, onLayout] = useLayoutSize();
   const puzzle = useDailyPuzzle(entries);
-  const headerHeight = useHeaderHeight();
   const record = puzzle?.record;
   const stage = puzzle?.stage;
   const world = loadWorld();
@@ -104,28 +103,19 @@ function Puzzle({
       <Stack.Screen options={{ headerShown: true, title: 'Daily puzzle' }} />
       {stage === 'flag' ? (
         // It all scrolls, so that the keyboard hides none of the matches.
-        <KeyboardAvoidingView
-          behavior="padding"
-          keyboardVerticalOffset={headerHeight}
-          style={{ flex: 1 }}
-        >
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ gap: theme.spacing.base }}
-          >
-            {question}
-            <View style={{ paddingHorizontal: theme.spacing.base }}>
-              <CountryGuess
-                entries={entries}
-                guessed={record.flag}
-                onGuess={(picked) => {
-                  Keyboard.dismiss();
-                  guess(picked);
-                }}
-              />
-            </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
+        <KeyboardScroll contentContainerStyle={{ gap: theme.spacing.base }}>
+          {question}
+          <View style={{ paddingHorizontal: theme.spacing.base }}>
+            <CountryFinder
+              entries={entries}
+              exclude={record.flag}
+              onPick={(picked) => {
+                Keyboard.dismiss();
+                guess(picked);
+              }}
+            />
+          </View>
+        </KeyboardScroll>
       ) : (
         <>
           {question}

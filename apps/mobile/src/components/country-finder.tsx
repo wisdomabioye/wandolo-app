@@ -1,5 +1,5 @@
-// Guess a country by typing its name. No flags in the list: that would give
-// the answer away.
+// Pick a country by typing its name. No flags in the list: in the puzzle that
+// would give the answer away.
 
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
@@ -12,16 +12,19 @@ import { SearchBar } from '@/components/search-bar';
 import { SettingRow } from '@/components/setting-row';
 
 const MAX_MATCHES = 5;
+const NONE: readonly string[] = [];
 
-export function CountryGuess({
+export function CountryFinder({
   entries,
-  guessed,
-  onGuess,
+  exclude = NONE,
+  onPick,
+  autoFocus = false,
 }: {
   entries: ReadonlyMap<string, AtlasEntry>;
-  /** Already tried, so left out of the list. */
-  guessed: readonly string[];
-  onGuess: (code: string) => void;
+  /** Left out of the list. */
+  exclude?: readonly string[];
+  onPick: (code: string) => void;
+  autoFocus?: boolean;
 }) {
   const { theme } = useUnistyles();
   const [query, setQuery] = useState('');
@@ -29,16 +32,16 @@ export function CountryGuess({
     () =>
       query.trim()
         ? searchCountries(entries, query.trim())
-            // Content can run ahead of the map; a guess has to be on it.
-            .filter((e) => loadWorld().countries.has(e.code) && !guessed.includes(e.code))
+            // Content can run ahead of the map; a pick has to be on it.
+            .filter((e) => loadWorld().countries.has(e.code) && !exclude.includes(e.code))
             .slice(0, MAX_MATCHES)
         : [],
-    [entries, query, guessed],
+    [entries, query, exclude],
   );
 
   function choose(code: string): void {
     setQuery('');
-    onGuess(code);
+    onPick(code);
   }
 
   return (
@@ -47,7 +50,8 @@ export function CountryGuess({
         value={query}
         onChangeText={setQuery}
         placeholder="Type a country"
-        // Tries are few: Enter must not pick one of several for the player.
+        autoFocus={autoFocus}
+        // Enter must not pick one of several for the player.
         onSubmit={() => {
           if (matches.length === 1) choose(matches[0]!.code);
         }}

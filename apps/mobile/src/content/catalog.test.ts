@@ -121,18 +121,24 @@ describe('refreshCatalog', () => {
     expect(getCatalog().countries.length).toBe(bundled.countries.length);
   });
 
-  it('keeps the country list when the published content has none', async () => {
-    const older = vi.fn(async (url: string) => ({
+  /** Serves a newer version whose index lists `atlas` instead. */
+  const published = (atlas: unknown) =>
+    vi.fn(async (url: string) => ({
       ok: true,
       json: async () => {
         if (url.includes('manifest.json')) {
           const index = 'index.json?v=older';
           return { schemaVersion: 1, contentVersion: 'older', index, countries: bundled.files.countries };
         }
-        return { ...bundled, atlas: undefined };
+        return { ...bundled, atlas };
       },
     })) as unknown as typeof globalThis.fetch;
-    expect(await refreshCatalog(older)).toBe(false);
-    expect(getCatalog().atlas).toHaveLength(bundled.atlas.length);
+
+  it.each([
+    ['the country list', undefined],
+    ['the areas', bundled.atlas.map((entry) => ({ ...entry, areaKm2: undefined }))],
+  ])('keeps what it has when the published content lacks %s', async (_, atlas) => {
+    expect(await refreshCatalog(published(atlas))).toBe(false);
+    expect(getCatalog().contentVersion).toBe(bundled.contentVersion);
   });
 });

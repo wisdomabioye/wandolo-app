@@ -82,6 +82,8 @@ export const AtlasEntrySchema = z.object({
   name: z.string(),
   continent: z.enum(CONTINENTS),
   flagUrl: z.string().nullable(),
+  // Added after the first content, so it may be missing.
+  areaKm2: z.number().positive().optional(),
 });
 export type AtlasEntry = z.infer<typeof AtlasEntrySchema>;
 

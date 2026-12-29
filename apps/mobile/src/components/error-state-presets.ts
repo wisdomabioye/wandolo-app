@@ -15,6 +15,11 @@ export const ERROR_STATE_PRESETS = {
     title: 'Something went wrong',
     description: 'Try again in a moment.',
   },
+  collectionNotFound: {
+    Icon: MapPinOff,
+    title: "We can't find that collection",
+    description: 'The link may be outdated or the collection was removed.',
+  },
   /** Country profile route hit a 404 — bad share link, deleted catalog row. */
   countryNotFound: {
     Icon: MapPinOff,

@@ -33,6 +33,12 @@ find it again. Recalling it, not just reading it, is what makes it stick.
 - On a country page, see it close up or within its continent.
 - Countries you have visited or mastered stand out.
 
+**Compare and collect**
+
+- Put two countries side by side: flags, how far apart they are, and their
+  outlines at the same scale, so you see how big they really are.
+- Collections, such as island nations, lit up on the globe.
+
 **Daily puzzle**
 
 - One country a day, the same for everyone: name its flag, then find it on the

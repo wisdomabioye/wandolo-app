@@ -25,9 +25,14 @@ export function useAtlas() {
     () => (dataUpdatedAt ? countryStates(getCatalog(), progress) : {}),
     [dataUpdatedAt, progress],
   );
+  const collections = useMemo(
+    () =>
+      dataUpdatedAt ? [...getCatalog().collections].sort((a, b) => a.sortOrder - b.sortOrder) : [],
+    [dataUpdatedAt],
+  );
   const describe = useMemo(
     () => (country: AtlasCountry) => placeOf(country, entries),
     [entries],
   );
-  return { stories, entries, states, describe, isError, refetch };
+  return { stories, entries, states, collections, describe, isError, refetch };
 }

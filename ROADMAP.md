@@ -28,10 +28,10 @@ Constraint: nothing here may need a server of our own.
 
 ## Next
 
-- [ ] Collections screen (the content is already published).
+- [x] Collections screen.
 - [x] Daily guess-the-country puzzle with a shareable result.
 - [ ] Shareable cards for results and milestones.
-- [ ] Country comparison.
+- [x] Country comparison.
 - [ ] A link that lets a friend play the same set and compare scores.
 - [ ] More countries, towards 195. The bundled globe lacks some small states.
 

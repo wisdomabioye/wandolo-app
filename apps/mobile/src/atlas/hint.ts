@@ -1,10 +1,9 @@
 // How far, and which way, one spot is from another.
 
-import { geoDistance } from 'd3-geo';
 import { formatNumber } from '@wandolo/shared';
+import { distanceKm } from './geometry';
 import { DEG } from './projection';
 
-const EARTH_RADIUS_KM = 6371;
 const COMPASS = [
   'north',
   'north-east',
@@ -27,9 +26,12 @@ export function directionTo([lon1, lat1]: [number, number], [lon2, lat2]: [numbe
   return COMPASS[Math.round(bearing / 45) % COMPASS.length]!;
 }
 
-/** For example "about 1,200 km south-east". */
-export function wayTo(from: [number, number], to: [number, number]): string {
-  const km = geoDistance(from, to) * EARTH_RADIUS_KM;
-  const distance = km < 100 ? 'under 100 km' : `about ${formatNumber(Math.round(km / 100) * 100)} km`;
-  return `${distance} ${directionTo(from, to)}`;
+/** For example "about 1,200 km". */
+export function howFar(from: [number, number], to: [number, number]): string {
+  const km = distanceKm(from, to);
+  return km < 100 ? 'under 100 km' : `about ${formatNumber(Math.round(km / 100) * 100)} km`;
 }
+
+/** For example "about 1,200 km south-east". */
+export const wayTo = (from: [number, number], to: [number, number]): string =>
+  `${howFar(from, to)} ${directionTo(from, to)}`;
