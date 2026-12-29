@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseCatalog } from '@wandolo/shared';
 import bundled from '@/assets/content/catalog.json';
-import { countByContinent, placeOf, countriesIn } from './places';
+import { countByContinent, placeOf, countriesIn, searchCountries } from './places';
 import { SPECK_RADIUS, loadWorld } from './world';
 
 const world = loadWorld();
@@ -53,5 +53,18 @@ describe('countriesIn', () => {
       entry('EG', 'Egypt', 'Africa'),
     ]);
     expect(countriesIn(entries, 'Africa').map((e) => e.code)).toEqual(['EG', 'NG']);
+  });
+});
+
+describe('searchCountries', () => {
+  it('ignores case and accents, and can keep to some continents', () => {
+    const entry = (code: string, name: string, continent: 'Africa' | 'South America') =>
+      [code, { code, name, continent, flagUrl: '' }] as const;
+    const entries = new Map([
+      entry('CI', 'Côte d’Ivoire', 'Africa'),
+      entry('PE', 'Peru', 'South America'),
+    ]);
+    expect(searchCountries(entries, 'COTE').map((e) => e.code)).toEqual(['CI']);
+    expect(searchCountries(entries, 'e', ['South America']).map((e) => e.code)).toEqual(['PE']);
   });
 });

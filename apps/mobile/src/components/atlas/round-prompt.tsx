@@ -2,12 +2,12 @@
 
 import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
-import type { RoundQuestion } from '@/atlas/round';
+import type { TrainerQuestion } from '@wandolo/shared';
 import { Body, Title2 } from '@/components/typography';
 import { Flag } from '@/components/flag';
 import { useAtlasPalette } from './use-atlas-palette';
 
-const PROMPTS: Record<RoundQuestion['kind'], string> = {
+const PROMPTS: Record<TrainerQuestion['kind'], string> = {
   'flag-to-name': 'Whose flag is this?',
   'name-to-map': 'Tap it on the globe',
   'flag-to-map': 'Tap this flag’s country on the globe',
@@ -19,7 +19,7 @@ export function RoundPrompt({
   flagUrl,
   verdict,
 }: {
-  question: RoundQuestion;
+  question: TrainerQuestion;
   name: string;
   flagUrl?: string | null;
   /** Shown in place of the instruction after answering. */

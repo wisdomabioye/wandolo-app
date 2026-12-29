@@ -29,7 +29,7 @@ function isContinent(v: string): v is TouchableContinent {
 }
 
 export default function ContinentScreen() {
-  const { name } = useLocalSearchParams<{ name: string }>();
+  const { name, country } = useLocalSearchParams<{ name: string; country?: string }>();
   const continent = decodeURIComponent(name ?? '');
 
   if (!isContinent(continent)) {
@@ -43,17 +43,27 @@ export default function ContinentScreen() {
       </SafeAreaView>
     );
   }
-  return <Continent continent={continent} />;
+  return <Continent continent={continent} initialCode={country} />;
 }
 
-function Continent({ continent }: { continent: TouchableContinent }) {
+function Continent({
+  continent,
+  initialCode,
+}: {
+  continent: TouchableContinent;
+  /** A country to open on. */
+  initialCode?: string;
+}) {
   const { theme } = useUnistyles();
   const palette = useAtlasPalette();
   const world = loadWorld();
   const { stories, entries, states, isError, refetch } = useAtlas();
   const { refreshing, onRefresh } = usePullRefresh(refetch);
   const [area, onLayout] = useLayoutSize();
-  const { selected, focus, marks, select } = useCountrySelection(() => continentView(continent));
+  const { selected, focus, marks, select } = useCountrySelection(
+    () => continentView(continent),
+    world.countries.get(initialCode ?? '') ?? null,
+  );
   const countries = useMemo(() => countriesIn(entries, continent), [entries, continent]);
   const mapHeight = area.height * MAP_SHARE;
 

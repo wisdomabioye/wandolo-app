@@ -5,9 +5,15 @@ import { viewOfCountry } from './camera';
 import { hapticSelect } from './haptics';
 import type { AtlasCountry, CameraTarget, CountryMark } from './types';
 
-export function useCountrySelection(initialFocus: () => CameraTarget | null = () => null) {
-  const [selected, setSelected] = useState<AtlasCountry | null>(null);
-  const [focus, setFocus] = useState(initialFocus);
+export function useCountrySelection(
+  initialFocus: () => CameraTarget | null = () => null,
+  /** Picked from the start, and looked at instead of `initialFocus`. */
+  initialCountry: AtlasCountry | null = null,
+) {
+  const [selected, setSelected] = useState(initialCountry);
+  const [focus, setFocus] = useState(() =>
+    initialCountry ? viewOfCountry(initialCountry) : initialFocus(),
+  );
   const marks = useMemo<Record<string, CountryMark>>(
     () => (selected ? { [selected.code]: 'selected' } : {}),
     [selected],

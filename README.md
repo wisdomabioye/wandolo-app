@@ -33,10 +33,11 @@ find it again. Recalling it, not just reading it, is what makes it stick.
 - On a country page, see it close up or within its continent.
 - Countries you have visited or mastered stand out.
 
-**Flag and map rounds**
+**Flag and map trainer**
 
-- Six quick questions drawn from all 195 countries: name the flag, find a named
-  country, and find the country a flag belongs to.
+- Rounds of ten, from one continent or the whole world: name the flag, find a
+  named country, and find the country a flag belongs to.
+- Every answer is saved, and the ones you miss come back first.
 
 **Country stories**
 
@@ -72,7 +73,7 @@ find it again. Recalling it, not just reading it, is what makes it stick.
 |---|---|---|
 | See | Explore the globe | Which countries are in which continent |
 | Learn | Read a country story | Context that makes a place memorable |
-| Recall | Play rounds and challenges | Flags and locations from memory |
+| Recall | Train and take challenges | Flags and locations from memory |
 | Retain | Review missed questions | Long-term memory |
 | Measure | Check topic and country mastery | Knowing what to study next |
 
@@ -80,8 +81,9 @@ A missed challenge question returns after a day, then at longer gaps until you
 have got it right three times. A country counts as **mastered** when you know 80%
 of its questions.
 
-Review and mastery currently cover the countries with stories. Flag and map
-rounds cover all 195, but their results aren't saved yet.
+In the trainer, a country is **learned** when your latest answer was right all
+three ways. That covers all 195; challenge questions cover the countries with
+stories.
 
 ## Privacy and offline use
 
@@ -93,8 +95,7 @@ rounds cover all 195, but their results aren't saved yet.
 
 ## Coming next
 
-A flag and map trainer that brings back the ones you miss, a daily puzzle,
-country comparison, sharing with friends, and translations.
+A daily puzzle, country comparison, sharing with friends, and translations.
 
 ## Development
 

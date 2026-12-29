@@ -18,7 +18,7 @@ import {
 } from '@wandolo/shared';
 import { getCatalog } from '../../content/catalog';
 import { readProgress, useProgressStore } from '../../progress/store';
-import { useToastStore } from '../../stores/toast';
+import { announceRewards } from '../announce-rewards';
 import { queryKeys } from '../keys';
 
 /** What the intro screen shows before a session starts. */
@@ -51,7 +51,6 @@ export function useStartChallenge() {
 
 export function useSubmitChallenge() {
   const qc = useQueryClient();
-  const push = useToastStore((s) => s.push);
   return useMutation<
     ChallengeSubmitResponse,
     Error,
@@ -67,12 +66,7 @@ export function useSubmitChallenge() {
       // Per H-08 spec: XP is visible on the result screen — we DON'T fire an
       // XP toast for challenge submit (would double-up). But level-up +
       // achievement modals/toasts still fire.
-      if (data.leveledUp) {
-        push({ message: `Level up! You're level ${data.newLevel}`, tone: 'level-up' });
-      }
-      for (const a of data.unlockedAchievements) {
-        push({ message: `Achievement unlocked: ${a.title}`, tone: 'achievement' });
-      }
+      announceRewards(data);
     },
   });
 }

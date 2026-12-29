@@ -8,11 +8,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useUnistyles } from 'react-native-unistyles';
 import { useQueryClient } from '@tanstack/react-query';
-import { TOUCHABLE_CONTINENTS } from '@wandolo/shared';
 import { countByContinent } from '@/atlas/places';
 import { DiscoveryCard } from '@/components/cards/discovery-card';
 import { CountryListCard } from '@/components/cards/country-list-card';
-import { ContinentTile } from '@/components/continent-tile';
+import { ContinentGrid } from '@/components/continent-grid';
 import { ErrorState } from '@/components/error-state';
 import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
 import { SearchBar } from '@/components/search-bar';
@@ -104,17 +103,10 @@ export default function DiscoverScreen() {
           ) : null}
 
           <Section title="Explore by continent">
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
-              {TOUCHABLE_CONTINENTS.map((c) => (
-                <View key={c} style={{ width: '48%', flexGrow: 1 }}>
-                  <ContinentTile
-                    continent={c}
-                    subtitle={`${withStory[c] ?? 0} stories · ${countries[c] ?? 0} countries`}
-                    onPress={() => router.push(`/continent/${c}`)}
-                  />
-                </View>
-              ))}
-            </View>
+            <ContinentGrid
+              subtitleOf={(c) => `${withStory[c] ?? 0} stories · ${countries[c] ?? 0} countries`}
+              onPress={(c) => router.push(`/continent/${c}`)}
+            />
           </Section>
         </View>
       </ScrollView>

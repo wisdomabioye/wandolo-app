@@ -60,6 +60,7 @@ import {
 } from './picker';
 import type { ChallengeAttempt, CountryProgress, ProgressState } from './state';
 import { currentStreakDays, tickStreak } from './streak';
+import { trainerKey, type TrainerKind } from './trainer';
 
 export class GameError extends Error {
   constructor(
@@ -195,7 +196,8 @@ function withStreak(state: ProgressState, now: Date) {
 
 // ─── countries + daily ─────────────────────────────────────────────────────
 
-const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+/** A name as searched: without case or accents. */
+export const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 export function listCountries(
   catalog: Catalog,
@@ -826,4 +828,45 @@ export function pathDetail(
     stars: starsOf(best.get(c.code)),
   }));
   return { path: withPathProgress(catalog, state, path), countries };
+}
+
+// ─── flag and map trainer ──────────────────────────────────────────────────
+
+export interface TrainerAnswerResponse {
+  xpEarned: number;
+  newLevel: number;
+  leveledUp: boolean;
+  unlockedAchievements: Achievement[];
+}
+
+/** Saved answer by answer, so leaving a round loses nothing. */
+export function answerTrainer(
+  catalog: Catalog,
+  state: ProgressState,
+  { code, kind, correct }: { code: string; kind: TrainerKind; correct: boolean },
+  now: Date,
+): Outcome<TrainerAnswerResponse> {
+  const key = trainerKey(code, kind);
+  const before = state.trainer[key];
+  const earned = correct && (!before || isDue(before, now)) ? XP_RULES.practiceCorrect : 0;
+  const streak = withStreak(state, now);
+  const { state: next, unlocked } = unlock(
+    catalog,
+    {
+      ...streak.state,
+      xpTotal: state.xpTotal + earned,
+      trainer: { ...state.trainer, [key]: recordAnswer(before, correct, now) },
+    },
+    now,
+  );
+  const { leveledUp, newLevel } = levelUpResult(state.xpTotal, next.xpTotal);
+  return {
+    state: next,
+    response: {
+      xpEarned: next.xpTotal - state.xpTotal,
+      newLevel,
+      leveledUp,
+      unlockedAchievements: unlocked,
+    },
+  };
 }

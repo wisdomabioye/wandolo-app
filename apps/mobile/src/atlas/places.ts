@@ -1,7 +1,7 @@
 // What to show for any spot on the globe: one of the listed countries, or a
 // territory that only the map knows.
 
-import type { AtlasEntry } from '@wandolo/shared';
+import { fold, type AtlasEntry } from '@wandolo/shared';
 import type { AtlasCountry } from './types';
 
 export interface Place {
@@ -32,5 +32,18 @@ export function countriesIn(
 ): AtlasEntry[] {
   return [...entries.values()]
     .filter((e) => e.continent === continent)
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Countries whose name holds `query`, by name; in `continents`, if any. */
+export function searchCountries(
+  entries: ReadonlyMap<string, AtlasEntry>,
+  query: string,
+  continents: readonly string[] = [],
+): AtlasEntry[] {
+  const needle = fold(query);
+  return [...entries.values()]
+    .filter((e) => continents.length === 0 || continents.includes(e.continent))
+    .filter((e) => fold(e.name).includes(needle))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

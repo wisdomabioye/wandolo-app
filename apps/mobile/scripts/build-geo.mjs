@@ -12,6 +12,7 @@
 import { readFileSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { geoArea } from 'd3-geo';
+import { dissolve } from './dissolve.mjs';
 
 const INPUT = process.argv[2] ?? 'geojson/ne_50m_admin_0_countries.geojson';
 const OUTPUT = process.argv[3] ?? 'assets/geo/atlas.json';
@@ -27,7 +28,24 @@ function isoCode(props) {
     const v = props[field];
     if (typeof v === 'string' && /^[A-Z]{2}$/.test(v)) return v;
   }
-  return null; // no recognized ISO code (e.g. N. Cyprus, Somaliland) → dropped
+  return null; // no recognized ISO code → dropped, unless part of another
+}
+
+/** Areas Natural Earth draws apart, without a code, that belong to a country in
+ *  the usual list of 195. Left out, they would be holes in the map. */
+const PART_OF = { Somaliland: 'Somalia', 'Northern Cyprus': 'Cyprus' };
+
+/** The features with each of those joined into its country. */
+function withParts(all) {
+  const byName = new Map(all.map((f) => [f.properties.ADMIN, f]));
+  for (const [part, whole] of Object.entries(PART_OF)) {
+    const guest = byName.get(part);
+    const host = byName.get(whole);
+    if (!guest || !host) throw new Error(`Cannot join ${part} into ${whole}`);
+    byName.set(whole, { ...host, geometry: dissolve(host.geometry, guest.geometry) });
+    byName.delete(part);
+  }
+  return [...byName.values()];
 }
 
 function roundCoords(node) {
@@ -123,7 +141,7 @@ function continentOf(code, props) {
 const raw = JSON.parse(readFileSync(INPUT, 'utf8'));
 const dropped = [];
 const features = [];
-for (const f of raw.features) {
+for (const f of withParts(raw.features)) {
   const code = isoCode(f.properties);
   if (!code) {
     dropped.push(f.properties.ADMIN ?? '(unknown)');

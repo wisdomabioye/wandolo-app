@@ -73,7 +73,7 @@ export default function ExploreScreen(): React.ReactElement {
             <Title1 color={palette.text}>Explore</Title1>
             <Caption color={palette.textDim}>Spin, pinch, tap a country</Caption>
           </View>
-          <Button label="Flag & map round" size="sm" onPress={() => router.push('/atlas-round')} />
+          <Button label="Trainer" size="sm" onPress={() => router.push('/trainer')} />
         </View>
         <View pointerEvents="box-none" style={{ gap: theme.spacing.md }}>
           {selected ? (

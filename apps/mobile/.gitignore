@@ -3,7 +3,7 @@
 # dependencies
 node_modules/
 
-# raw geometry source for `geo:build` (vendored output is assets/geo/countries.json)
+# raw geometry source for `geo:build` (vendored output is assets/geo/atlas.json)
 geojson/
 
 # Expo

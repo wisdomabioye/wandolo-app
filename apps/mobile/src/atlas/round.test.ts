@@ -1,24 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRound, verdictOf, answerMarks } from './round';
-
-const CODES = ['AR', 'AU', 'BR', 'CA', 'CN', 'DE', 'EG', 'FR'];
-
-describe('buildRound', () => {
-  it('asks each kind, about different countries', () => {
-    const round = buildRound(CODES);
-    expect(round.map((q) => q.kind)).toEqual([
-      'flag-to-name', 'flag-to-name', 'name-to-map', 'name-to-map', 'flag-to-map', 'flag-to-map',
-    ]);
-    expect(new Set(round.map((q) => q.code)).size).toBe(6);
-  });
-
-  it('offers four different names including the answer', () => {
-    for (const q of buildRound(CODES).filter((x) => x.kind === 'flag-to-name')) {
-      expect(new Set(q.options).size).toBe(4);
-      expect(q.options).toContain(q.code);
-    }
-  });
-});
+import { verdictOf, answerMarks } from './round';
 
 describe('verdictOf', () => {
   const nameOf = (code: string) => ({ PE: 'Peru', BR: 'Brazil' })[code]!;
@@ -28,6 +9,10 @@ describe('verdictOf', () => {
     expect(verdictOf(ask('flag-to-name'), 'BR', nameOf)).toBe("No, that flag is Peru's.");
     expect(verdictOf(ask('name-to-map'), 'BR', nameOf)).toBe('That was Brazil. Peru is in green.');
     expect(verdictOf(ask('name-to-map'), 'PE', nameOf)).toBe('Yes, Peru');
+    const flags = (code: string) => ({ ID: 'Indonesia', MC: 'Monaco' })[code]!;
+    expect(verdictOf({ kind: 'flag-to-map', code: 'ID', options: [] }, 'MC', flags)).toBe(
+      'Yes. Monaco and Indonesia share that flag.',
+    );
   });
 });
 

@@ -20,8 +20,13 @@ export interface World {
   ids: string[];
   countries: Map<string, AtlasCountry>;
   /** The country at a point, else the nearest one within `slack` degrees, so
-   *  that small states can be tapped. */
-  countryAt(lonLat: [number, number], slack: number): AtlasCountry | null;
+   *  that small states can be tapped. Countries `accepts` turns down are not
+   *  there to be found, so they cannot take a tap from one that is. */
+  countryAt(
+    lonLat: [number, number],
+    slack: number,
+    accepts?: (code: string) => boolean,
+  ): AtlasCountry | null;
 }
 
 export function buildWorld(features: AtlasFeature[]): World {
@@ -39,7 +44,7 @@ export function buildWorld(features: AtlasFeature[]): World {
     features,
     ids: [...countries.keys()],
     countries,
-    countryAt(lonLat, slack) {
+    countryAt(lonLat, slack, accepts = () => true) {
       const hit = bounded.find(
         (b) => geoDistance(b.center, lonLat) <= b.reach && geoContains(b.feature, lonLat),
       )?.feature;
@@ -50,12 +55,14 @@ export function buildWorld(features: AtlasFeature[]): World {
       const limit = hit ? SPECK_RADIUS : slack;
       for (const c of countries.values()) {
         const distance = geoDistance(c.center, lonLat);
-        if (c.radius < limit && distance < best) {
+        if (c.radius < limit && distance < best && accepts(c.code)) {
           near = c;
           best = distance;
         }
       }
-      return near ?? (hit ? countries.get(hit.properties.code)! : null);
+      if (near) return near;
+      const code = hit?.properties.code;
+      return code && accepts(code) ? countries.get(code)! : null;
     },
   };
 }

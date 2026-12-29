@@ -30,6 +30,8 @@ export interface AtlasGlobeProps {
   /** Turn slowly while nobody is touching it. */
   spin?: boolean;
   onSelect?: (country: AtlasCountry | null) => void;
+  /** Limits what a tap can land on. All countries by default. */
+  selectable?: (code: string) => boolean;
   /** Set when the globe sits inside a scrolling page. */
   inScroll?: boolean;
 }
@@ -42,6 +44,7 @@ export function AtlasGlobe({
   focus = null,
   spin = false,
   onSelect,
+  selectable,
   inScroll = false,
 }: AtlasGlobeProps) {
   const palette = useAtlasPalette();
@@ -67,7 +70,8 @@ export function AtlasGlobe({
         viewTrig(camera.lon.value, camera.lat.value),
         discFor(width, height, camera.zoom.value),
       );
-      onSelect?.(lonLat && world.countryAt(lonLat, TAP_SLACK_PX * camera.degPerPx()));
+      const slack = TAP_SLACK_PX * camera.degPerPx();
+      onSelect?.(lonLat && world.countryAt(lonLat, slack, selectable));
     });
 
   return (
@@ -80,7 +84,7 @@ export function AtlasGlobe({
           palette={palette}
         />
         <GlobeLand {...layer} palette={palette} />
-        <GlobeDots {...layer} outline={palette.text} />
+        <GlobeDots {...layer} marks={marks} outline={palette.text} />
       </Canvas>
     </GestureDetector>
   );

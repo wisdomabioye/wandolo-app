@@ -5,4 +5,5 @@ export * from './engine';
 export * from './picker';
 export * from './state';
 export * from './streak';
+export * from './trainer';
 export * from './transfer';

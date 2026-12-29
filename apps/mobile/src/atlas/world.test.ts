@@ -9,6 +9,11 @@ describe('atlas world', () => {
     expect(world.countries.size).toBeLessThan(256);
   });
 
+  it('has no hole where the source draws an area apart', () => {
+    expect(world.countryAt([44.06, 9.56], 0)?.code).toBe('SO'); // Hargeisa
+    expect(world.countryAt([33.32, 35.34], 0)?.code).toBe('CY'); // Kyrenia
+  });
+
   it('looks at the mainland, not the average of far-flung parts', () => {
     const [lon, lat] = world.countries.get('FR')!.center;
     expect(lon).toBeGreaterThan(-5);
@@ -32,5 +37,12 @@ describe('atlas world', () => {
     expect(world.countryAt([5, 48.6], 5)?.code).toBe('FR'); // near Luxembourg
     expect(world.countryAt([30.5, -1], 4)?.code).toBe('UG'); // near Rwanda
     expect(world.countryAt([106.7, 10.9], 5)?.code).toBe('VN'); // beside Cambodia
+  });
+
+  it('passes over countries that are turned down', () => {
+    const [lon, lat] = world.countries.get('SG')!.center;
+    const notSingapore = (code: string) => code !== 'SG';
+    expect(world.countryAt([lon + 0.5, lat - 0.5], 2, notSingapore)).toBeNull();
+    expect(world.countryAt([8, 9.5], 1, (code) => code !== 'NG')).toBeNull();
   });
 });

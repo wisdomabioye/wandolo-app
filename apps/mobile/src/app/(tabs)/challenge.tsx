@@ -53,9 +53,9 @@ export default function ChallengeScreen() {
       <ListGroup>
         <SettingRow
           kind="disclosure"
-          label="Flag & map round"
-          description="Six flags and places from the whole world"
-          onPress={() => router.push('/atlas-round')}
+          label="Flag & map trainer"
+          description="Learn every country, by continent"
+          onPress={() => router.push('/trainer')}
         />
         <SettingRow
           kind="disclosure"

@@ -8,6 +8,7 @@ import { viewOfCountry } from '@/atlas/camera';
 import { answerMarks } from '@/atlas/round';
 import { loadWorld } from '@/atlas/world';
 import { useLayoutSize } from '@/hooks/useLayoutSize';
+import { useAtlas } from '@/query/hooks/useAtlas';
 import { AtlasGlobe } from './atlas/atlas-globe';
 import { Caption } from './typography';
 
@@ -26,6 +27,7 @@ export function MapOptions({
   onSelect,
 }: MapOptionsProps): React.ReactElement {
   const { theme } = useUnistyles();
+  const { entries } = useAtlas();
   // Sized from the space it is given: a card is narrower than the screen.
   const [{ width }, onLayout] = useLayoutSize();
   const reviewing = correctAnswer !== undefined;
@@ -61,6 +63,8 @@ export function MapOptions({
             focus={focus}
             // Every question screen scrolls, so vertical swipes belong to the page.
             inScroll
+            // Territories aren't countries, so a tap cannot land on one.
+            selectable={(code) => entries.has(code)}
             onSelect={
               locked
                 ? undefined

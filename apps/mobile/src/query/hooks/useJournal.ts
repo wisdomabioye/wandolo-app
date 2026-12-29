@@ -12,6 +12,7 @@ import {
 import { getCatalog } from '../../content/catalog';
 import { readProgress, useProgressStore } from '../../progress/store';
 import { useToastStore } from '../../stores/toast';
+import { announceRewards } from '../announce-rewards';
 import { queryKeys } from '../keys';
 
 export function useJournalList(page = 1, limit = 50) {
@@ -43,9 +44,7 @@ export function useToggleJournal() {
       if (data.xpEarned > 0) {
         push({ message: `+${data.xpEarned} XP — saved to journal`, tone: 'xp' });
       }
-      if (data.leveledUp) {
-        push({ message: `Level up! You're level ${data.newLevel}`, tone: 'level-up' });
-      }
+      announceRewards(data);
     },
   });
 }

@@ -1,15 +1,14 @@
-// Search screen — F-08 + F-12. Autocomplete via /countries?search=, recent
-// searches when empty, and a MULTI-select continent chip row: `/countries`
-// accepts repeated `continent=` keys, so `continents: Continent[]` toggles
-// independently and the query passes the whole set.
+// Search every country by name, with recent searches and continent chips. A
+// country with a story opens its page; the others open on their continent map.
 
 import { Stack, router } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import { Clock } from 'lucide-react-native';
-import { CONTINENTS, type Continent } from '@wandolo/shared';
+import { TOUCHABLE_CONTINENTS, type AtlasEntry, type TouchableContinent } from '@wandolo/shared';
+import { searchCountries } from '@/atlas/places';
 import { CountryListCard } from '@/components/cards/country-list-card';
 import { Chip } from '@/components/chip';
 import { EmptyState } from '@/components/empty-state';
@@ -21,7 +20,7 @@ import { Section } from '@/components/section';
 import { Skeleton } from '@/components/skeleton';
 import { Body, Caption } from '@/components/typography';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { useCountriesList } from '@/query/hooks/useCountriesList';
+import { useAtlas } from '@/query/hooks/useAtlas';
 import {
   addRecentSearch,
   clearRecentSearches,
@@ -29,29 +28,29 @@ import {
 } from '@/storage/recentSearches';
 
 const DEBOUNCE_MS = 200;
-const SELECTABLE_CONTINENTS = CONTINENTS.filter((c) => c !== 'Antarctica');
 
 export default function SearchScreen() {
   const { theme } = useUnistyles();
   const [query, setQuery] = useState('');
   const [recent, setRecent] = useState(() => getRecentSearches());
-  const [continents, setContinents] = useState<Continent[]>([]);
+  const [continents, setContinents] = useState<TouchableContinent[]>([]);
   const debounced = useDebouncedValue(query.trim(), DEBOUNCE_MS);
   const hasQuery = debounced.length > 0;
 
-  const { data, isFetching, isError, refetch } = useCountriesList(
-    hasQuery
-      ? { search: debounced, limit: 20, ...(continents.length > 0 ? { continent: continents } : {}) }
-      : {},
-    hasQuery,
+  const { entries, stories, isError, refetch } = useAtlas();
+  const results = useMemo(
+    () => (hasQuery ? searchCountries(entries, debounced, continents) : []),
+    [hasQuery, entries, debounced, continents],
   );
 
-  function selectCountry(code: string): void {
+  function selectCountry({ code, continent }: AtlasEntry): void {
     setRecent(addRecentSearch(query.trim()));
-    router.push(`/country/${code}`);
+    router.push(
+      stories.has(code) ? `/country/${code}` : `/continent/${continent}?country=${code}`,
+    );
   }
 
-  function toggleContinent(c: Continent): void {
+  function toggleContinent(c: TouchableContinent): void {
     setContinents((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]));
   }
 
@@ -70,7 +69,7 @@ export default function SearchScreen() {
           onChangeText={setQuery}
           autoFocus
           onSubmit={() => {
-            if (data?.items[0]) selectCountry(data.items[0].code);
+            if (results[0]) selectCountry(results[0]);
           }}
           onCancel={() => router.back()}
         />
@@ -81,7 +80,7 @@ export default function SearchScreen() {
             contentContainerStyle={{ gap: theme.spacing.xs, paddingRight: theme.spacing.base }}
             keyboardShouldPersistTaps="handled"
           >
-            {SELECTABLE_CONTINENTS.map((c) => (
+            {TOUCHABLE_CONTINENTS.map((c) => (
               <Chip
                 key={c}
                 label={c}
@@ -130,18 +129,18 @@ export default function SearchScreen() {
             </Caption>
           )}
         </View>
-      ) : isFetching && !data ? (
-        <View style={{ paddingHorizontal: theme.spacing.base, gap: theme.spacing.sm }}>
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} width="100%" height={72} borderRadius={theme.radius.card} />
-          ))}
-        </View>
       ) : isError ? (
         <ErrorState
           {...ERROR_STATE_PRESETS.loadFailed}
           action={{ label: 'Retry', onPress: () => void refetch() }}
         />
-      ) : !data || data.items.length === 0 ? (
+      ) : entries.size === 0 ? (
+        <View style={{ paddingHorizontal: theme.spacing.base, gap: theme.spacing.sm }}>
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} width="100%" height={72} borderRadius={theme.radius.card} />
+          ))}
+        </View>
+      ) : results.length === 0 ? (
         <EmptyState
           {...EMPTY_STATE_PRESETS.noSearchResults}
           title={
@@ -152,8 +151,8 @@ export default function SearchScreen() {
         />
       ) : (
         <FlatList
-          data={data.items}
-          keyExtractor={(c) => c.id}
+          data={results}
+          keyExtractor={(c) => c.code}
           ItemSeparatorComponent={() => <View style={{ height: theme.spacing.sm }} />}
           contentContainerStyle={{ padding: theme.spacing.base }}
           keyboardShouldPersistTaps="handled"
@@ -162,8 +161,8 @@ export default function SearchScreen() {
               code={item.code}
               name={item.name}
               caption={item.continent}
-              flagUrl={item.flagUrl}
-              onPress={() => selectCountry(item.code)}
+              flagUrl={item.flagUrl ?? null}
+              onPress={() => selectCountry(item)}
             />
           )}
         />

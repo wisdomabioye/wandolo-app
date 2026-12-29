@@ -64,6 +64,8 @@ export const ProgressStateSchema = z.object({
   weekly: z.record(WeeklyAttemptSchema),
   /** Keyed by question slug. */
   answers: z.record(AnswerRecordSchema).default({}),
+  /** Keyed by country code and question kind; see `trainer.ts`. */
+  trainer: z.record(AnswerRecordSchema).default({}),
 });
 export type ProgressState = z.infer<typeof ProgressStateSchema>;
 
@@ -79,5 +81,6 @@ export function emptyProgress(): ProgressState {
     paths: {},
     weekly: {},
     answers: {},
+    trainer: {},
   };
 }
