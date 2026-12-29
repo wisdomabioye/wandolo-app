@@ -24,3 +24,13 @@ export function countByContinent(items: Iterable<{ continent: string }>): Record
   for (const { continent } of items) counts[continent] = (counts[continent] ?? 0) + 1;
   return counts;
 }
+
+/** The listed countries of a continent, by name. */
+export function countriesIn(
+  entries: ReadonlyMap<string, AtlasEntry>,
+  continent: string,
+): AtlasEntry[] {
+  return [...entries.values()]
+    .filter((e) => e.continent === continent)
+    .sort((a, b) => a.name.localeCompare(b.name));
+}

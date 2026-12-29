@@ -1,7 +1,102 @@
 # Wandolo
 
-Explore countries, take short challenges, keep a journal. No server and no
-accounts: content is static files on GitHub Pages, progress lives on the phone.
+**Know where every country is, recognise its flag, and learn what makes it itself.**
+
+Wandolo is a mobile geography app built around a globe you can spin. It connects
+three things usually memorised apart: a country's name, its flag and its place in
+the world. It needs no account and has no server of its own: your progress stays
+on your phone.
+
+## Contents
+
+- [Why Wandolo](#why-wandolo)
+- [Features](#features)
+- [Building proficiency](#building-proficiency)
+- [Privacy and offline use](#privacy-and-offline-use)
+- [Coming next](#coming-next)
+- [Development](#development)
+- [Releasing](#releasing)
+
+## Why Wandolo
+
+A list of capitals doesn't tell you where anything is. Wandolo shows each country
+in its continent, among its neighbours, with its flag beside it, then asks you to
+find it again. Recalling it, not just reading it, is what makes it stick.
+
+## Features
+
+**The globe**
+
+- All 195 countries (UN members and observers), coloured by continent.
+- Spin, pinch and tap a country to see its flag and where it sits.
+- A map of each continent: tap a country or pick it from the list.
+- On a country page, see it close up or within its continent.
+- Countries you have visited or mastered stand out.
+
+**Flag and map rounds**
+
+- Six quick questions drawn from all 195 countries: name the flag, find a named
+  country, and find the country a flag belongs to.
+
+**Country stories**
+
+- Full pages for 20 countries: location, key facts, culture, etiquette and a
+  photo gallery.
+- A daily discovery to open something new.
+- New stories arrive through content updates, without an app release.
+
+**Challenges**
+
+- Five questions in 60 seconds, at Standard, Hard and Expert level. Each level
+  unlocks by scoring 4 out of 5 on the one before.
+- Multiple choice, true or false, flag matching, ordering, higher or lower, odd
+  one out and tapping the map.
+- Answers reviewed afterwards, with explanations.
+- A ten-question weekly challenge.
+
+**Practice**
+
+- One topic across countries, such as geography, history, culture or food.
+- A review of the questions you missed.
+
+**Progress and journal**
+
+- XP, levels, stars, achievements, learning paths and a daily streak with a
+  reminder.
+- A journal of saved countries with your own notes, and a globe of those you've
+  visited.
+
+## Building proficiency
+
+| Stage | What you do | What it builds |
+|---|---|---|
+| See | Explore the globe | Which countries are in which continent |
+| Learn | Read a country story | Context that makes a place memorable |
+| Recall | Play rounds and challenges | Flags and locations from memory |
+| Retain | Review missed questions | Long-term memory |
+| Measure | Check topic and country mastery | Knowing what to study next |
+
+A missed challenge question returns after a day, then at longer gaps until you
+have got it right three times. A country counts as **mastered** when you know 80%
+of its questions.
+
+Review and mastery currently cover the countries with stories. Flag and map
+rounds cover all 195, but their results aren't saved yet.
+
+## Privacy and offline use
+
+- No account and no usage tracking. Only crash reports are sent, in builds set up
+  for them.
+- The app ships with its content, so questions and the globe work from the first
+  launch. Photos and flags need a connection the first time.
+- Back up or move your progress by exporting and importing a file.
+
+## Coming next
+
+A flag and map trainer that brings back the ones you miss, a daily puzzle,
+country comparison, sharing with friends, and translations.
+
+## Development
 
 | Path | What it is |
 |---|---|
@@ -11,8 +106,6 @@ accounts: content is static files on GitHub Pages, progress lives on the phone.
 | `packages/config`, `packages/tokens` | Brand constants and design tokens |
 
 Content lives in the separate `wandolo-content` repo.
-
-## Develop
 
 ```sh
 pnpm install

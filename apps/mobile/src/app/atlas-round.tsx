@@ -6,7 +6,7 @@ import { router, Stack } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import { viewOfCountry } from '@/atlas/camera';
-import { CONTINENT_VIEWS } from '@/atlas/continents';
+import { continentView } from '@/atlas/continents';
 import { hapticResult } from '@/atlas/haptics';
 import { placeOf } from '@/atlas/places';
 import { answerMarks, verdictOf } from '@/atlas/round';
@@ -51,8 +51,8 @@ function Round({ entries }: { entries: ReturnType<typeof useAtlas>['entries'] })
     if (!question) return null;
     const country = world.countries.get(question.code)!;
     if (picked) return viewOfCountry(country);
-    if (question.options.length || country.continent === 'Antarctica') return null;
-    return CONTINENT_VIEWS[country.continent];
+    if (question.options.length) return null;
+    return continentView(country.continent);
   }, [picked, question, world]);
 
   const pick = (code: string) => {

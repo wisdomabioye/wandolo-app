@@ -11,7 +11,7 @@ import { useAllCountries } from './useCountriesList';
 export function useAtlas() {
   // Refetched when new content arrives. Everything here follows the time of
   // that fetch, as the catalog can change while this list stays the same.
-  const { data, dataUpdatedAt } = useAllCountries();
+  const { data, dataUpdatedAt, isError, refetch } = useAllCountries();
   const progress = useProgressStore((s) => s.progress);
 
   /** The countries that have a story, by code. */
@@ -29,5 +29,5 @@ export function useAtlas() {
     () => (country: AtlasCountry) => placeOf(country, entries),
     [entries],
   );
-  return { stories, entries, states, describe };
+  return { stories, entries, states, describe, isError, refetch };
 }

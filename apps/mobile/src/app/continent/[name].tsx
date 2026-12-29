@@ -1,39 +1,38 @@
-// Continent-filtered country list. Per F-07.
-//
-// Reads `?continent=` from the route param, calls /countries, renders a
-// FlatList of CountryListCard. Skeleton on load, ErrorState on failure,
-// EmptyState when the catalog has no rows for this continent.
+// A continent: tap a country on the map, or pick it from the list below.
 
-import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { useMemo } from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
-import { CONTINENTS, type Continent } from '@wandolo/shared';
+import { TOUCHABLE_CONTINENTS, type TouchableContinent } from '@wandolo/shared';
+import { continentView } from '@/atlas/continents';
+import { countriesIn } from '@/atlas/places';
+import { useCountrySelection } from '@/atlas/use-country-selection';
+import { loadWorld } from '@/atlas/world';
+import { AtlasGlobe } from '@/components/atlas/atlas-globe';
+import { CountrySheet } from '@/components/atlas/country-sheet';
+import { useAtlasPalette } from '@/components/atlas/use-atlas-palette';
 import { CountryListCard } from '@/components/cards/country-list-card';
-import { EmptyState } from '@/components/empty-state';
-import { EMPTY_STATE_PRESETS } from '@/components/empty-state-presets';
 import { ErrorState } from '@/components/error-state';
 import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
 import { Skeleton } from '@/components/skeleton';
-import { useCountriesList } from '@/query/hooks/useCountriesList';
+import { useLayoutSize } from '@/hooks/useLayoutSize';
 import { usePullRefresh } from '@/hooks/usePullRefresh';
+import { useAtlas } from '@/query/hooks/useAtlas';
 
-function isContinent(v: string): v is Continent {
-  return (CONTINENTS as readonly string[]).includes(v);
+/** Share of the screen the map takes; the list has the rest. */
+const MAP_SHARE = 0.5;
+
+function isContinent(v: string): v is TouchableContinent {
+  return (TOUCHABLE_CONTINENTS as readonly string[]).includes(v);
 }
 
 export default function ContinentScreen() {
-  const { theme } = useUnistyles();
-  const params = useLocalSearchParams<{ name: string }>();
-  const name = decodeURIComponent(params.name ?? '');
-  const continent = isContinent(name) ? name : null;
-  const { data, isLoading, isError, refetch } = useCountriesList(
-    continent ? { continent: [continent], limit: 100 } : {},
-    continent !== null,
-  );
-  const { refreshing, onRefresh } = usePullRefresh(refetch);
+  const { name } = useLocalSearchParams<{ name: string }>();
+  const continent = decodeURIComponent(name ?? '');
 
-  if (!continent) {
+  if (!isContinent(continent)) {
     return (
       <SafeAreaView style={{ flex: 1 }}>
         <Stack.Screen options={{ title: 'Not found', headerShown: true }} />
@@ -44,41 +43,84 @@ export default function ContinentScreen() {
       </SafeAreaView>
     );
   }
+  return <Continent continent={continent} />;
+}
+
+function Continent({ continent }: { continent: TouchableContinent }) {
+  const { theme } = useUnistyles();
+  const palette = useAtlasPalette();
+  const world = loadWorld();
+  const { stories, entries, states, isError, refetch } = useAtlas();
+  const { refreshing, onRefresh } = usePullRefresh(refetch);
+  const [area, onLayout] = useLayoutSize();
+  const { selected, focus, marks, select } = useCountrySelection(() => continentView(continent));
+  const countries = useMemo(() => countriesIn(entries, continent), [entries, continent]);
+  const mapHeight = area.height * MAP_SHARE;
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView
+      edges={['bottom']}
+      style={{ flex: 1, backgroundColor: theme.colors.surface.background }}
+    >
       <Stack.Screen options={{ title: continent, headerShown: true }} />
-      {isLoading ? (
-        <View style={{ padding: theme.spacing.base, gap: theme.spacing.sm }}>
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} width="100%" height={72} borderRadius={theme.radius.card} />
-          ))}
-        </View>
-      ) : isError || !data ? (
-        <ErrorState
-          {...ERROR_STATE_PRESETS.loadFailed}
-          action={{ label: 'Retry', onPress: () => void refetch() }}
-        />
-      ) : data.items.length === 0 ? (
-        <EmptyState {...EMPTY_STATE_PRESETS.noSearchResults} />
-      ) : (
-        <FlatList
-          data={data.items}
-          keyExtractor={(c) => c.id}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-          ItemSeparatorComponent={() => <View style={{ height: theme.spacing.sm }} />}
-          contentContainerStyle={{ padding: theme.spacing.base }}
-          renderItem={({ item }) => (
-            <CountryListCard
-              code={item.code}
-              name={item.name}
-              caption={item.continent}
-              flagUrl={item.flagUrl}
-              onPress={() => router.push(`/country/${item.code}`)}
+      <View style={{ flex: 1 }} onLayout={onLayout}>
+        {area.width > 0 ? (
+          <View style={{ backgroundColor: palette.space }}>
+            <AtlasGlobe
+              width={area.width}
+              height={mapHeight}
+              states={states}
+              marks={marks}
+              focus={focus}
+              // Only this continent answers to taps; the sea clears the pick.
+              onSelect={(country) => {
+                if (!country || country.continent === continent) select(country);
+              }}
             />
-          )}
-        />
-      )}
+          </View>
+        ) : null}
+        {isError ? (
+          <ErrorState
+            {...ERROR_STATE_PRESETS.loadFailed}
+            action={{ label: 'Retry', onPress: () => void refetch() }}
+          />
+        ) : entries.size === 0 ? (
+          <View style={{ padding: theme.spacing.base, gap: theme.spacing.sm }}>
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} width="100%" height={72} borderRadius={theme.radius.card} />
+            ))}
+          </View>
+        ) : (
+          <FlatList
+            data={countries}
+            keyExtractor={(c) => c.code}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+            ItemSeparatorComponent={() => <View style={{ height: theme.spacing.sm }} />}
+            contentContainerStyle={{ padding: theme.spacing.base }}
+            renderItem={({ item }) => (
+              <CountryListCard
+                code={item.code}
+                name={item.name}
+                caption={stories.has(item.code) ? 'Has a story' : 'Flag and location'}
+                flagUrl={item.flagUrl ?? null}
+                onPress={() => select(world.countries.get(item.code) ?? null)}
+              />
+            )}
+          />
+        )}
+        {selected ? (
+          <View
+            style={{
+              position: 'absolute',
+              right: theme.spacing.base,
+              bottom: theme.spacing.base,
+              left: theme.spacing.base,
+            }}
+          >
+            <CountrySheet country={selected} onClose={() => select(null)} />
+          </View>
+        ) : null}
+      </View>
     </SafeAreaView>
   );
 }

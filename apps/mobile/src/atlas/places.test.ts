@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseCatalog } from '@wandolo/shared';
 import bundled from '@/assets/content/catalog.json';
-import { countByContinent, placeOf } from './places';
+import { countByContinent, placeOf, countriesIn } from './places';
 import { SPECK_RADIUS, loadWorld } from './world';
 
 const world = loadWorld();
@@ -40,5 +40,18 @@ describe('the listed countries', () => {
     const counts = countByContinent(entries.values());
     expect(counts.Africa).toBe(54);
     expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(195);
+  });
+});
+
+describe('countriesIn', () => {
+  it('keeps one continent and sorts it by name', () => {
+    const entry = (code: string, name: string, continent: 'Africa' | 'Asia') =>
+      [code, { code, name, continent, flagUrl: '' }] as const;
+    const entries = new Map([
+      entry('NG', 'Nigeria', 'Africa'),
+      entry('JP', 'Japan', 'Asia'),
+      entry('EG', 'Egypt', 'Africa'),
+    ]);
+    expect(countriesIn(entries, 'Africa').map((e) => e.code)).toEqual(['EG', 'NG']);
   });
 });

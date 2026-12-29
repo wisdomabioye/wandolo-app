@@ -9,11 +9,9 @@ import { useIsFocused } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import { TOUCHABLE_CONTINENTS } from '@wandolo/shared';
-import { viewOfCountry } from '@/atlas/camera';
-import { CONTINENT_VIEWS } from '@/atlas/continents';
-import { hapticSelect } from '@/atlas/haptics';
+import { continentView } from '@/atlas/continents';
 import { sampleStates } from '@/atlas/progress';
-import type { AtlasCountry, CameraTarget } from '@/atlas/types';
+import { useCountrySelection } from '@/atlas/use-country-selection';
 import { loadWorld } from '@/atlas/world';
 import { AtlasGlobe } from '@/components/atlas/atlas-globe';
 import { CountrySheet } from '@/components/atlas/country-sheet';
@@ -27,28 +25,14 @@ import { useAtlas } from '@/query/hooks/useAtlas';
 export default function ExploreScreen(): React.ReactElement {
   const { theme } = useUnistyles();
   const palette = useAtlasPalette();
-  const { stories, states, describe } = useAtlas();
+  const { states } = useAtlas();
   const [area, onLayout] = useLayoutSize();
-  const [selected, setSelected] = useState<AtlasCountry | null>(null);
-  const [focus, setFocus] = useState<CameraTarget | null>(null);
+  const { selected, focus, marks, select, lookAt } = useCountrySelection();
   const onScreen = useIsFocused();
   // Design preview only: shows how progress will paint the globe.
   const [preview, setPreview] = useState(false);
 
   const sample = useMemo(() => sampleStates([...loadWorld().countries.keys()]), []);
-  const marks = useMemo(
-    () => (selected ? { [selected.code]: 'selected' as const } : {}),
-    [selected],
-  );
-
-  const select = (country: AtlasCountry | null) => {
-    if (country) hapticSelect();
-    setSelected(country);
-    setFocus(country && viewOfCountry(country));
-  };
-
-  const story = selected ? stories.get(selected.code) : undefined;
-
   return (
     <View style={{ flex: 1, backgroundColor: palette.space }} onLayout={onLayout}>
       {area.width > 0 ? (
@@ -93,11 +77,7 @@ export default function ExploreScreen(): React.ReactElement {
         </View>
         <View pointerEvents="box-none" style={{ gap: theme.spacing.md }}>
           {selected ? (
-            <CountrySheet
-              place={describe(selected)}
-              onOpen={story ? () => router.push(`/country/${selected.code}`) : undefined}
-              onClose={() => select(null)}
-            />
+            <CountrySheet country={selected} onClose={() => select(null)} />
           ) : null}
           <ScrollView
             horizontal
@@ -115,10 +95,7 @@ export default function ExploreScreen(): React.ReactElement {
               <Chip
                 key={continent}
                 label={continent}
-                onPress={() => {
-                  setSelected(null);
-                  setFocus({ ...CONTINENT_VIEWS[continent] });
-                }}
+                onPress={() => lookAt(continentView(continent))}
               />
             ))}
           </ScrollView>

@@ -1,6 +1,6 @@
 // Where to look for each continent.
 
-import type { TouchableContinent } from '@wandolo/shared';
+import type { Continent, TouchableContinent } from '@wandolo/shared';
 import type { CameraTarget } from './types';
 
 export const CONTINENT_VIEWS: Record<TouchableContinent, CameraTarget> = {
@@ -11,3 +11,9 @@ export const CONTINENT_VIEWS: Record<TouchableContinent, CameraTarget> = {
   'South America': { lon: -60, lat: -20, zoom: 1.45 },
   Oceania: { lon: 145, lat: -24, zoom: 1.6 },
 };
+
+/** A fresh target each time, so asking for the same view again flies there.
+ *  Null for Antarctica, which has no view of its own. */
+export function continentView(continent: Continent): CameraTarget | null {
+  return continent === 'Antarctica' ? null : { ...CONTINENT_VIEWS[continent] };
+}
