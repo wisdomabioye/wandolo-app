@@ -52,6 +52,15 @@ export const AnswerRecordSchema = z.object({
 });
 export type AnswerRecord = z.infer<typeof AnswerRecordSchema>;
 
+/** The guesses at one day's puzzle; see `puzzle.ts`. */
+export const PuzzleRecordSchema = z.object({
+  /** Kept, so that new content can't change a puzzle under way. */
+  code: z.string(),
+  flag: z.array(z.string()),
+  map: z.array(z.string()),
+});
+export type PuzzleRecord = z.infer<typeof PuzzleRecordSchema>;
+
 export const ProgressStateSchema = z.object({
   version: z.literal(PROGRESS_STATE_VERSION),
   xpTotal: z.number().int().min(0),
@@ -66,6 +75,8 @@ export const ProgressStateSchema = z.object({
   answers: z.record(AnswerRecordSchema).default({}),
   /** Keyed by country code and question kind; see `trainer.ts`. */
   trainer: z.record(AnswerRecordSchema).default({}),
+  /** Keyed by UTC date, YYYY-MM-DD. */
+  puzzles: z.record(PuzzleRecordSchema).default({}),
 });
 export type ProgressState = z.infer<typeof ProgressStateSchema>;
 
@@ -82,5 +93,6 @@ export function emptyProgress(): ProgressState {
     weekly: {},
     answers: {},
     trainer: {},
+    puzzles: {},
   };
 }

@@ -60,6 +60,7 @@ import {
 } from './picker';
 import type { ChallengeAttempt, CountryProgress, ProgressState } from './state';
 import { currentStreakDays, tickStreak } from './streak';
+import { isPuzzleHit, newPuzzle, puzzleStage } from './puzzle';
 import { trainerKey, type TrainerKind } from './trainer';
 
 export class GameError extends Error {
@@ -196,8 +197,14 @@ function withStreak(state: ProgressState, now: Date) {
 
 // ─── countries + daily ─────────────────────────────────────────────────────
 
-/** A name as searched: without case or accents. */
-export const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+/** A name as searched: without case or accents, and with plain apostrophes
+ *  for the curly ones some keyboards type. */
+export const fold = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/[‘’]/g, "'")
+    .toLowerCase();
 
 export function listCountries(
   catalog: Catalog,
@@ -830,33 +837,28 @@ export function pathDetail(
   return { path: withPathProgress(catalog, state, path), countries };
 }
 
-// ─── flag and map trainer ──────────────────────────────────────────────────
+// ─── rewards ───────────────────────────────────────────────────────────────
 
-export interface TrainerAnswerResponse {
+export interface RewardResponse {
   xpEarned: number;
   newLevel: number;
   leveledUp: boolean;
   unlockedAchievements: Achievement[];
 }
 
-/** Saved answer by answer, so leaving a round loses nothing. */
-export function answerTrainer(
+/** An answer's effect: what it changed and the XP it earned, plus the day's
+ *  streak and whatever that unlocks. */
+function reward(
   catalog: Catalog,
   state: ProgressState,
-  { code, kind, correct }: { code: string; kind: TrainerKind; correct: boolean },
+  change: Partial<ProgressState>,
+  earned: number,
   now: Date,
-): Outcome<TrainerAnswerResponse> {
-  const key = trainerKey(code, kind);
-  const before = state.trainer[key];
-  const earned = correct && (!before || isDue(before, now)) ? XP_RULES.practiceCorrect : 0;
+): Outcome<RewardResponse> {
   const streak = withStreak(state, now);
   const { state: next, unlocked } = unlock(
     catalog,
-    {
-      ...streak.state,
-      xpTotal: state.xpTotal + earned,
-      trainer: { ...state.trainer, [key]: recordAnswer(before, correct, now) },
-    },
+    { ...streak.state, ...change, xpTotal: state.xpTotal + earned },
     now,
   );
   const { leveledUp, newLevel } = levelUpResult(state.xpTotal, next.xpTotal);
@@ -869,4 +871,44 @@ export function answerTrainer(
       unlockedAchievements: unlocked,
     },
   };
+}
+
+// ─── flag and map trainer ──────────────────────────────────────────────────
+
+/** Saved answer by answer, so leaving a round loses nothing. */
+export function answerTrainer(
+  catalog: Catalog,
+  state: ProgressState,
+  { code, kind, correct }: { code: string; kind: TrainerKind; correct: boolean },
+  now: Date,
+): Outcome<RewardResponse> {
+  const key = trainerKey(code, kind);
+  const before = state.trainer[key];
+  const earned = correct && (!before || isDue(before, now)) ? XP_RULES.practiceCorrect : 0;
+  const trainer = { ...state.trainer, [key]: recordAnswer(before, correct, now) };
+  return reward(catalog, state, { trainer }, earned, now);
+}
+
+// ─── daily puzzle ──────────────────────────────────────────────────────────
+
+/** One guess at the puzzle of `date`, for whichever step it is up to. A guess
+ *  already made, or made after the end, changes nothing. */
+export function answerPuzzle(
+  catalog: Catalog,
+  state: ProgressState,
+  { date, code, guess }: { date: string; code: string; guess: string },
+  now: Date,
+): Outcome<RewardResponse> {
+  const before = state.puzzles[date] ?? newPuzzle(code);
+  const step = puzzleStage(before);
+  if (step === 'done' || before[step].includes(guess)) {
+    const { newLevel } = levelUpResult(state.xpTotal, state.xpTotal);
+    return {
+      state,
+      response: { xpEarned: 0, newLevel, leveledUp: false, unlockedAchievements: [] },
+    };
+  }
+  const record = { ...before, [step]: [...before[step], guess] };
+  const earned = isPuzzleHit(step, record.code, guess) ? XP_RULES.puzzleStep : 0;
+  return reward(catalog, state, { puzzles: { ...state.puzzles, [date]: record } }, earned, now);
 }

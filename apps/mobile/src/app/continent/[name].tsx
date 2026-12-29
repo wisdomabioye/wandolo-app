@@ -82,10 +82,9 @@ function Continent({
               states={states}
               marks={marks}
               focus={focus}
-              // Only this continent answers to taps; the sea clears the pick.
-              onSelect={(country) => {
-                if (!country || country.continent === continent) select(country);
-              }}
+              // Only this continent answers to taps; anywhere else clears the pick.
+              selectable={(code) => world.countries.get(code)!.continent === continent}
+              onSelect={select}
             />
           </View>
         ) : null}

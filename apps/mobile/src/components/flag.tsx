@@ -14,6 +14,8 @@ export function Flag({ code, url, width }: { code: string; url?: string | null; 
   const [failed, setFailed] = useState<string | null>(null);
   return (
     <View
+      // One element to a screen reader: the emoji's own name would give it away.
+      accessible
       accessibilityRole="image"
       accessibilityLabel="Flag"
       style={{ width, height, alignItems: 'center', justifyContent: 'center' }}

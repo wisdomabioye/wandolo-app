@@ -75,7 +75,6 @@ export function useGlobeCamera({
 
   const pan = Gesture.Pan()
     .maxPointers(1)
-    .onBegin(hold)
     .onChange((e) => {
       idleMs.value = 0;
       lon.value -= e.changeX * degPerPx();
@@ -88,7 +87,10 @@ export function useGlobeCamera({
         clamp: [-MAX_TILT, MAX_TILT],
       });
     });
-  if (inScroll) pan.activeOffsetX([-10, 10]).failOffsetY([-10, 10]);
+  // In a scrolling page a touch may turn out to be a scroll, so the globe is only
+  // held still once the drag is its own.
+  if (inScroll) pan.activeOffsetX([-10, 10]).failOffsetY([-10, 10]).onStart(hold);
+  else pan.onBegin(hold);
 
   const pinch = Gesture.Pinch()
     .onStart(() => {

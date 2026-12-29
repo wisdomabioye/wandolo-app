@@ -19,6 +19,8 @@ export const XP_RULES = {
   saveToJournal: 3,
   /** Per question answered right in topic practice or review, once it is due. */
   practiceCorrect: 2,
+  /** Per step of the daily puzzle solved: the flag, then the map. */
+  puzzleStep: 5,
   /** One-time path completion bonus. */
   completeLearningPath: 100,
 } as const;

@@ -67,13 +67,27 @@ export default function ExploreScreen(): React.ReactElement {
       >
         <View
           pointerEvents="box-none"
-          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: theme.spacing.sm,
+          }}
         >
-          <View pointerEvents="none">
+          {/* Gives way to the buttons on a narrow phone. */}
+          <View pointerEvents="none" style={{ flexShrink: 1 }}>
             <Title1 color={palette.text}>Explore</Title1>
             <Caption color={palette.textDim}>Spin, pinch, tap a country</Caption>
           </View>
-          <Button label="Trainer" size="sm" onPress={() => router.push('/trainer')} />
+          <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
+            <Button label="Daily puzzle" size="sm" onPress={() => router.push('/daily')} />
+            <Button
+              label="Trainer"
+              size="sm"
+              variant="secondary"
+              onPress={() => router.push('/trainer')}
+            />
+          </View>
         </View>
         <View pointerEvents="box-none" style={{ gap: theme.spacing.md }}>
           {selected ? (

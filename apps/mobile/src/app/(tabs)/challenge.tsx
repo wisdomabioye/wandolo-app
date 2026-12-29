@@ -53,6 +53,12 @@ export default function ChallengeScreen() {
       <ListGroup>
         <SettingRow
           kind="disclosure"
+          label="Daily puzzle"
+          description="Name the flag, then find it. Same for everyone"
+          onPress={() => router.push('/daily')}
+        />
+        <SettingRow
+          kind="disclosure"
           label="Flag & map trainer"
           description="Learn every country, by continent"
           onPress={() => router.push('/trainer')}

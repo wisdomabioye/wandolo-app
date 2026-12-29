@@ -33,6 +33,14 @@ find it again. Recalling it, not just reading it, is what makes it stick.
 - On a country page, see it close up or within its continent.
 - Countries you have visited or mastered stand out.
 
+**Daily puzzle**
+
+- One country a day, the same for everyone: name its flag, then find it on the
+  globe, with three tries at each.
+- Hints on the way: the continent after a wrong name, then how far and which way
+  after a wrong place.
+- Share how you did without giving the answer away.
+
 **Flag and map trainer**
 
 - Rounds of ten, from one continent or the whole world: name the flag, find a

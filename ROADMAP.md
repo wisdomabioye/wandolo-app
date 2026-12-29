@@ -29,7 +29,7 @@ Constraint: nothing here may need a server of our own.
 ## Next
 
 - [ ] Collections screen (the content is already published).
-- [ ] Daily guess-the-country puzzle with a shareable result.
+- [x] Daily guess-the-country puzzle with a shareable result.
 - [ ] Shareable cards for results and milestones.
 - [ ] Country comparison.
 - [ ] A link that lets a friend play the same set and compare scores.

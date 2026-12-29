@@ -85,15 +85,20 @@ export function utcDateString(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** Today's country: walk a shuffled copy of the catalog, one per UTC day, and
+/** A country for the day: walk a shuffled copy of the catalog, one per UTC day, and
  *  reshuffle after each full pass — so it never runs out, however small the
- *  catalog. Everyone on the same catalog sees the same pick. */
-export function pickDaily<T extends { code: string }>(countries: readonly T[], now: Date): T | null {
+ *  catalog. Everyone on the same catalog sees the same pick. Each `salt` has its
+ *  own order. */
+export function pickDaily<T extends { code: string }>(
+  countries: readonly T[],
+  now: Date,
+  salt = 'daily',
+): T | null {
   const n = countries.length;
   if (n === 0) return null;
   const day = Math.floor(now.getTime() / 86_400_000);
   const sorted = [...countries].sort((a, b) => a.code.localeCompare(b.code));
-  const order = shuffled(sorted, seededRandom(hashString(`daily:${Math.floor(day / n)}`)));
+  const order = shuffled(sorted, seededRandom(hashString(`${salt}:${Math.floor(day / n)}`)));
   return order[day % n]!;
 }
 

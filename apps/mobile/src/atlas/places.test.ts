@@ -65,6 +65,9 @@ describe('searchCountries', () => {
       entry('PE', 'Peru', 'South America'),
     ]);
     expect(searchCountries(entries, 'COTE').map((e) => e.code)).toEqual(['CI']);
+    // Either apostrophe finds it.
+    expect(searchCountries(entries, "d'iv").map((e) => e.code)).toEqual(['CI']);
+    expect(searchCountries(entries, 'd’iv').map((e) => e.code)).toEqual(['CI']);
     expect(searchCountries(entries, 'e', ['South America']).map((e) => e.code)).toEqual(['PE']);
   });
 });
