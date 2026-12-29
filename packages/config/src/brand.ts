@@ -18,8 +18,11 @@ export const BRAND = {
   /** Where the web pages are published until the domain is bought. */
   siteUrl: 'https://wisdomabioye.github.io/wandolo-app',
 
+  /** Who publishes the app and website, as named in the legal pages. */
+  publisherName: 'XPL Developers',
+
   /** Support inbox. Used in legal pages, error toasts, store listings. */
-  supportEmail: 'support@wandolo.com',
+  supportEmail: 'xpldevelopers@gmail.com',
 
   /** Store URLs — filled when listings exist (S-06). Placeholder safe to ship pre-launch. */
   appStoreUrl: 'https://apps.apple.com/app/wandolo/id0000000000',

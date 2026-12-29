@@ -8,6 +8,7 @@ describe('BRAND constants', () => {
       'appId',
       'webDomain',
       'siteUrl',
+      'publisherName',
       'supportEmail',
       'appStoreUrl',
       'playStoreUrl',
