@@ -15,6 +15,7 @@ import { answerMarks, verdictOf } from '@/atlas/round';
 import { useTrainerRound } from '@/atlas/use-trainer-round';
 import { loadWorld } from '@/atlas/world';
 import { AnswerCard, type AnswerCardState } from '@/components/answer-card';
+import { AtlasPendingScreen } from '@/components/atlas/atlas-pending-screen';
 import { AtlasGlobe } from '@/components/atlas/atlas-globe';
 import { RoundPrompt } from '@/components/atlas/round-prompt';
 import { RoundSummary } from '@/components/atlas/round-summary';
@@ -25,11 +26,13 @@ import { useLayoutSize } from '@/hooks/useLayoutSize';
 import { useAtlas } from '@/query/hooks/useAtlas';
 
 export default function TrainerRoundScreen() {
-  const { entries } = useAtlas();
+  const { entries, isError, refetch } = useAtlas();
   const params = useLocalSearchParams<{ scope: string }>();
   const scope = scopeOf(params.scope);
   // The round is drawn once, so wait for the content.
-  if (entries.size === 0) return null;
+  if (entries.size === 0) {
+    return <AtlasPendingScreen title={scopeTitle(scope)} isError={isError} refetch={refetch} />;
+  }
   return <Round entries={entries} scope={scope} />;
 }
 

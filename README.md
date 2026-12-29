@@ -39,6 +39,13 @@ find it again. Recalling it, not just reading it, is what makes it stick.
   outlines at the same scale, so you see how big they really are.
 - Collections, such as island nations, lit up on the globe.
 
+**Your map and your year**
+
+- Mark countries as "Been" or "Want to go" and see them on your own map, with
+  how much of the world that covers.
+- A yearly look back at your geography: the countries you met, your quizzes and
+  puzzles, and the continent and country you played most.
+
 **Daily puzzle**
 
 - One country a day, the same for everyone: name its flag, then find it on the
@@ -78,8 +85,7 @@ find it again. Recalling it, not just reading it, is what makes it stick.
 
 - XP, levels, stars, achievements, learning paths and a daily streak with a
   reminder.
-- A journal of saved countries with your own notes, and a globe of those you've
-  visited.
+- A journal of saved countries with your own notes, also shown on your map.
 
 ## Building proficiency
 
@@ -109,7 +115,8 @@ stories.
 
 ## Coming next
 
-A daily puzzle, country comparison, sharing with friends, and translations.
+Cards to share, challenging a friend, pronunciation, music and food on country
+pages, and translations.
 
 ## Development
 

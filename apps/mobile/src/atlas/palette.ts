@@ -79,6 +79,9 @@ const MARKS: Record<CountryMark, string> = {
   other: '#8B5CF6',
   correct: '#2FD07A',
   wrong: '#F0506E',
+  // The player's own map.
+  been: '#0FB5A6',
+  wanted: '#E8439A',
 };
 
 export const DARK_ATLAS: AtlasPalette = {

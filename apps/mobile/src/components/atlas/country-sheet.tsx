@@ -12,6 +12,7 @@ import { IconButton } from '@/components/icon-button';
 import { Caption } from '@/components/typography';
 import { useAtlas } from '@/query/hooks/useAtlas';
 import { CountryTitle } from './country-title';
+import { PlaceChips } from './place-chips';
 import { useAtlasPalette } from './use-atlas-palette';
 
 export function CountrySheet({
@@ -49,6 +50,7 @@ export function CountrySheet({
               onPress={onClose}
             />
           </View>
+          {place.listed ? <PlaceChips code={country.code} /> : null}
           {stories.has(country.code) ? (
             <Button label="Discover" onPress={() => router.push(`/country/${country.code}`)} block />
           ) : (

@@ -4,16 +4,14 @@ import { FlatList, RefreshControl, View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 import type { AtlasEntry } from '@wandolo/shared';
 import type { useCountrySelection } from '@/atlas/use-country-selection';
-import type { CountryMark } from '@/atlas/types';
+import type { CountryMark, CountryState } from '@/atlas/types';
 import { loadWorld } from '@/atlas/world';
 import { CountryListCard } from '@/components/cards/country-list-card';
-import { ErrorState } from '@/components/error-state';
-import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
-import { Skeleton } from '@/components/skeleton';
 import { useLayoutSize } from '@/hooks/useLayoutSize';
 import { usePullRefresh } from '@/hooks/usePullRefresh';
 import { useAtlas } from '@/query/hooks/useAtlas';
 import { AtlasGlobe } from './atlas-globe';
+import { AtlasPending } from './atlas-pending';
 import { CountrySheet } from './country-sheet';
 import { useAtlasPalette } from './use-atlas-palette';
 
@@ -24,6 +22,7 @@ export function CountryMapList({
   countries,
   selection,
   marks = selection.marks,
+  states,
   selectable,
   captionOf,
   header,
@@ -32,6 +31,8 @@ export function CountryMapList({
   selection: ReturnType<typeof useCountrySelection>;
   /** What the map highlights; the picked country by default. */
   marks?: Readonly<Record<string, CountryMark>>;
+  /** How brightly each country is painted; by the player's learning by default. */
+  states?: Readonly<Record<string, CountryState>>;
   /** Which countries answer to taps; a tap elsewhere clears the pick. */
   selectable: (code: string) => boolean;
   captionOf: (entry: AtlasEntry) => string;
@@ -41,7 +42,7 @@ export function CountryMapList({
   const { theme } = useUnistyles();
   const palette = useAtlasPalette();
   const world = loadWorld();
-  const { entries, states, isError, refetch } = useAtlas();
+  const { entries, states: learning, isError, refetch } = useAtlas();
   const { refreshing, onRefresh } = usePullRefresh(refetch);
   const [area, onLayout] = useLayoutSize();
   const { selected, focus, select } = selection;
@@ -53,7 +54,7 @@ export function CountryMapList({
           <AtlasGlobe
             width={area.width}
             height={area.height * MAP_SHARE}
-            states={states}
+            states={states ?? learning}
             marks={marks}
             focus={focus}
             selectable={selectable}
@@ -61,17 +62,8 @@ export function CountryMapList({
           />
         </View>
       ) : null}
-      {isError ? (
-        <ErrorState
-          {...ERROR_STATE_PRESETS.loadFailed}
-          action={{ label: 'Retry', onPress: () => void refetch() }}
-        />
-      ) : entries.size === 0 ? (
-        <View style={{ padding: theme.spacing.base, gap: theme.spacing.sm }}>
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} width="100%" height={72} borderRadius={theme.radius.card} />
-          ))}
-        </View>
+      {isError || entries.size === 0 ? (
+        <AtlasPending isError={isError} refetch={refetch} />
       ) : (
         <FlatList
           data={countries}

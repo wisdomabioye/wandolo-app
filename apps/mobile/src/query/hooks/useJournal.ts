@@ -22,10 +22,10 @@ export function useJournalList(page = 1, limit = 50) {
   });
 }
 
-/** Every visited country's ISO code — for the journal map. */
-export function useVisitedCountryCodes() {
+/** Every saved country's ISO code, for the map. */
+export function useJournalCodes() {
   return useQuery<string[]>({
-    queryKey: queryKeys.progress.visitedCodes(),
+    queryKey: queryKeys.progress.journalCodes(),
     queryFn: () =>
       listJournal(getCatalog(), readProgress(), { limit: Number.MAX_SAFE_INTEGER }).items.map(
         (entry) => entry.country.code,

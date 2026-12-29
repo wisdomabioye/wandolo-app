@@ -38,7 +38,7 @@ Constraint: nothing here may need a server of our own.
 ## Later
 
 - [ ] Pronunciation audio, music and food.
-- [ ] Yearly "your geography" recap; "been" and "want to go" map.
+- [x] Yearly "your geography" recap; "been" and "want to go" map.
 - [ ] Localisation.
 - [ ] Premium through store in-app purchase, if wanted.
 - [ ] "Support Wandolo" donations: a tip page opened from Profile on Android, with

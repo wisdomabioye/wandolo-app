@@ -7,7 +7,7 @@ export type AtlasFeature = Feature<Geometry, { code: string; name: string; conti
 export type CountryState = 'unseen' | 'seen' | 'mastered';
 
 /** A temporary highlight that wins over the country's own colour. */
-export type CountryMark = 'selected' | 'other' | 'correct' | 'wrong';
+export type CountryMark = 'selected' | 'other' | 'correct' | 'wrong' | 'been' | 'wanted';
 
 export interface AtlasCountry {
   code: string;

@@ -31,6 +31,16 @@ export function facingCountry(country: AtlasCountry): CameraTarget {
   return { lon, lat, zoom: 1 };
 }
 
+/** Facing the first of a list of countries, so that a map of them opens with one
+ *  in view; `null` for an empty list. */
+export function viewOfFirst(
+  codes: readonly string[],
+  countries: ReadonlyMap<string, AtlasCountry>,
+): CameraTarget | null {
+  const first = countries.get(codes[0] ?? '');
+  return first ? facingCountry(first) : null;
+}
+
 /** Look between two countries, from far enough to see both. */
 export function viewOfBoth(a: AtlasCountry, b: AtlasCountry): CameraTarget {
   const [lon, lat] = geoInterpolate(a.center, b.center)(0.5);

@@ -4,7 +4,7 @@ import { Stack, router } from 'expo-router';
 import { ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
-import { REVIEW_SESSION, topicSession } from '@wandolo/shared';
+import { REVIEW_SESSION, countOf, topicSession } from '@wandolo/shared';
 import { Card } from '@/components/card';
 import { Body, Title3 } from '@/components/typography';
 import { usePractice } from '@/query/hooks/usePractice';
@@ -29,7 +29,7 @@ export default function PracticeScreen(): React.ReactElement {
           <Title3>Review</Title3>
           <Body color={theme.colors.content.secondary}>
             {due
-              ? `${due} missed question${due === 1 ? '' : 's'} ready to try again`
+              ? `${countOf(due, 'missed question')} ready to try again`
               : 'Nothing due. Missed questions come back here after a day.'}
           </Body>
         </Card>

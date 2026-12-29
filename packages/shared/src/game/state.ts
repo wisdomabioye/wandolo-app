@@ -61,6 +61,16 @@ export const PuzzleRecordSchema = z.object({
 });
 export type PuzzleRecord = z.infer<typeof PuzzleRecordSchema>;
 
+export const PlaceStatusSchema = z.enum(['been', 'wanted']);
+export type PlaceStatus = z.infer<typeof PlaceStatusSchema>;
+
+/** A country on the player's own map; see `places.ts`. */
+export const PlaceRecordSchema = z.object({
+  status: PlaceStatusSchema,
+  /** When each mark was first given, so a later one leaves earlier years be. */
+  marked: z.record(PlaceStatusSchema, isoDate).default({}),
+});
+
 export const ProgressStateSchema = z.object({
   version: z.literal(PROGRESS_STATE_VERSION),
   xpTotal: z.number().int().min(0),
@@ -77,6 +87,8 @@ export const ProgressStateSchema = z.object({
   trainer: z.record(AnswerRecordSchema).default({}),
   /** Keyed by UTC date, YYYY-MM-DD. */
   puzzles: z.record(PuzzleRecordSchema).default({}),
+  /** Keyed by country code. */
+  places: z.record(PlaceRecordSchema).default({}),
 });
 export type ProgressState = z.infer<typeof ProgressStateSchema>;
 
@@ -94,5 +106,6 @@ export function emptyProgress(): ProgressState {
     answers: {},
     trainer: {},
     puzzles: {},
+    places: {},
   };
 }

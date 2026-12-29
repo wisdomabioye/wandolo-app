@@ -16,3 +16,7 @@ export function formatCompactNumber(value: number, locale?: string): string {
     maximumFractionDigits: 1,
   }).format(value);
 }
+
+/** A count with its noun: "1 country", "3 countries". */
+export const countOf = (n: number, one: string, many = `${one}s`): string =>
+  `${formatNumber(n)} ${n === 1 ? one : many}`;

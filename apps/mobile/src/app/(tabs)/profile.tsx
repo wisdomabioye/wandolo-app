@@ -151,6 +151,18 @@ export default function ProfileScreen() {
           <ListGroup>
             <SettingRow
               kind="disclosure"
+              label="My map"
+              description="Where you’ve been and want to go"
+              onPress={() => router.push('/my-map')}
+            />
+            <SettingRow
+              kind="disclosure"
+              label="Your year"
+              description="Your geography, year by year"
+              onPress={() => router.push('/recap')}
+            />
+            <SettingRow
+              kind="disclosure"
               label="Weekly challenge"
               description="One rotating quiz a week"
               onPress={() => router.push('/weekly-challenge')}
@@ -227,7 +239,7 @@ export default function ProfileScreen() {
         description={
           pending?.kind === 'import'
             ? 'The progress on this phone will be replaced by the backup. Cannot be undone.'
-            : 'This erases XP, challenges and journal from this phone. Cannot be undone.'
+            : 'This erases XP, challenges, journal and your map from this phone. Cannot be undone.'
         }
         confirmLabel={pending?.kind === 'import' ? 'Replace' : 'Erase'}
         cancelLabel="Cancel"

@@ -16,6 +16,7 @@ import { useUnistyles } from 'react-native-unistyles';
 import { formatNumber } from '@wandolo/shared';
 import { Heart } from 'lucide-react-native';
 import { AppImage as Image } from '@/components/app-image';
+import { PlaceChips } from '@/components/atlas/place-chips';
 import { WhereIsIt } from '@/components/atlas/where-is-it';
 import { Button } from '@/components/button';
 import { ConfirmModal } from '@/components/confirm-modal';
@@ -261,6 +262,7 @@ export default function CountryScreen() {
               value={country.areaKm2 != null ? formatNumber(Math.round(country.areaKm2)) : '—'}
             />
           </View>
+          <PlaceChips code={country.code} />
           <SegmentedControl options={TABS} value={tab} onChange={markViewed} />
           {tabContent}
         </View>

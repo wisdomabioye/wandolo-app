@@ -16,7 +16,7 @@ const SECTIONS: readonly LegalSection[] = [
   {
     id: 'on-your-device',
     heading: 'What stays on your device',
-    body: 'The app saves your progress (such as answers, scores, streaks, achievements and journal), recently viewed countries, recent searches, settings and downloaded content. We cannot see any of it.\n\nIf your device backs up app data, for example to Google or Apple, a copy may be included in that backup under their terms.',
+    body: 'The app saves your progress (such as answers, scores, streaks, achievements, journal and the countries you mark on your map), recently viewed countries, recent searches, settings and downloaded content. We cannot see any of it.\n\nIf your device backs up app data, for example to Google or Apple, a copy may be included in that backup under their terms.',
   },
   {
     id: 'downloads',

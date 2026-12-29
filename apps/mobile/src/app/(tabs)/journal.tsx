@@ -65,10 +65,10 @@ export default function JournalScreen() {
                 subtitle={`${data.total} saved · tap to revisit`}
                 action={
                   <Button
-                    label="Map"
+                    label="My map"
                     variant="secondary"
                     size="sm"
-                    onPress={() => router.push('/journal-map')}
+                    onPress={() => router.push('/my-map')}
                   />
                 }
               />

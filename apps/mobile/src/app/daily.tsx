@@ -12,6 +12,7 @@ import { placeOf } from '@/atlas/places';
 import { puzzleMarks, puzzleMessage } from '@/atlas/puzzle';
 import { useDailyPuzzle } from '@/atlas/use-daily-puzzle';
 import { loadWorld } from '@/atlas/world';
+import { AtlasPendingScreen } from '@/components/atlas/atlas-pending-screen';
 import { AtlasGlobe } from '@/components/atlas/atlas-globe';
 import { useAtlasPalette } from '@/components/atlas/use-atlas-palette';
 import { Button } from '@/components/button';
@@ -24,9 +25,11 @@ import { useLayoutSize } from '@/hooks/useLayoutSize';
 import { useAtlas } from '@/query/hooks/useAtlas';
 
 export default function DailyPuzzleScreen() {
-  const { entries, stories } = useAtlas();
+  const { entries, stories, isError, refetch } = useAtlas();
   // The puzzle is picked from the content, so wait for it.
-  if (entries.size === 0) return null;
+  if (entries.size === 0) {
+    return <AtlasPendingScreen title="Daily puzzle" isError={isError} refetch={refetch} />;
+  }
   return <Puzzle entries={entries} hasStory={(code) => stories.has(code)} />;
 }
 

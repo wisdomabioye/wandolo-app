@@ -28,8 +28,8 @@ export const queryKeys = {
     journalListPrefix: () => JOURNAL_LIST_PREFIX,
     journalList: (page = 1, limit = 50) =>
       [...JOURNAL_LIST_PREFIX, page, limit] as const,
-    /** All visited country codes (every journal page aggregated) — for the map. */
-    visitedCodes: () => [...JOURNAL_LIST_PREFIX, 'codes'] as const,
+    /** All saved country codes (every journal page together), for the map. */
+    journalCodes: () => [...JOURNAL_LIST_PREFIX, 'codes'] as const,
     challengeResults: () => CHALLENGE_RESULTS_KEY,
   },
   practice: {

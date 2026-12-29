@@ -25,6 +25,9 @@ export const isPuzzleHit = (step: PuzzleStep, code: string, guess: string): bool
 export const isStepSolved = (record: PuzzleRecord, step: PuzzleStep): boolean =>
   record[step].some((guess) => isPuzzleHit(step, record.code, guess));
 
+export const isPuzzleSolved = (record: PuzzleRecord): boolean =>
+  PUZZLE_STEPS.every((step) => isStepSolved(record, step));
+
 export const isStepOver = (record: PuzzleRecord, step: PuzzleStep): boolean =>
   isStepSolved(record, step) || record[step].length >= PUZZLE_TRIES;
 
