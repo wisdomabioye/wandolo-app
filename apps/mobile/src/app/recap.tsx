@@ -22,11 +22,13 @@ import { AtlasGlobe } from '@/components/atlas/atlas-globe';
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
 import { Section } from '@/components/section';
+import { ShareCardButton } from '@/components/share/share-card-button';
 import { StatRow } from '@/components/stat-row';
 import { Body, Title3 } from '@/components/typography';
 import { useLayoutSize } from '@/hooks/useLayoutSize';
 import { useProgressStore } from '@/progress/store';
 import { useAtlas } from '@/query/hooks/useAtlas';
+import { yearCard } from '@/share/cards';
 
 export default function RecapScreen() {
   const { theme } = useUnistyles();
@@ -133,6 +135,9 @@ function Year({
           ],
         ]}
       />
+      {share.countries > 0 ? (
+        <ShareCardButton content={yearCard(year, recap)} label="Share your year" block />
+      ) : null}
     </View>
   );
 }

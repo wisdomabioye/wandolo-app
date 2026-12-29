@@ -30,9 +30,8 @@ Constraint: nothing here may need a server of our own.
 
 - [x] Collections screen.
 - [x] Daily guess-the-country puzzle with a shareable result.
-- [ ] Shareable cards for results and milestones.
+- [x] Shareable cards for results and milestones.
 - [x] Country comparison.
-- [ ] A link that lets a friend play the same set and compare scores.
 - [ ] More countries, towards 195. The bundled globe lacks some small states.
 
 ## Later
@@ -40,6 +39,8 @@ Constraint: nothing here may need a server of our own.
 - [ ] Pronunciation audio, music and food.
 - [x] Yearly "your geography" recap; "been" and "want to go" map.
 - [ ] Localisation.
+- [ ] After launch, if players ask for head-to-head play: a code or link that lets a
+      friend play the same set and compare scores.
 - [ ] Premium through store in-app purchase, if wanted.
 - [ ] "Support Wandolo" donations: a tip page opened from Profile on Android, with
       the link kept in the content so it can be switched off.

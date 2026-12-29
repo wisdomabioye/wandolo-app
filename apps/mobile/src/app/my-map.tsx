@@ -17,10 +17,12 @@ import { AtlasPendingScreen } from '@/components/atlas/atlas-pending-screen';
 import { CountryMapList } from '@/components/atlas/country-map-list';
 import { PLACE_LABELS } from '@/components/atlas/place-chips';
 import { SegmentedControl } from '@/components/segmented-control';
+import { ShareCardButton } from '@/components/share/share-card-button';
 import { Body, Caption } from '@/components/typography';
 import { useProgressStore } from '@/progress/store';
 import { useAtlas } from '@/query/hooks/useAtlas';
 import { useJournalCodes } from '@/query/hooks/useJournal';
+import { mapCard } from '@/share/cards';
 
 type Layer = 'been' | 'wanted' | 'journal';
 
@@ -84,6 +86,7 @@ function MyMap({ entries }: { entries: ReadonlyMap<string, AtlasEntry> }) {
     [codes, layer, selection.marks],
   );
   const share = worldShare(codes, entries);
+  const { been, wanted } = lists;
   const showLayer = (next: Layer) => {
     setLayer(next);
     selection.lookAt(viewOfFirst(lists[next], world.countries));
@@ -113,6 +116,14 @@ function MyMap({ entries }: { entries: ReadonlyMap<string, AtlasEntry> }) {
                 ? LAYERS[layer].hint
                 : `${countOf(share.continents, 'continent')} · tap a country for more`}
             </Caption>
+            {been.length + wanted.length > 0 ? (
+              <ShareCardButton
+                content={mapCard({ been, wanted, percent: worldShare(been, entries).percent })}
+                label="Share my map"
+                variant="secondary"
+                block
+              />
+            ) : null}
           </View>
         }
       />

@@ -17,6 +17,7 @@ import { Confetti } from '@/components/confetti';
 import { ErrorState } from '@/components/error-state';
 import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
 import { ResultDots } from '@/components/result-dots';
+import { ShareCardButton } from '@/components/share/share-card-button';
 import { Skeleton } from '@/components/skeleton';
 import { StarRating } from '@/components/star-rating';
 import { Body, Display1, SerifMd, Title1 } from '@/components/typography';
@@ -25,6 +26,8 @@ import {
   useSubmitChallenge,
 } from '@/query/hooks/useChallengeSession';
 import { UNANSWERED, sessionElapsedSeconds, useChallengeStore } from '@/stores/challenge';
+import { useAtlas } from '@/query/hooks/useAtlas';
+import { quizCard } from '@/share/cards';
 
 export default function ChallengeResultScreen() {
   const { theme } = useUnistyles();
@@ -38,6 +41,7 @@ export default function ChallengeResultScreen() {
   const clear = useChallengeStore((s) => s.clear);
   const home = isPracticeSession(code) ? '/(tabs)/challenge' : (`/country/${code}` as const);
 
+  const { entries } = useAtlas();
   const qc = useQueryClient();
   const submit = useSubmitChallenge();
   const firedRef = useRef(false);
@@ -109,6 +113,14 @@ export default function ChallengeResultScreen() {
   const isPerfect = r.score === r.totalQuestions;
   const headline = isPerfect ? 'Perfect Score!' : 'Great job!';
   const outcomes = r.results.map((res) => res.correct);
+  // Practice sessions aren't about one country.
+  const country = entries.get(code);
+  const card = quizCard({
+    title: country?.name ?? 'Practice',
+    score: r.score,
+    total: r.totalQuestions,
+    ...(country ? { code } : {}),
+  });
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.surface.background }}>
@@ -148,6 +160,7 @@ export default function ChallengeResultScreen() {
             block
             onPress={() => router.push(`/challenge/${code}/review`)}
           />
+          <ShareCardButton content={card} label="Share a card" variant="secondary" block />
           <Button
             label={isPracticeSession(code) ? 'Done' : 'Continue exploring'}
             variant="secondary"

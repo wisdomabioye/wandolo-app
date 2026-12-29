@@ -20,9 +20,11 @@ import { Flag } from '@/components/flag';
 import { CountryFinder } from '@/components/country-finder';
 import { KeyboardScroll } from '@/components/keyboard-scroll';
 import { PuzzleTries } from '@/components/puzzle/puzzle-tries';
+import { ShareCardButton } from '@/components/share/share-card-button';
 import { Body, Caption } from '@/components/typography';
 import { useLayoutSize } from '@/hooks/useLayoutSize';
 import { useAtlas } from '@/query/hooks/useAtlas';
+import { puzzleCard } from '@/share/cards';
 
 export default function DailyPuzzleScreen() {
   const { entries, stories, isError, refetch } = useAtlas();
@@ -143,6 +145,12 @@ function Puzzle({
                 onPress={() =>
                   void Share.share({ message: puzzleShareText(puzzle.date, record) })
                 }
+              />
+              <ShareCardButton
+                content={puzzleCard(puzzle.date, record)}
+                label="Share a card"
+                variant="secondary"
+                block
               />
               <Button label="See this country" variant="secondary" block onPress={learnMore} />
               <Caption color={palette.textDim} style={{ textAlign: 'center' }}>

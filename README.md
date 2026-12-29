@@ -46,6 +46,11 @@ find it again. Recalling it, not just reading it, is what makes it stick.
 - A yearly look back at your geography: the countries you met, your quizzes and
   puzzles, and the continent and country you played most.
 
+**Cards to share**
+
+- A picture of a quiz result, a day's puzzle (without the answer), a badge, your
+  map or your year, sent through any app on your phone.
+
 **Daily puzzle**
 
 - One country a day, the same for everyone: name its flag, then find it on the
@@ -115,8 +120,8 @@ stories.
 
 ## Coming next
 
-Cards to share, challenging a friend, pronunciation, music and food on country
-pages, and translations.
+Pronunciation, music and food on country pages, and translations. Challenging a
+friend may follow after launch.
 
 ## Development
 

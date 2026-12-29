@@ -13,10 +13,12 @@ import { Card } from '@/components/card';
 import { ErrorState } from '@/components/error-state';
 import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
 import { QuestionOptions } from '@/components/question-options';
+import { ShareCardButton } from '@/components/share/share-card-button';
 import { Skeleton } from '@/components/skeleton';
 import { StarRating } from '@/components/star-rating';
 import { Body, Caption, Title2, Title3 } from '@/components/typography';
 import { useSubmitWeeklyChallenge, useWeeklyChallenge } from '@/query/hooks/useWeeklyChallenge';
+import { quizCard } from '@/share/cards';
 
 export default function WeeklyChallengeScreen(): React.ReactElement {
   const { theme } = useUnistyles();
@@ -63,6 +65,16 @@ export default function WeeklyChallengeScreen(): React.ReactElement {
           <Body>
             You scored {data.result.score}/{data.result.totalQuestions}
           </Body>
+          <ShareCardButton
+            content={quizCard({
+              title: data.title,
+              score: data.result.score,
+              total: data.result.totalQuestions,
+            })}
+            label="Share a card"
+            variant="secondary"
+            style={{ alignSelf: 'center' }}
+          />
           <Caption>Come back next week for a fresh set.</Caption>
         </View>
       ) : (

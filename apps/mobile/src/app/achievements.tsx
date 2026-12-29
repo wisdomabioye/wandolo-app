@@ -1,12 +1,15 @@
 // Achievements list — I-10. Locked + unlocked with progress bars.
 
 import { Stack } from 'expo-router';
+import { useState } from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
-import { Award, Lock } from 'lucide-react-native';
+import { Award, Lock, Share2 } from 'lucide-react-native';
 import type { AchievementWithStatus } from '@wandolo/shared';
 import { Card } from '@/components/card';
+import { IconButton } from '@/components/icon-button';
+import { CardPreview } from '@/components/share/card-preview';
 import { EmptyState } from '@/components/empty-state';
 import { EMPTY_STATE_PRESETS } from '@/components/empty-state-presets';
 import { ErrorState } from '@/components/error-state';
@@ -15,11 +18,13 @@ import { Skeleton } from '@/components/skeleton';
 import { Body, Caption, Title3 } from '@/components/typography';
 import { useAchievements } from '@/query/hooks/useAchievements';
 import { usePullRefresh } from '@/hooks/usePullRefresh';
+import { badgeCard, type CardContent } from '@/share/cards';
 
 export default function AchievementsScreen() {
   const { theme } = useUnistyles();
   const { data, isLoading, isError, refetch } = useAchievements();
   const { refreshing, onRefresh } = usePullRefresh(refetch);
+  const [card, setCard] = useState<CardContent | null>(null);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.surface.background }}>
@@ -44,14 +49,15 @@ export default function AchievementsScreen() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           contentContainerStyle={{ padding: theme.spacing.base, gap: theme.spacing.sm }}
           ItemSeparatorComponent={() => <View style={{ height: theme.spacing.sm }} />}
-          renderItem={({ item }) => <Row item={item} />}
+          renderItem={({ item }) => <Row item={item} onShare={() => setCard(badgeCard(item))} />}
         />
       )}
+      <CardPreview content={card} onClose={() => setCard(null)} />
     </SafeAreaView>
   );
 }
 
-function Row({ item }: { item: AchievementWithStatus }) {
+function Row({ item, onShare }: { item: AchievementWithStatus; onShare: () => void }) {
   const { theme } = useUnistyles();
   const Icon = item.unlocked ? Award : Lock;
   const iconColor = item.unlocked
@@ -70,6 +76,13 @@ function Row({ item }: { item: AchievementWithStatus }) {
             {` · +${item.xpReward} XP`}
           </Caption>
         </View>
+        {item.unlocked ? (
+          <IconButton
+            accessibilityLabel={`Share ${item.title}`}
+            icon={({ size, color }) => <Share2 size={size} color={color} />}
+            onPress={onShare}
+          />
+        ) : null}
       </View>
     </Card>
   );
