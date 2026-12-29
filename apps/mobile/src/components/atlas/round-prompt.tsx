@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 import type { RoundQuestion } from '@/atlas/round';
 import { Body, Title2 } from '@/components/typography';
-import { Flag } from './flag';
+import { Flag } from '@/components/flag';
 import { useAtlasPalette } from './use-atlas-palette';
 
 const PROMPTS: Record<RoundQuestion['kind'], string> = {

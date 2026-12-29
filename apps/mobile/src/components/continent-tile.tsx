@@ -1,57 +1,35 @@
-// ContinentTile — square card with continent name + icon. Tap routes into
-// the continent-filtered country list. Antarctica is rendered disabled per
-// `05-FEATURES-V1 §F3` (no V1 content).
+// A continent in the colour it has on the globe.
 
-import type { LucideIcon } from 'lucide-react-native';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
-import type { Continent } from '@wandolo/shared';
+import type { TouchableContinent } from '@wandolo/shared';
+import { useAtlasPalette } from './atlas/use-atlas-palette';
 import { Card } from './card';
-import { Title3, Caption } from './typography';
-
-export interface ContinentTileProps {
-  continent: Continent;
-  Icon: LucideIcon;
-  /** Optional subtitle: "N countries", "N explored". */
-  subtitle?: string;
-  disabled?: boolean;
-  onPress?: () => void;
-  style?: StyleProp<ViewStyle>;
-  testID?: string;
-}
-
-const ICON_SIZE = 36;
+import { Caption, Title3 } from './typography';
 
 export function ContinentTile({
   continent,
-  Icon,
   subtitle,
-  disabled = false,
   onPress,
-  style,
-  testID,
-}: ContinentTileProps) {
+}: {
+  continent: TouchableContinent;
+  subtitle: string;
+  onPress: () => void;
+}) {
   const { theme } = useUnistyles();
-  const iconColor = disabled ? theme.colors.content.tertiary : theme.colors.brand.primary;
+  const color = useAtlasPalette().land[continent].seen;
   return (
     <Card
       padding="base"
-      onPress={disabled ? undefined : onPress}
-      accessibilityLabel={`${continent}${disabled ? ', not yet available' : ''}`}
-      style={[
-        { opacity: disabled ? 0.55 : 1, aspectRatio: 1, justifyContent: 'space-between' },
-        style,
-      ]}
-      testID={testID}
+      onPress={onPress}
+      accessibilityLabel={`${continent}, ${subtitle}`}
+      // A wash of the continent's colour, and a solid bar of it.
+      style={{ backgroundColor: `${color}26`, gap: theme.spacing.md }}
     >
-      <View style={{ alignSelf: 'flex-start' }}>
-        <Icon size={ICON_SIZE} color={iconColor} strokeWidth={1.5} />
-      </View>
+      <View style={{ width: 32, height: 6, borderRadius: 3, backgroundColor: color }} />
       <View>
         <Title3 numberOfLines={1}>{continent}</Title3>
-        {subtitle ? (
-          <Caption color={theme.colors.content.tertiary}>{subtitle}</Caption>
-        ) : null}
+        <Caption color={theme.colors.content.secondary}>{subtitle}</Caption>
       </View>
     </Card>
   );

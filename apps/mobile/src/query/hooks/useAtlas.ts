@@ -6,12 +6,12 @@ import { countryStates } from '@/atlas/progress';
 import type { AtlasCountry } from '@/atlas/types';
 import { getCatalog } from '@/content/catalog';
 import { useProgressStore } from '@/progress/store';
-import { useCountriesList } from './useCountriesList';
+import { useAllCountries } from './useCountriesList';
 
 export function useAtlas() {
   // Refetched when new content arrives. Everything here follows the time of
   // that fetch, as the catalog can change while this list stays the same.
-  const { data, dataUpdatedAt } = useCountriesList({ limit: 100 });
+  const { data, dataUpdatedAt } = useAllCountries();
   const progress = useProgressStore((s) => s.progress);
 
   /** The countries that have a story, by code. */

@@ -70,9 +70,10 @@ export default function ContinentScreen() {
           contentContainerStyle={{ padding: theme.spacing.base }}
           renderItem={({ item }) => (
             <CountryListCard
-              countryName={item.name}
-              continent={item.continent}
-              flagUrl={item.flagUrl ?? ''}
+              code={item.code}
+              name={item.name}
+              caption={item.continent}
+              flagUrl={item.flagUrl}
               onPress={() => router.push(`/country/${item.code}`)}
             />
           )}

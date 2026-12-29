@@ -91,9 +91,10 @@ export function CountryPickerModal({ visible, onSelect, onClose }: CountryPicker
             }}
             renderItem={({ item }) => (
               <CountryListCard
-                countryName={item.name}
-                continent={item.continent}
-                flagUrl={item.flagUrl ?? ''}
+                code={item.code}
+                name={item.name}
+                caption={item.continent}
+                flagUrl={item.flagUrl}
                 onPress={() => handleSelect(item.code)}
               />
             )}

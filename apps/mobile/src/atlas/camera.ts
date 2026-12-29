@@ -24,6 +24,12 @@ export function shortestTurn(from: number, to: number): number {
   return from + ((((to - from) % 360) + 540) % 360) - 180;
 }
 
+/** Turn the whole globe so a country faces the viewer. */
+export function facingCountry(country: AtlasCountry): CameraTarget {
+  const [lon, lat] = country.center;
+  return { lon, lat, zoom: 1 };
+}
+
 /** Look straight at a country, closer for smaller ones. */
 export function viewOfCountry(country: AtlasCountry): CameraTarget {
   const [lon, lat] = country.center;

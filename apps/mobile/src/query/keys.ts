@@ -55,6 +55,7 @@ export const queryKeys = {
   },
   countries: {
     listPrefix: () => COUNTRIES_LIST_PREFIX,
+    all: () => [...COUNTRIES_LIST_PREFIX, 'all'] as const,
     list: (q: Partial<CountriesListQuery> = {}) =>
       [
         ...COUNTRIES_LIST_PREFIX,

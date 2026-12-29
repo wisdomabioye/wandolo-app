@@ -1,10 +1,11 @@
 // Explore tab — the atlas globe. Tap any country to see its flag and where it
 // sits; countries with content open their page.
 
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
+import { useIsFocused } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 import { TOUCHABLE_CONTINENTS } from '@wandolo/shared';
@@ -30,16 +31,9 @@ export default function ExploreScreen(): React.ReactElement {
   const [area, onLayout] = useLayoutSize();
   const [selected, setSelected] = useState<AtlasCountry | null>(null);
   const [focus, setFocus] = useState<CameraTarget | null>(null);
-  const [onScreen, setOnScreen] = useState(true);
+  const onScreen = useIsFocused();
   // Design preview only: shows how progress will paint the globe.
   const [preview, setPreview] = useState(false);
-
-  useFocusEffect(
-    useCallback(() => {
-      setOnScreen(true);
-      return () => setOnScreen(false);
-    }, []),
-  );
 
   const sample = useMemo(() => sampleStates([...loadWorld().countries.keys()]), []);
   const marks = useMemo(

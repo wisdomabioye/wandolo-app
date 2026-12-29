@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 import { Caption, Title2 } from '@/components/typography';
 import type { Place } from '@/atlas/places';
-import { Flag } from './flag';
+import { Flag } from '@/components/flag';
 import { useAtlasPalette } from './use-atlas-palette';
 
 export function CountryTitle({ place }: { place: Place }) {

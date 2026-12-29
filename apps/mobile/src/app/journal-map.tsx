@@ -1,75 +1,64 @@
-// Journal world-map view (K-03). A full-screen, pinch/pan/double-tap-zoomable
-// choropleth of your visited countries — same offline Skia + d3-geo stack as the
-// globe (#113), no Mapbox, no token. The grid view (journal tab) stays the
-// default; this is the visual companion. Tap a visited country to open its detail.
+// The countries in your journal, on the globe. Tap one to open it.
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { View } from 'react-native';
 import { router, Stack } from 'expo-router';
+import { useIsFocused } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
+import { AtlasGlobe } from '@/components/atlas/atlas-globe';
+import { useAtlasPalette } from '@/components/atlas/use-atlas-palette';
+import { facingCountry } from '@/atlas/camera';
+import { loadWorld } from '@/atlas/world';
 import { Caption } from '@/components/typography';
-import { WorldMap } from '@/components/world-map';
-import { loadWorldFeatures } from '@/lib/world-features';
+import { useLayoutSize } from '@/hooks/useLayoutSize';
 import { useVisitedCountryCodes } from '@/query/hooks/useJournal';
 
 export default function JournalMapScreen(): React.ReactElement {
   const { theme } = useUnistyles();
-  const { data: visitedCodes = [] } = useVisitedCountryCodes();
-
-  const features = useMemo(() => loadWorldFeatures(), []);
-  // Only visited countries are revisitable; tapping anything else is a no-op
-  // (it isn't in the journal, and unseeded countries 404 on detail).
-  const visitedSet = useMemo(
-    () => new Set(visitedCodes.map((c) => c.toUpperCase())),
-    [visitedCodes],
+  const palette = useAtlasPalette();
+  const [area, onLayout] = useLayoutSize();
+  const onScreen = useIsFocused();
+  const { data: visited } = useVisitedCountryCodes();
+  const marks = useMemo(
+    () => Object.fromEntries((visited ?? []).map((code) => [code, 'selected' as const])),
+    [visited],
   );
-
-  // Measure the body so the Skia canvas fills it exactly (full-screen below header).
-  const [box, setBox] = useState<{ width: number; height: number } | null>(null);
+  // Open on a visited country, so there is something lit to see.
+  const focus = useMemo(() => {
+    const country = loadWorld().countries.get(visited?.[0] ?? '');
+    return country ? facingCountry(country) : null;
+  }, [visited]);
 
   return (
-    <SafeAreaView
-      style={{ flex: 1, backgroundColor: theme.colors.surface.inset }}
-      edges={['bottom']}
-    >
-      <Stack.Screen options={{ headerShown: true, title: 'Visited map' }} />
-      <View
-        style={{ flex: 1 }}
-        onLayout={(e) =>
-          setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })
-        }
-      >
-        {box ? (
-          <WorldMap
-            width={box.width}
-            height={box.height}
-            features={features}
-            visitedCodes={visitedCodes}
-            onSelectCountry={(code) => {
-              if (visitedSet.has(code.toUpperCase())) router.push(`/country/${code}`);
+    <SafeAreaView style={{ flex: 1, backgroundColor: palette.space }} edges={['bottom']}>
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          title: 'Visited map',
+        }}
+      />
+      <View style={{ flex: 1 }} onLayout={onLayout}>
+        {area.width > 0 ? (
+          <AtlasGlobe
+            width={area.width}
+            height={area.height}
+            marks={marks}
+            focus={focus}
+            spin={onScreen}
+            onSelect={(country) => {
+              // Only journal countries open; the others have nothing to revisit.
+              if (country && marks[country.code]) router.push(`/country/${country.code}`);
             }}
           />
         ) : null}
-        {/* Floating hint pill — also surfaces pinch-to-zoom for discoverability. */}
-        <View
-          pointerEvents="none"
-          style={{
-            position: 'absolute',
-            bottom: theme.spacing.base,
-            alignSelf: 'center',
-            paddingVertical: theme.spacing.xs,
-            paddingHorizontal: theme.spacing.base,
-            borderRadius: theme.radius.card,
-            backgroundColor: theme.colors.surface.background,
-            opacity: 0.92,
-          }}
-        >
-          <Caption color={theme.colors.content.tertiary}>
-            {visitedCodes.length} visited · pinch to zoom · tap to revisit
-          </Caption>
-        </View>
       </View>
+      <Caption
+        color={palette.textDim}
+        style={{ textAlign: 'center', padding: theme.spacing.base }}
+      >
+        {visited?.length ?? 0} visited · spin and pinch · tap one to revisit
+      </Caption>
     </SafeAreaView>
   );
 }

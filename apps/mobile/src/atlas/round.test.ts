@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRound, verdictOf } from './round';
+import { buildRound, verdictOf, answerMarks } from './round';
 
 const CODES = ['AR', 'AU', 'BR', 'CA', 'CN', 'DE', 'EG', 'FR'];
 
@@ -28,5 +28,14 @@ describe('verdictOf', () => {
     expect(verdictOf(ask('flag-to-name'), 'BR', nameOf)).toBe("No, that flag is Peru's.");
     expect(verdictOf(ask('name-to-map'), 'BR', nameOf)).toBe('That was Brazil. Peru is in green.');
     expect(verdictOf(ask('name-to-map'), 'PE', nameOf)).toBe('Yes, Peru');
+  });
+});
+
+describe('answerMarks', () => {
+  it('shows the pick, then what was right and wrong', () => {
+    expect(answerMarks(null)).toEqual({});
+    expect(answerMarks('BR')).toEqual({ BR: 'selected' });
+    expect(answerMarks('BR', 'PE')).toEqual({ BR: 'wrong', PE: 'correct' });
+    expect(answerMarks('PE', 'PE')).toEqual({ PE: 'correct' });
   });
 });

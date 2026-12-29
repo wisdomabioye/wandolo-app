@@ -10,7 +10,7 @@ vi.mock('../storage/mmkv', () => ({
 
 import { decodeCountry, emptyProgress, startChallenge, topicSession } from '@wandolo/shared';
 import bundled from '@/assets/content/catalog.json';
-import geo from '@/assets/geo/countries.json';
+import { loadWorld } from '@/atlas/world';
 import { MMKV_KEYS } from '../storage/keys';
 import { _resetCatalog, getCatalog, refreshCatalog } from './catalog';
 
@@ -62,7 +62,7 @@ describe('bundled catalog', () => {
   });
 
   it('only asks the map for countries it can draw', () => {
-    const onMap = new Set(geo.features.map((f) => f.properties.code));
+    const onMap = loadWorld().countries;
     const asked = getCatalog()
       .questions.filter((q) => q.type === 'map_tap')
       .map((q) => decodeCountry(q.correctIndex));

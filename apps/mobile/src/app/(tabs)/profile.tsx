@@ -2,17 +2,19 @@
 
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Linking, RefreshControl, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Linking, View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 import { BRAND } from '@wandolo/config';
 import { emptyProgress, formatNumber, type ProgressState } from '@wandolo/shared';
 import { Card } from '@/components/card';
 import { ConfirmModal } from '@/components/confirm-modal';
+import { ListGroup } from '@/components/list-group';
+import { Screen } from '@/components/screen';
+import { Section } from '@/components/section';
 import { SettingRow } from '@/components/setting-row';
 import { Skeleton } from '@/components/skeleton';
 import { StatRow } from '@/components/stat-row';
-import { Body, Caption, Title2, Overline } from '@/components/typography';
+import { Body, Caption } from '@/components/typography';
 import { useProgressStats } from '@/query/hooks/useProgressStats';
 import { pickBackup, shareBackup } from '@/progress/backup';
 import { useProgressStore } from '@/progress/store';
@@ -62,21 +64,13 @@ export default function ProfileScreen() {
   }
 
   return (
-    <SafeAreaView
-      style={{ flex: 1, backgroundColor: theme.colors.surface.background }}
-      edges={['top', 'left', 'right']}
+    <Screen
+      title="Profile"
+      subtitle="Your journey so far."
+      refreshing={refreshing}
+      onRefresh={onRefresh}
     >
-      <ScrollView
-        contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.lg }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      >
-        <View style={{ gap: theme.spacing.sm }}>
-          <Title2>Profile</Title2>
-          <Body color={theme.colors.content.secondary}>Your journey so far.</Body>
-        </View>
-
-        {/* ── Stats (I-05) ───────────────────────────────────────────── */}
-        <Section title="JOURNEY">
+        <Section title="Journey">
           {stats.isLoading ? (
             <Skeleton width="100%" height={120} borderRadius={theme.radius.card} />
           ) : stats.isError || !stats.data ? (
@@ -153,86 +147,72 @@ export default function ProfileScreen() {
           )}
         </Section>
 
-        <Section title="EXPLORE">
-          <Card padding="none">
+        <Section title="Explore">
+          <ListGroup>
             <SettingRow
               kind="disclosure"
               label="Weekly challenge"
               description="One rotating quiz a week"
               onPress={() => router.push('/weekly-challenge')}
             />
-            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
-              <SettingRow
-                kind="disclosure"
-                label="Learning paths"
-                description="Curated country tours"
-                onPress={() => router.push('/paths')}
-              />
-            </View>
-            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
-              <SettingRow
-                kind="disclosure"
-                label="Achievements"
-                description="Badges + bonus XP"
-                onPress={() => router.push('/achievements')}
-              />
-            </View>
-          </Card>
+            <SettingRow
+              kind="disclosure"
+              label="Learning paths"
+              description="Curated country tours"
+              onPress={() => router.push('/paths')}
+            />
+            <SettingRow
+              kind="disclosure"
+              label="Achievements"
+              description="Badges + bonus XP"
+              onPress={() => router.push('/achievements')}
+            />
+          </ListGroup>
         </Section>
 
-        <Section title="YOUR DATA">
-          <Card padding="none">
+        <Section title="Your data">
+          <ListGroup>
             <SettingRow
               kind="action"
               label="Export progress"
               description="Save a backup file of your journey"
               onPress={() => void handleExport()}
             />
-            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
-              <SettingRow
-                kind="action"
-                label="Import progress"
-                description="Restore from a backup file"
-                onPress={() => void handleImport()}
-              />
-            </View>
-            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
-              <SettingRow
-                kind="action"
-                label="Erase progress"
-                destructive
-                description="Start over on this phone"
-                onPress={() => setPending({ kind: 'reset', progress: emptyProgress() })}
-              />
-            </View>
-          </Card>
+            <SettingRow
+              kind="action"
+              label="Import progress"
+              description="Restore from a backup file"
+              onPress={() => void handleImport()}
+            />
+            <SettingRow
+              kind="action"
+              label="Erase progress"
+              destructive
+              description="Start over on this phone"
+              onPress={() => setPending({ kind: 'reset', progress: emptyProgress() })}
+            />
+          </ListGroup>
         </Section>
 
-        <Section title="ABOUT">
-          <Card padding="none">
+        <Section title="About">
+          <ListGroup>
             <SettingRow kind="disclosure" label="Version" value="1.0.0" onPress={() => {}} />
-            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
-              <SettingRow
-                kind="disclosure"
-                label="Image credits"
-                onPress={() => router.push('/credits')}
-              />
-            </View>
-            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
-              <SettingRow
-                kind="disclosure"
-                label="Privacy"
-                onPress={() => void Linking.openURL(`${BRAND.siteUrl}/privacy/`)}
-              />
-            </View>
-            <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.divider }}>
-              <SettingRow
-                kind="disclosure"
-                label="Terms"
-                onPress={() => void Linking.openURL(`${BRAND.siteUrl}/terms/`)}
-              />
-            </View>
-          </Card>
+            <SettingRow
+              kind="disclosure"
+              label="Image credits"
+              onPress={() => router.push('/credits')}
+            />
+            <SettingRow
+              kind="disclosure"
+              label="Privacy"
+              onPress={() => void Linking.openURL(`${BRAND.siteUrl}/privacy/`)}
+            />
+            <SettingRow
+              kind="disclosure"
+              label="Terms"
+              onPress={() => void Linking.openURL(`${BRAND.siteUrl}/terms/`)}
+            />
+          </ListGroup>
           <Caption
             color={theme.colors.content.tertiary}
             style={{ textAlign: 'center', paddingTop: theme.spacing.sm }}
@@ -240,7 +220,6 @@ export default function ProfileScreen() {
             {BRAND.appName} · {BRAND.supportEmail}
           </Caption>
         </Section>
-      </ScrollView>
 
       <ConfirmModal
         visible={pending !== null}
@@ -256,19 +235,6 @@ export default function ProfileScreen() {
         onConfirm={confirmReplace}
         onCancel={() => setPending(null)}
       />
-    </SafeAreaView>
+    </Screen>
   );
 }
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  const { theme } = useUnistyles();
-  return (
-    <View style={{ gap: theme.spacing.sm }}>
-      <Overline color={theme.colors.content.tertiary} style={{ paddingHorizontal: theme.spacing.sm }}>
-        {title}
-      </Overline>
-      {children}
-    </View>
-  );
-}
-

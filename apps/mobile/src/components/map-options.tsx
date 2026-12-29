@@ -1,17 +1,20 @@
-// "Tap the country": the same flat world map as the journal.
+// "Tap the country": the question answered on the globe.
 
 import { useMemo } from 'react';
-import { View, useWindowDimensions } from 'react-native';
+import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 import { UNANSWERED_ANSWER, decodeCountry, encodeCountry } from '@wandolo/shared';
-import { loadWorldFeatures } from '@/lib/world-features';
+import { viewOfCountry } from '@/atlas/camera';
+import { answerMarks } from '@/atlas/round';
+import { loadWorld } from '@/atlas/world';
+import { useLayoutSize } from '@/hooks/useLayoutSize';
+import { AtlasGlobe } from './atlas/atlas-globe';
 import { Caption } from './typography';
-import { WorldMap } from './world-map';
 
 export interface MapOptionsProps {
   selectedAnswer: number;
   locked: boolean;
-  /** Set on the review screen: the map then shows the right country. */
+  /** Set on the review screen: the globe then shows the right country. */
   correctAnswer?: number;
   onSelect: (answer: number) => void;
 }
@@ -23,30 +26,49 @@ export function MapOptions({
   onSelect,
 }: MapOptionsProps): React.ReactElement {
   const { theme } = useUnistyles();
-  const width = useWindowDimensions().width - theme.spacing.lg * 2;
-  const shown = correctAnswer ?? selectedAnswer;
-  const highlighted = useMemo(
-    () => (shown === UNANSWERED_ANSWER ? [] : [decodeCountry(shown)]),
-    [shown],
-  );
-  const hint =
-    correctAnswer !== undefined
-      ? selectedAnswer === correctAnswer
-        ? 'You found it.'
-        : 'The right country is highlighted.'
-      : selectedAnswer === UNANSWERED_ANSWER
-        ? 'Tap a country. Pinch or double-tap to zoom.'
-        : 'Picked. Tap another to change.';
+  // Sized from the space it is given: a card is narrower than the screen.
+  const [{ width }, onLayout] = useLayoutSize();
+  const reviewing = correctAnswer !== undefined;
+  const picked =
+    selectedAnswer === UNANSWERED_ANSWER ? null : decodeCountry(selectedAnswer);
+  const answer = reviewing ? decodeCountry(correctAnswer) : undefined;
+
+  const marks = useMemo(() => answerMarks(picked, answer), [picked, answer]);
+  const focus = useMemo(() => {
+    const country = answer ? loadWorld().countries.get(answer) : undefined;
+    return country ? viewOfCountry(country) : null;
+  }, [answer]);
+
+  const hint = reviewing
+    ? selectedAnswer === correctAnswer
+      ? 'You found it.'
+      : 'The right country is in green.'
+    : picked === null
+      ? 'Tap a country. Spin and pinch to find it.'
+      : 'Picked. Tap another to change.';
 
   return (
     <View style={{ gap: theme.spacing.sm }}>
-      <WorldMap
-        width={width}
-        height={Math.round(width * 0.75)}
-        features={loadWorldFeatures()}
-        visitedCodes={highlighted}
-        onSelectCountry={locked ? undefined : (code) => onSelect(encodeCountry(code))}
-      />
+      <View
+        style={{ aspectRatio: 1, borderRadius: theme.radius.card, overflow: 'hidden' }}
+        onLayout={onLayout}
+      >
+        {width > 0 ? (
+          <AtlasGlobe
+            width={width}
+            height={width}
+            marks={marks}
+            focus={focus}
+            // Every question screen scrolls, so vertical swipes belong to the page.
+            inScroll
+            onSelect={
+              locked
+                ? undefined
+                : (country) => country && onSelect(encodeCountry(country.code))
+            }
+          />
+        ) : null}
+      </View>
       <Caption color={theme.colors.content.tertiary}>{hint}</Caption>
     </View>
   );

@@ -1,5 +1,5 @@
-// Discover (Explore) tab — F-06 daily card + F-07 (recent + continent grid
-// + sticky search bar). Sub-routes (search, continent, country) live as
+// Discover tab — daily card, recent countries, continents and a sticky search
+// bar. Sub-routes (search, continent, country) live as
 // top-level stack routes under `app/` so the tab key stays `discover`.
 
 import { useCallback } from 'react';
@@ -8,51 +8,39 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useUnistyles } from 'react-native-unistyles';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  Globe,
-  Mountain,
-  MountainSnow,
-  Palmtree,
-  Sailboat,
-  Snowflake,
-  Trees,
-} from 'lucide-react-native';
-import { CONTINENTS, type Continent } from '@wandolo/shared';
+import { TOUCHABLE_CONTINENTS } from '@wandolo/shared';
+import { countByContinent } from '@/atlas/places';
 import { DiscoveryCard } from '@/components/cards/discovery-card';
 import { CountryListCard } from '@/components/cards/country-list-card';
 import { ContinentTile } from '@/components/continent-tile';
 import { ErrorState } from '@/components/error-state';
 import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
 import { SearchBar } from '@/components/search-bar';
-import { SectionHeader } from '@/components/section-header';
+import { Section } from '@/components/section';
 import { Skeleton } from '@/components/skeleton';
 import { queryKeys } from '@/query/keys';
+import { useAtlas } from '@/query/hooks/useAtlas';
 import { useDailyDiscovery } from '@/query/hooks/useDailyDiscovery';
 import { useRecentsStore } from '@/stores/recents';
-import type { LucideIcon } from 'lucide-react-native';
-
-const CONTINENT_ICONS: Record<Continent, LucideIcon> = {
-  Africa: Palmtree,
-  'North America': Mountain,
-  'South America': Trees,
-  Antarctica: Snowflake,
-  Asia: MountainSnow,
-  Europe: Sailboat,
-  Oceania: Globe,
-};
 
 export default function DiscoverScreen() {
   const { theme } = useUnistyles();
   const qc = useQueryClient();
   const { data, isLoading, isError, refetch, isRefetching } = useDailyDiscovery();
   const recent = useRecentsStore((s) => s.items);
+  const { entries, stories } = useAtlas();
+  const countries = countByContinent(entries.values());
+  const withStory = countByContinent(stories.values());
 
   const onRefresh = useCallback(async () => {
     await qc.invalidateQueries({ queryKey: queryKeys.daily.today() });
   }, [qc]);
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={['top']}>
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: theme.colors.surface.background }}
+      edges={['top']}
+    >
       <ScrollView
         stickyHeaderIndices={[0]}
         contentContainerStyle={{ paddingBottom: theme.spacing.xl }}
@@ -92,10 +80,8 @@ export default function DiscoverScreen() {
             />
           )}
 
-          {/* Continue Exploring (recent) */}
           {recent.length > 0 ? (
-            <View style={{ gap: theme.spacing.sm }}>
-              <SectionHeader title="Continue Exploring" />
+            <Section title="Continue exploring">
               <FlatList
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -103,41 +89,33 @@ export default function DiscoverScreen() {
                 keyExtractor={(c) => c.id}
                 ItemSeparatorComponent={() => <View style={{ width: theme.spacing.sm }} />}
                 renderItem={({ item }) => (
-                  <View style={{ width: 240 }}>
+                  <View style={{ width: 260 }}>
                     <CountryListCard
-                      countryName={item.name}
-                      continent={item.continent}
-                      flagUrl={item.flagUrl ?? item.heroImageUrl ?? ''}
+                      code={item.code}
+                      name={item.name}
+                      caption={item.continent}
+                      flagUrl={item.flagUrl}
                       onPress={() => router.push(`/country/${item.code}`)}
                     />
                   </View>
                 )}
               />
-            </View>
+            </Section>
           ) : null}
 
-          {/* Continent grid */}
-          <View style={{ gap: theme.spacing.sm }}>
-            <SectionHeader title="Explore by Continent" />
-            <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                gap: theme.spacing.sm,
-              }}
-            >
-              {CONTINENTS.map((c) => (
-                <View key={c} style={{ width: '48%' }}>
+          <Section title="Explore by continent">
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+              {TOUCHABLE_CONTINENTS.map((c) => (
+                <View key={c} style={{ width: '48%', flexGrow: 1 }}>
                   <ContinentTile
                     continent={c}
-                    Icon={CONTINENT_ICONS[c]}
-                    disabled={c === 'Antarctica'}
+                    subtitle={`${withStory[c] ?? 0} stories · ${countries[c] ?? 0} countries`}
                     onPress={() => router.push(`/continent/${c}`)}
                   />
                 </View>
               ))}
             </View>
-          </View>
+          </Section>
         </View>
       </ScrollView>
     </SafeAreaView>

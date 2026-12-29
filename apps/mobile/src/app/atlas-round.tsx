@@ -9,8 +9,7 @@ import { viewOfCountry } from '@/atlas/camera';
 import { CONTINENT_VIEWS } from '@/atlas/continents';
 import { hapticResult } from '@/atlas/haptics';
 import { placeOf } from '@/atlas/places';
-import type { CountryMark } from '@/atlas/types';
-import { verdictOf } from '@/atlas/round';
+import { answerMarks, verdictOf } from '@/atlas/round';
 import { useRound } from '@/atlas/use-round';
 import { loadWorld } from '@/atlas/world';
 import { AnswerCard, type AnswerCardState } from '@/components/answer-card';
@@ -42,14 +41,10 @@ function Round({ entries }: { entries: ReturnType<typeof useAtlas>['entries'] })
 
   const nameOf = (code: string) => placeOf(world.countries.get(code)!, entries).name;
 
-  const marks = useMemo(() => {
-    const result: Record<string, CountryMark> = {};
-    if (picked && answer) {
-      if (picked !== answer) result[picked] = 'wrong';
-      result[answer] = 'correct';
-    }
-    return result;
-  }, [picked, answer]);
+  const marks = useMemo(
+    () => answerMarks(picked, picked ? answer : undefined),
+    [picked, answer],
+  );
   // A question answered on the map opens on the right continent, close enough
   // to tap; once answered, the camera goes to the country.
   const focus = useMemo(() => {
@@ -87,9 +82,6 @@ function Round({ entries }: { entries: ReturnType<typeof useAtlas>['entries'] })
         options={{
           headerShown: true,
           title: 'Flag & map',
-          headerStyle: { backgroundColor: palette.space },
-          headerTintColor: palette.text,
-          headerShadowVisible: false,
         }}
       />
       {question ? (

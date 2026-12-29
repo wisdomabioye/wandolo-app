@@ -12,3 +12,14 @@ export function useCountriesList(query: Partial<CountriesListQuery> = {}, enable
     enabled,
   });
 }
+
+/** Every country that has a story, however many there are. */
+export function useAllCountries() {
+  return useQuery<CountriesListResponse>({
+    queryKey: queryKeys.countries.all(),
+    queryFn: () => {
+      const catalog = getCatalog();
+      return listCountries(catalog, { limit: catalog.countries.length });
+    },
+  });
+}

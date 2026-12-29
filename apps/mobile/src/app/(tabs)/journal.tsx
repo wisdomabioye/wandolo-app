@@ -1,19 +1,20 @@
 // Journal tab — paginated list of saved countries. Per K-02 mobile wiring.
 
-import { FlatList, Pressable, RefreshControl, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useUnistyles } from 'react-native-unistyles';
-import { Map as MapIcon, Quote } from 'lucide-react-native';
+import { Quote } from 'lucide-react-native';
 import { useQueryClient } from '@tanstack/react-query';
-import type { Continent } from '@wandolo/shared';
+import { Button } from '@/components/button';
 import { CountryListCard } from '@/components/cards/country-list-card';
 import { EmptyState } from '@/components/empty-state';
 import { EMPTY_STATE_PRESETS } from '@/components/empty-state-presets';
 import { ErrorState } from '@/components/error-state';
 import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
+import { ScreenHeader } from '@/components/screen';
 import { Skeleton } from '@/components/skeleton';
-import { Body, Caption, Title2 } from '@/components/typography';
+import { Body } from '@/components/typography';
 import { queryKeys } from '@/query/keys';
 import { useJournalList } from '@/query/hooks/useJournal';
 
@@ -29,7 +30,7 @@ export default function JournalScreen() {
     >
       {isLoading ? (
         <View style={{ padding: theme.spacing.base, gap: theme.spacing.sm }}>
-          <Title2>Journal</Title2>
+          <ScreenHeader title="Journal" />
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} width="100%" height={72} borderRadius={theme.radius.card} />
           ))}
@@ -58,45 +59,28 @@ export default function JournalScreen() {
             />
           }
           ListHeaderComponent={
-            <View style={{ paddingBottom: theme.spacing.base, gap: theme.spacing.xs }}>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <Title2>Journal</Title2>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="View visited countries on a map"
-                  hitSlop={8}
-                  onPress={() => router.push('/journal-map')}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: theme.spacing.xs,
-                    paddingVertical: theme.spacing.xs,
-                    paddingHorizontal: theme.spacing.sm,
-                    borderRadius: theme.radius.sm,
-                    backgroundColor: theme.colors.surface.inset,
-                  }}
-                >
-                  <MapIcon size={16} color={theme.colors.brand.primary} />
-                  <Caption color={theme.colors.brand.primary}>Map</Caption>
-                </Pressable>
-              </View>
-              <Caption color={theme.colors.content.tertiary}>
-                {data.total} saved · tap to revisit
-              </Caption>
+            <View style={{ paddingBottom: theme.spacing.base }}>
+              <ScreenHeader
+                title="Journal"
+                subtitle={`${data.total} saved · tap to revisit`}
+                action={
+                  <Button
+                    label="Map"
+                    variant="secondary"
+                    size="sm"
+                    onPress={() => router.push('/journal-map')}
+                  />
+                }
+              />
             </View>
           }
           renderItem={({ item }) => (
             <View style={{ gap: 4 }}>
               <CountryListCard
-                countryName={item.country.name}
-                continent={item.country.continent as Continent}
-                flagUrl={item.country.flagUrl ?? ''}
+                code={item.country.code}
+                name={item.country.name}
+                caption={item.country.continent}
+                flagUrl={item.country.flagUrl}
                 onPress={() => router.push(`/country/${item.country.code}`)}
               />
               {item.progress.journalNote ? (

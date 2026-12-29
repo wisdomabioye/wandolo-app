@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseCatalog } from '@wandolo/shared';
 import bundled from '@/assets/content/catalog.json';
-import { placeOf } from './places';
+import { countByContinent, placeOf } from './places';
 import { SPECK_RADIUS, loadWorld } from './world';
 
 const world = loadWorld();
@@ -34,5 +34,11 @@ describe('the listed countries', () => {
       flagUrl: null,
       listed: false,
     });
+  });
+
+  it('can be counted by continent', () => {
+    const counts = countByContinent(entries.values());
+    expect(counts.Africa).toBe(54);
+    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(195);
   });
 });

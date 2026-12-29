@@ -1,32 +1,22 @@
-// Build the G-02 world geometry asset (assets/geo/countries.json) for the
-// journal map (#119) + globe (#113). Reproducible, dependency-free.
+// Build the globe's map (assets/geo/atlas.json). Reproducible.
 //
-// Source: Natural Earth admin-0 1:110m (canonical, actively maintained) —
-//   https://github.com/nvkelso/natural-earth-vector
-//   geojson/ne_110m_admin_0_countries.geojson
-// The raw source (~838KB, 168 props/feature) is NOT committed; this script
-// strips it to an alpha-2 `code`, rounds coordinates, and rewinds rings to
-// d3-geo's winding convention, and simplifies (Douglas-Peucker) → ~84KB output.
+// Source: Natural Earth admin-0 1:50m, which has the small states the 1:110m
+// one lacks — https://github.com/nvkelso/natural-earth-vector
+//   geojson/ne_50m_admin_0_countries.geojson
+// The raw source is not committed. This strips it to an alpha-2 code, name and
+// continent, rounds coordinates, simplifies (Douglas-Peucker) and winds rings
+// the way d3-geo expects.
 //
 //   node scripts/build-geo.mjs [raw.geojson] [output.json] [tolerance°]
-//
-// The atlas globe uses the 1:50m source (also not committed), which has the
-// small states the 1:110m one lacks:
-//   node scripts/build-geo.mjs ne_50m.geojson assets/geo/atlas.json 0.08
-//
-// Default input: ./geojson/ne_110m_admin_0_countries.geojson
-// Requires `d3-geo` installed (used for spherical ring orientation) — it's part
-// of the feature's install set, so it's present after setup.
 
 import { readFileSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { geoArea } from 'd3-geo';
 
-const INPUT = process.argv[2] ?? 'geojson/ne_110m_admin_0_countries.geojson';
-const OUTPUT = process.argv[3] ?? 'assets/geo/countries.json';
+const INPUT = process.argv[2] ?? 'geojson/ne_50m_admin_0_countries.geojson';
+const OUTPUT = process.argv[3] ?? 'assets/geo/atlas.json';
 
-// 3 decimal places ≈ 111m — finer than 1:110m source vertex spacing, so visually
-// lossless, and the journal map/globe render at ≤400px where it's far below a pixel.
+// 3 decimal places ≈ 111m, well under the map picture's 10km pixels.
 const PRECISION = 3;
 const FACTOR = 10 ** PRECISION;
 
@@ -46,15 +36,9 @@ function roundCoords(node) {
     : node.map(roundCoords);
 }
 
-// Douglas-Peucker simplification. The interactive globe reprojects every vertex
-// of every country on each drag frame, so vertex count is the framerate budget;
-// at a ≤400px render the 1:110m source is far more detailed than needed. Tuned to
-// drop ~60% of vertices while keeping country shapes recognizable. (Hit-testing
-// uses the same simplified rings, so taps stay consistent with what's drawn.)
-// 0.4° ≈ 44km perpendicular tolerance — drops ~60% of vertices (10.6k → ~4.1k)
-// while keeping country shapes recognizable at a ≤400px render. Override via
-// GEO_SIMPLIFY to retune if the source detail changes.
-const SIMPLIFY_TOLERANCE = Number(process.argv[4] ?? process.env.GEO_SIMPLIFY ?? 0.4); // degrees — perpendicular distance
+// Douglas-Peucker simplification. 0.08° is about the size of a pixel of the map
+// picture, so finer detail could not be seen. Override via GEO_SIMPLIFY.
+const SIMPLIFY_TOLERANCE = Number(process.argv[4] ?? process.env.GEO_SIMPLIFY ?? 0.08); // degrees — perpendicular distance
 
 function perpDistance(p, a, b) {
   const dx = b[0] - a[0];

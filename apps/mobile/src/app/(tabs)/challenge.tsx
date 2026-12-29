@@ -1,14 +1,10 @@
-// Challenge tab home (H-00). Quick Challenge CTA → country picker → intro;
-// weekly-challenge card; recent-results feed;
-// summary stats from the progress store.
+// Challenge tab — the quick challenge, the other ways to play, and how you
+// have been doing.
 
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
-import { Brain, CalendarClock } from 'lucide-react-native';
 import {
   type ChallengeResultEntry,
   formatNumber,
@@ -16,19 +12,23 @@ import {
 } from '@wandolo/shared';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { CountryListCard } from '@/components/cards/country-list-card';
 import { CountryPickerModal } from '@/components/country-picker-modal';
 import { EmptyState } from '@/components/empty-state';
 import { EMPTY_STATE_PRESETS } from '@/components/empty-state-presets';
+import { ListGroup } from '@/components/list-group';
+import { Screen } from '@/components/screen';
+import { Section } from '@/components/section';
+import { SettingRow } from '@/components/setting-row';
 import { Skeleton } from '@/components/skeleton';
 import { StatRow } from '@/components/stat-row';
-import { Body, Caption, Mono, Overline, Title2, Title3 } from '@/components/typography';
+import { Body, Mono } from '@/components/typography';
 import { useProgressStats } from '@/query/hooks/useProgressStats';
 import { useRecentChallengeResults } from '@/query/hooks/useRecentChallengeResults';
 import { usePullRefresh } from '@/hooks/usePullRefresh';
 
 /** Recent attempts shown on the tab home; the feed itself holds more. */
 const RECENT_DISPLAY_COUNT = 5;
-const FLAG_SIZE = 40;
 
 export default function ChallengeScreen() {
   const { theme } = useUnistyles();
@@ -47,49 +47,31 @@ export default function ChallengeScreen() {
   const results = recent.data?.results.slice(0, RECENT_DISPLAY_COUNT) ?? [];
 
   return (
-    <SafeAreaView
-      style={{ flex: 1, backgroundColor: theme.colors.surface.background }}
-      edges={['top', 'left', 'right']}
-    >
-      <ScrollView
-        contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.lg }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      >
-        <Title2>Challenge</Title2>
+    <Screen title="Challenge" refreshing={refreshing} onRefresh={onRefresh}>
+      <Button label="Take a Quick Challenge" size="lg" block onPress={() => setPickerOpen(true)} />
 
-        <Button
-          label="Take a Quick Challenge"
-          size="lg"
-          block
-          onPress={() => setPickerOpen(true)}
+      <ListGroup>
+        <SettingRow
+          kind="disclosure"
+          label="Flag & map round"
+          description="Six flags and places from the whole world"
+          onPress={() => router.push('/atlas-round')}
         />
+        <SettingRow
+          kind="disclosure"
+          label="Weekly challenge"
+          description="A fresh 10-question quiz every week, one attempt"
+          onPress={() => router.push('/weekly-challenge')}
+        />
+        <SettingRow
+          kind="disclosure"
+          label="Practice"
+          description="Pick a topic, or go back over what you missed"
+          onPress={() => router.push('/practice')}
+        />
+      </ListGroup>
 
-        <Pressable onPress={() => router.push('/weekly-challenge')} accessibilityRole="button">
-          <Card padding="base" style={{ gap: theme.spacing.sm }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
-              <CalendarClock size={20} color={theme.colors.content.secondary} />
-              <Title3 style={{ flex: 1 }}>Weekly Challenge</Title3>
-            </View>
-            <Body color={theme.colors.content.secondary}>
-              A fresh 10-question quiz every week, one attempt.
-            </Body>
-          </Card>
-        </Pressable>
-
-        <Pressable onPress={() => router.push('/practice')} accessibilityRole="button">
-          <Card padding="base" style={{ gap: theme.spacing.sm }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
-              <Brain size={20} color={theme.colors.content.secondary} />
-              <Title3 style={{ flex: 1 }}>Practice</Title3>
-            </View>
-            <Body color={theme.colors.content.secondary}>
-              Pick a topic, or go back over what you missed.
-            </Body>
-          </Card>
-        </Pressable>
-
-        {/* Summary stats . */}
-        <Section title="YOUR CHALLENGE STATS">
+        <Section title="Your stats">
           {stats.isLoading ? (
             <Skeleton width="100%" height={72} borderRadius={theme.radius.card} />
           ) : stats.isError || !stats.data ? (
@@ -112,8 +94,7 @@ export default function ChallengeScreen() {
           )}
         </Section>
 
-        {/* Recent results. */}
-        <Section title="RECENT RESULTS">
+        <Section title="Recent results">
           {recent.isLoading ? (
             <View style={{ gap: theme.spacing.sm }}>
               {[0, 1, 2].map((i) => (
@@ -135,57 +116,38 @@ export default function ChallengeScreen() {
             </View>
           )}
         </Section>
-      </ScrollView>
 
       <CountryPickerModal
         visible={pickerOpen}
         onSelect={handlePick}
         onClose={() => setPickerOpen(false)}
       />
-    </SafeAreaView>
+    </Screen>
   );
 }
 
 function ResultRow({ result }: { result: ChallengeResultEntry }) {
   const { theme } = useUnistyles();
-  const perfect = result.score === result.totalQuestions;
+  const { country, score, totalQuestions, completedAt } = result;
   return (
-    <Card
-      padding="base"
-      onPress={() => router.push(`/country/${result.country.code}`)}
-      accessibilityLabel={`${result.country.name}, scored ${result.score} of ${result.totalQuestions}`}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
-        <Image
-          source={{ uri: result.country.flagUrl ?? '' }}
-          style={{ width: FLAG_SIZE, height: FLAG_SIZE, borderRadius: theme.radius.sm }}
-          contentFit="cover"
-          accessibilityIgnoresInvertColors
-        />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Title3 numberOfLines={1}>{result.country.name}</Title3>
-          <Caption color={theme.colors.content.tertiary}>
-            {formatRelativeDay(result.completedAt)}
-          </Caption>
-        </View>
+    <CountryListCard
+      code={country.code}
+      name={country.name}
+      flagUrl={country.flagUrl}
+      caption={formatRelativeDay(completedAt)}
+      onPress={() => router.push(`/country/${country.code}`)}
+      trailingLabel={`scored ${score} of ${totalQuestions}`}
+      trailing={
         <Mono
-          color={perfect ? theme.colors.feedback.success.text : theme.colors.content.primary}
+          color={
+            score === totalQuestions
+              ? theme.colors.feedback.success.text
+              : theme.colors.content.primary
+          }
         >
-          {result.score}/{result.totalQuestions}
+          {score}/{totalQuestions}
         </Mono>
-      </View>
-    </Card>
-  );
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  const { theme } = useUnistyles();
-  return (
-    <View style={{ gap: theme.spacing.sm }}>
-      <Overline color={theme.colors.content.tertiary} style={{ paddingHorizontal: theme.spacing.sm }}>
-        {title}
-      </Overline>
-      {children}
-    </View>
+      }
+    />
   );
 }

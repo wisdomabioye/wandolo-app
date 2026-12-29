@@ -17,7 +17,7 @@ import { EMPTY_STATE_PRESETS } from '@/components/empty-state-presets';
 import { ErrorState } from '@/components/error-state';
 import { ERROR_STATE_PRESETS } from '@/components/error-state-presets';
 import { SearchBar } from '@/components/search-bar';
-import { SectionHeader } from '@/components/section-header';
+import { Section } from '@/components/section';
 import { Skeleton } from '@/components/skeleton';
 import { Body, Caption } from '@/components/typography';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
@@ -97,7 +97,7 @@ export default function SearchScreen() {
         <View style={{ paddingHorizontal: theme.spacing.base, gap: theme.spacing.sm }}>
           {recent.length > 0 ? (
             <>
-              <SectionHeader
+              <Section
                 title="Recent searches"
                 action={{
                   label: 'Clear',
@@ -106,26 +106,27 @@ export default function SearchScreen() {
                     setRecent([]);
                   },
                 }}
-              />
-              {recent.map((q) => (
-                <Pressable
-                  key={q}
-                  onPress={() => setQuery(q)}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: theme.spacing.sm,
-                    paddingVertical: theme.spacing.sm,
-                  }}
-                >
-                  <Clock size={16} color={theme.colors.content.tertiary} />
-                  <Body>{q}</Body>
-                </Pressable>
-              ))}
+              >
+                {recent.map((q) => (
+                  <Pressable
+                    key={q}
+                    onPress={() => setQuery(q)}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: theme.spacing.sm,
+                      paddingVertical: theme.spacing.sm,
+                    }}
+                  >
+                    <Clock size={16} color={theme.colors.content.tertiary} />
+                    <Body>{q}</Body>
+                  </Pressable>
+                ))}
+              </Section>
             </>
           ) : (
             <Caption color={theme.colors.content.tertiary}>
-              Type to search 50+ countries by name.
+              Type to search countries by name.
             </Caption>
           )}
         </View>
@@ -158,9 +159,10 @@ export default function SearchScreen() {
           keyboardShouldPersistTaps="handled"
           renderItem={({ item }) => (
             <CountryListCard
-              countryName={item.name}
-              continent={item.continent}
-              flagUrl={item.flagUrl ?? ''}
+              code={item.code}
+              name={item.name}
+              caption={item.continent}
+              flagUrl={item.flagUrl}
               onPress={() => selectCountry(item.code)}
             />
           )}

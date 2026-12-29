@@ -18,3 +18,9 @@ export function placeOf(country: AtlasCountry, entries: ReadonlyMap<string, Atla
   const { code, name, continent } = entry ?? country;
   return { code, name, continent, flagUrl: entry?.flagUrl ?? null, listed: Boolean(entry) };
 }
+
+export function countByContinent(items: Iterable<{ continent: string }>): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const { continent } of items) counts[continent] = (counts[continent] ?? 0) + 1;
+  return counts;
+}
